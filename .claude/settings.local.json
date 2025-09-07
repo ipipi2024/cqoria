@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/Ipule Pipi/Desktop/nilexia/app/auth/signin/**)",
+      "Read(//c/Users/Ipule Pipi/Desktop/nilexia/app/api/auth/**)",
+      "Read(//c/Users/Ipule Pipi/Desktop/nilexia/app/**)",
+      "Read(//c/Users/Ipule Pipi/Desktop/nilexia/lib/**)",
+      "Read(//c/Users/Ipule Pipi/Desktop/nilexia/**)",
+      "Bash(mkdir:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
