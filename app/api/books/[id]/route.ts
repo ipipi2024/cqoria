@@ -1,0 +1,240 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { Book } from '@/models/Book';
+import { User } from '@/models/User';
+import dbConnect from '@/lib/db/mongoose';
+import { deleteFromFirebase } from '@/lib/firebase';
+import { UpdateBookRequest } from '@/types/book';
+import mongoose from 'mongoose';
+
+export async function GET(
+  req: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const session = await getServerSession();
+    
+    if (!session?.user?.email) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
+
+    await dbConnect();
+    
+    // Find user by email
+    const user = await User.findOne({ email: session.user.email });
+    if (!user) {
+      return NextResponse.json(
+        { error: 'User not found' },
+        { status: 404 }
+      );
+    }
+
+    // Validate ObjectId
+    if (!mongoose.Types.ObjectId.isValid(params.id)) {
+      return NextResponse.json(
+        { error: 'Invalid book ID' },
+        { status: 400 }
+      );
+    }
+
+    // Find book by ID and user
+    const book = await Book.findOne({
+      _id: params.id,
+      userId: user._id,
+    }).lean();
+
+    if (!book) {
+      return NextResponse.json(
+        { error: 'Book not found' },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        id: book._id.toString(),
+        userId: book.userId.toString(),
+        title: book.title,
+        author: book.author,
+        fileUrl: book.fileUrl,
+        fileType: book.fileType,
+        totalPages: book.totalPages,
+        currentPage: book.currentPage,
+        lastReadPosition: book.lastReadPosition,
+        highlights: book.highlights,
+        thumbnail: book.thumbnail,
+        fileSize: book.fileSize,
+        createdAt: book.createdAt.toISOString(),
+        updatedAt: book.updatedAt.toISOString(),
+      }
+    });
+
+  } catch (error) {
+    console.error('Error fetching book:', error);
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PUT(
+  req: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const session = await getServerSession();
+    
+    if (!session?.user?.email) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
+
+    await dbConnect();
+    
+    // Find user by email
+    const user = await User.findOne({ email: session.user.email });
+    if (!user) {
+      return NextResponse.json(
+        { error: 'User not found' },
+        { status: 404 }
+      );
+    }
+
+    // Validate ObjectId
+    if (!mongoose.Types.ObjectId.isValid(params.id)) {
+      return NextResponse.json(
+        { error: 'Invalid book ID' },
+        { status: 400 }
+      );
+    }
+
+    const body: UpdateBookRequest = await req.json();
+
+    // Update book
+    const updatedBook = await Book.findOneAndUpdate(
+      {
+        _id: params.id,
+        userId: user._id,
+      },
+      {
+        $set: {
+          ...body,
+          updatedAt: new Date(),
+        }
+      },
+      { new: true }
+    );
+
+    if (!updatedBook) {
+      return NextResponse.json(
+        { error: 'Book not found' },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        id: updatedBook._id.toString(),
+        userId: updatedBook.userId.toString(),
+        title: updatedBook.title,
+        author: updatedBook.author,
+        fileUrl: updatedBook.fileUrl,
+        fileType: updatedBook.fileType,
+        totalPages: updatedBook.totalPages,
+        currentPage: updatedBook.currentPage,
+        lastReadPosition: updatedBook.lastReadPosition,
+        highlights: updatedBook.highlights,
+        thumbnail: updatedBook.thumbnail,
+        fileSize: updatedBook.fileSize,
+        createdAt: updatedBook.createdAt.toISOString(),
+        updatedAt: updatedBook.updatedAt.toISOString(),
+      }
+    });
+
+  } catch (error) {
+    console.error('Error updating book:', error);
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(
+  req: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const session = await getServerSession();
+    
+    if (!session?.user?.email) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
+
+    await dbConnect();
+    
+    // Find user by email
+    const user = await User.findOne({ email: session.user.email });
+    if (!user) {
+      return NextResponse.json(
+        { error: 'User not found' },
+        { status: 404 }
+      );
+    }
+
+    // Validate ObjectId
+    if (!mongoose.Types.ObjectId.isValid(params.id)) {
+      return NextResponse.json(
+        { error: 'Invalid book ID' },
+        { status: 400 }
+      );
+    }
+
+    // Find book first to get publicId for Cloudinary deletion
+    const book = await Book.findOne({
+      _id: params.id,
+      userId: user._id,
+    });
+
+    if (!book) {
+      return NextResponse.json(
+        { error: 'Book not found' },
+        { status: 404 }
+      );
+    }
+
+    // Delete from Firebase Storage first
+    try {
+      await deleteFromFirebase(book.publicId);
+    } catch (firebaseError) {
+      console.error('Error deleting from Firebase:', firebaseError);
+      // Continue with database deletion even if Firebase fails
+    }
+
+    // Delete from database
+    await Book.findByIdAndDelete(params.id);
+
+    return NextResponse.json({
+      success: true,
+      message: 'Book deleted successfully'
+    });
+
+  } catch (error) {
+    console.error('Error deleting book:', error);
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    );
+  }
+}

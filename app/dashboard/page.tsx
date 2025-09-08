@@ -48,6 +48,12 @@ export default function Dashboard() {
               >
                 Home
               </Link>
+              <Link 
+                href="/books"
+                className="text-gray-700 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium"
+              >
+                My Books
+              </Link>
               <span className="text-gray-700">
                 {session.user?.email}
               </span>
@@ -93,9 +99,12 @@ export default function Dashboard() {
             <div className="p-6">
               <h3 className="text-lg font-medium text-gray-900">Quick Actions</h3>
               <div className="mt-4 space-y-3">
-                <button className="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium">
-                  Update Profile
-                </button>
+                <Link 
+                  href="/books"
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium inline-block text-center"
+                >
+                  View My Books
+                </Link>
                 <button className="w-full bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md text-sm font-medium">
                   Settings
                 </button>

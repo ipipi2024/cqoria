@@ -6,7 +6,9 @@
       "Read(//c/Users/Ipule Pipi/Desktop/nilexia/app/**)",
       "Read(//c/Users/Ipule Pipi/Desktop/nilexia/lib/**)",
       "Read(//c/Users/Ipule Pipi/Desktop/nilexia/**)",
-      "Bash(mkdir:*)"
+      "Bash(mkdir:*)",
+      "Bash(npm run dev:*)",
+      "Bash(npm uninstall:*)"
     ],
     "deny": [],
     "ask": []
