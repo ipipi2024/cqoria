@@ -38,8 +38,5 @@
     "eslint-config-next": "15.5.2",
     "tailwindcss": "^4",
     "typescript": "^5"
-  },
-  "overrides": {
-    "canvas": "2.11.2"
   }
 }
