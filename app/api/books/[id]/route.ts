@@ -9,7 +9,7 @@ import mongoose from 'mongoose';
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getServerSession();
@@ -32,8 +32,10 @@ export async function GET(
       );
     }
 
+    const { id } = await params;
+
     // Validate ObjectId
-    if (!mongoose.Types.ObjectId.isValid(params.id)) {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
       return NextResponse.json(
         { error: 'Invalid book ID' },
         { status: 400 }
@@ -42,7 +44,7 @@ export async function GET(
 
     // Find book by ID and user
     const book = await Book.findOne({
-      _id: params.id,
+      _id: id,
       userId: user._id,
     }).lean();
 
@@ -84,7 +86,7 @@ export async function GET(
 
 export async function PUT(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getServerSession();
@@ -107,8 +109,10 @@ export async function PUT(
       );
     }
 
+    const { id } = await params;
+
     // Validate ObjectId
-    if (!mongoose.Types.ObjectId.isValid(params.id)) {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
       return NextResponse.json(
         { error: 'Invalid book ID' },
         { status: 400 }
@@ -120,7 +124,7 @@ export async function PUT(
     // Update book
     const updatedBook = await Book.findOneAndUpdate(
       {
-        _id: params.id,
+        _id: id,
         userId: user._id,
       },
       {
@@ -170,7 +174,7 @@ export async function PUT(
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const session = await getServerSession();
@@ -193,8 +197,10 @@ export async function DELETE(
       );
     }
 
+    const { id } = await params;
+
     // Validate ObjectId
-    if (!mongoose.Types.ObjectId.isValid(params.id)) {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
       return NextResponse.json(
         { error: 'Invalid book ID' },
         { status: 400 }
@@ -203,7 +209,7 @@ export async function DELETE(
 
     // Find book first to get publicId for Cloudinary deletion
     const book = await Book.findOne({
-      _id: params.id,
+      _id: id,
       userId: user._id,
     });
 
@@ -223,7 +229,7 @@ export async function DELETE(
     }
 
     // Delete from database
-    await Book.findByIdAndDelete(params.id);
+    await Book.findByIdAndDelete(id);
 
     return NextResponse.json({
       success: true,
