@@ -6,7 +6,10 @@ const nextConfig: NextConfig = {
     config.resolve.alias.encoding = false;
     return config;
   },
-  serverExternalPackages: ['canvas']
+  serverExternalPackages: ['canvas'],
+  experimental: {
+    serverComponentsExternalPackages: ['canvas']
+  }
 };
 
 export default nextConfig;
