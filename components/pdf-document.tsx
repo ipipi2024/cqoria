@@ -19,7 +19,6 @@ interface PDFDocumentProps {
 
 export default function PDFDocument({
   fileUrl,
-  currentPage,
   scale,
   onLoadSuccess,
   onLoadError,

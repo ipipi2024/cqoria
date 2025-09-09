@@ -79,8 +79,8 @@ export default function BookLibrary() {
     }
   };
 
-  const handleUploadSuccess = (newBook: BookResponse) => {
-    setBooks(prevBooks => [newBook, ...prevBooks]);
+  const handleUploadSuccess = (bookData: { data: BookResponse }) => {
+    setBooks(prevBooks => [bookData.data, ...prevBooks]);
     setPagination(prev => ({ ...prev, total: prev.total + 1 }));
     setShowUpload(false);
   };
@@ -94,7 +94,7 @@ export default function BookLibrary() {
 
   useEffect(() => {
     fetchBooks();
-  }, []);
+  }, [fetchBooks]);
 
   if (loading && books.length === 0) {
     return (

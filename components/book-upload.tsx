@@ -21,27 +21,7 @@ export default function BookUpload({ onUploadSuccess }: BookUploadProps) {
     author: '',
   });
 
-  const handleDragOver = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragOver(true);
-  }, []);
-
-  const handleDragLeave = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragOver(false);
-  }, []);
-
-  const handleDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragOver(false);
-    
-    const files = Array.from(e.dataTransfer.files);
-    if (files.length > 0) {
-      handleFileSelection(files[0]);
-    }
-  }, []);
-
-  const handleFileSelection = (file: File) => {
+  const handleFileSelection = useCallback((file: File) => {
     setError(null);
     setSuccess(false);
 
@@ -62,7 +42,27 @@ export default function BookUpload({ onUploadSuccess }: BookUploadProps) {
       const fileName = file.name.replace(/\.pdf$/i, '');
       setFormData(prev => ({ ...prev, title: fileName }));
     }
-  };
+  }, [formData.title]);
+
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(true);
+  }, []);
+
+  const handleDragLeave = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(false);
+  }, []);
+
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(false);
+    
+    const files = Array.from(e.dataTransfer.files);
+    if (files.length > 0) {
+      handleFileSelection(files[0]);
+    }
+  }, [handleFileSelection]);
 
   const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -151,7 +151,7 @@ export default function BookUpload({ onUploadSuccess }: BookUploadProps) {
         setFormData({ title: '', author: '' });
         setUploadProgress(0);
         setSuccess(false);
-        onUploadSuccess?.(bookData.data);
+        onUploadSuccess?.(bookData);
       }, 2000);
 
     } catch (error) {

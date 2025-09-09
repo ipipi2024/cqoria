@@ -37,7 +37,6 @@ interface PDFViewerProps {
 export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   const [currentPage, setCurrentPage] = useState<number>(book.currentPage || 1);
   const [numPages, setNumPages] = useState<number | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [scale, setScale] = useState<number>(1.0);
 
@@ -49,7 +48,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
       fileType: book.fileType,
       currentPage: book.currentPage
     });
-  }, []);
+  }, [book.id, book.fileUrl, book.fileType, book.currentPage]);
 
   // Save reading progress
   const saveProgress = useCallback(async (page: number) => {
@@ -77,7 +76,6 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   const onDocumentLoadSuccess = ({ numPages }: { numPages: number }) => {
     console.log('PDF loaded successfully:', { numPages, fileUrl: book.fileUrl });
     setNumPages(numPages);
-    setIsLoading(false);
     setError(null);
   };
 
@@ -85,7 +83,6 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   const onDocumentLoadError = (error: Error) => {
     console.error('PDF loading error:', error, 'File URL:', book.fileUrl);
     setError(`Failed to load PDF: ${error.message}. Please check if the file exists and is accessible.`);
-    setIsLoading(false);
   };
 
   // Handle page change
