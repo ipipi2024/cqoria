@@ -1,16 +1,33 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { Viewer, Worker } from '@react-pdf-viewer/core';
-import { defaultLayoutPlugin } from '@react-pdf-viewer/default-layout';
-import '@react-pdf-viewer/core/lib/styles/index.css';
-import '@react-pdf-viewer/default-layout/lib/styles/index.css';
+import { useState, useEffect, useCallback } from 'react';
+import dynamic from 'next/dynamic';
 import { 
   ArrowLeft,
-  Loader 
+  Loader,
+  ChevronLeft,
+  ChevronRight,
+  ZoomIn,
+  ZoomOut 
 } from 'lucide-react';
 import Link from 'next/link';
 import { BookResponse } from '@/types/book';
+
+// Dynamically import the entire PDF viewer component to avoid SSR issues
+const PDFDocument = dynamic(
+  () => import('./pdf-document').then(mod => ({ default: mod.default })),
+  { 
+    ssr: false,
+    loading: () => (
+      <div className="flex items-center justify-center p-8 min-h-[500px]">
+        <div className="text-center">
+          <Loader className="w-8 h-8 animate-spin text-blue-500 mx-auto mb-4" />
+          <p className="text-gray-600">Loading PDF...</p>
+        </div>
+      </div>
+    )
+  }
+);
 
 interface PDFViewerProps {
   book: BookResponse;
@@ -19,16 +36,10 @@ interface PDFViewerProps {
 
 export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   const [currentPage, setCurrentPage] = useState<number>(book.currentPage || 1);
+  const [numPages, setNumPages] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-
-  // Create default layout plugin with custom toolbar
-  const defaultLayoutPluginInstance = defaultLayoutPlugin({
-    sidebarTabs: (defaultTabs) => [
-      defaultTabs[0], // Thumbnail tab
-      defaultTabs[1], // Bookmark tab
-    ],
-  });
+  const [scale, setScale] = useState<number>(1.0);
 
   // Debug component initialization
   useEffect(() => {
@@ -41,7 +52,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   }, []);
 
   // Save reading progress
-  const saveProgress = async (page: number) => {
+  const saveProgress = useCallback(async (page: number) => {
     try {
       await fetch(`/api/books/${book.id}`, {
         method: 'PUT',
@@ -60,29 +71,39 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
     } catch (error) {
       console.error('Error saving progress:', error);
     }
-  };
-
-  // Handle page change
-  const handlePageChange = (e: any) => {
-    const newPage = e.currentPage + 1; // react-pdf-viewer uses 0-based indexing
-    setCurrentPage(newPage);
-    onPageChange?.(newPage);
-    saveProgress(newPage);
-  };
+  }, [book.id]);
 
   // Handle document load success
-  const handleDocumentLoad = (e: any) => {
-    console.log('PDF loaded successfully:', { numPages: e.doc.numPages, fileUrl: book.fileUrl });
+  const onDocumentLoadSuccess = ({ numPages }: { numPages: number }) => {
+    console.log('PDF loaded successfully:', { numPages, fileUrl: book.fileUrl });
+    setNumPages(numPages);
     setIsLoading(false);
     setError(null);
   };
 
   // Handle document load error
-  const handleDocumentLoadError = (error: any) => {
+  const onDocumentLoadError = (error: Error) => {
     console.error('PDF loading error:', error, 'File URL:', book.fileUrl);
     setError(`Failed to load PDF: ${error.message}. Please check if the file exists and is accessible.`);
     setIsLoading(false);
   };
+
+  // Handle page change
+  const goToPage = (page: number) => {
+    if (page >= 1 && page <= (numPages || 1)) {
+      setCurrentPage(page);
+      onPageChange?.(page);
+      saveProgress(page);
+    }
+  };
+
+  // Navigation functions
+  const goToPrevPage = () => goToPage(currentPage - 1);
+  const goToNextPage = () => goToPage(currentPage + 1);
+
+  // Zoom functions
+  const zoomIn = () => setScale(prev => Math.min(prev + 0.25, 3.0));
+  const zoomOut = () => setScale(prev => Math.max(prev - 0.25, 0.5));
 
   if (error) {
     return (
@@ -127,42 +148,60 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
         </div>
       </div>
 
-      {/* PDF Container */}
-      <div className="pdf-container h-[calc(100vh-80px)]">
-        <Worker workerUrl={`https://unpkg.com/pdfjs-dist@3.0.279/build/pdf.worker.min.js`}>
-          <Viewer
-            fileUrl={`/api/pdf/${book.id}`}
-            plugins={[defaultLayoutPluginInstance]}
-            onDocumentLoad={handleDocumentLoad}
-            onPageChange={handlePageChange}
-            defaultScale={1.0}
-            initialPage={currentPage - 1} // Convert to 0-based indexing
-            onDocumentLoadError={handleDocumentLoadError}
-            renderError={(error) => (
-              <div className="flex items-center justify-center p-8">
-                <div className="bg-red-100 text-red-700 p-4 rounded-lg">
-                  <p className="font-medium">Error Loading PDF</p>
-                  <p className="text-sm mt-1">{error.message}</p>
-                </div>
-              </div>
-            )}
-            renderLoader={(percentages) => (
-              <div className="flex items-center justify-center p-8 min-h-[500px]">
-                <div className="text-center">
-                  <Loader className="w-8 h-8 animate-spin text-blue-500 mx-auto mb-4" />
-                  <p className="text-gray-600">
-                    Loading PDF... {Math.round(percentages * 100)}%
-                  </p>
-                </div>
-              </div>
-            )}
-          />
-        </Worker>
+      {/* Controls */}
+      <div className="bg-white border-b border-gray-200 px-4 py-2">
+        <div className="flex items-center justify-between max-w-7xl mx-auto">
+          <div className="flex items-center space-x-4">
+            <button
+              onClick={goToPrevPage}
+              disabled={currentPage <= 1}
+              className="flex items-center px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed rounded"
+            >
+              <ChevronLeft className="w-4 h-4 mr-1" />
+              Previous
+            </button>
+            <span className="text-sm text-gray-600">
+              Page {currentPage} of {numPages || '?'}
+            </span>
+            <button
+              onClick={goToNextPage}
+              disabled={currentPage >= (numPages || 1)}
+              className="flex items-center px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed rounded"
+            >
+              Next
+              <ChevronRight className="w-4 h-4 ml-1" />
+            </button>
+          </div>
+          
+          <div className="flex items-center space-x-2">
+            <button
+              onClick={zoomOut}
+              className="p-1 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded"
+            >
+              <ZoomOut className="w-4 h-4" />
+            </button>
+            <span className="text-sm text-gray-600">{Math.round(scale * 100)}%</span>
+            <button
+              onClick={zoomIn}
+              className="p-1 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded"
+            >
+              <ZoomIn className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
       </div>
 
-      {/* Progress Indicator */}
-      <div className="fixed bottom-4 right-4 bg-black bg-opacity-75 text-white text-xs px-3 py-2 rounded-lg">
-        Page {currentPage}
+      {/* PDF Container */}
+      <div className="pdf-container h-[calc(100vh-140px)] overflow-auto bg-gray-100">
+        <div className="flex justify-center p-4">
+          <PDFDocument
+            fileUrl={`/api/pdf/${book.id}`}
+            currentPage={currentPage}
+            scale={scale}
+            onLoadSuccess={onDocumentLoadSuccess}
+            onLoadError={onDocumentLoadError}
+          />
+        </div>
       </div>
     </div>
   );

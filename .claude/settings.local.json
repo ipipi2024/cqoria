@@ -8,7 +8,8 @@
       "Read(//c/Users/Ipule Pipi/Desktop/nilexia/**)",
       "Bash(mkdir:*)",
       "Bash(npm run dev:*)",
-      "Bash(npm uninstall:*)"
+      "Bash(npm uninstall:*)",
+      "Bash(attrib:*)"
     ],
     "deny": [],
     "ask": []
