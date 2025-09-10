@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { BookOpen, User, Calendar, FileText, Trash2, Eye } from 'lucide-react';
 import { BookResponse } from '@/types/book';
 import Link from 'next/link';
+import Image from 'next/image';
 
 interface BookCardProps {
   book: BookResponse;
@@ -47,10 +48,12 @@ export default function BookCard({ book, onDelete }: BookCardProps) {
       {/* Book Cover/Thumbnail */}
       <div className="aspect-[3/4] bg-gradient-to-br from-blue-50 to-indigo-100 rounded-t-lg flex items-center justify-center relative overflow-hidden">
         {book.thumbnail ? (
-          <img
+          <Image
             src={book.thumbnail}
             alt={`${book.title} cover`}
-            className="w-full h-full object-cover"
+            fill
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            className="object-cover"
           />
         ) : (
           <div className="text-center">

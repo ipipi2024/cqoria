@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Plus, Search, BookOpen, RefreshCw } from 'lucide-react';
 import { BookResponse, BooksListResponse } from '@/types/book';
 import BookCard from './book-card';
@@ -18,7 +18,7 @@ export default function BookLibrary() {
     total: 0,
   });
 
-  const fetchBooks = async (page = 1) => {
+  const fetchBooks = useCallback(async (page = 1) => {
     try {
       setLoading(true);
       setError(null);
@@ -54,7 +54,7 @@ export default function BookLibrary() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [pagination.limit]);
 
   const handleDeleteBook = async (bookId: string) => {
     try {

@@ -74,7 +74,7 @@ export default function Home() {
           {session ? (
             <div className="mt-8 bg-green-50 border border-green-200 rounded-lg p-6">
               <h2 className="text-lg font-semibold text-green-800">
-                🎉 You're logged in!
+                🎉 You&apos;re logged in!
               </h2>
               <p className="mt-2 text-green-700">
                 Email: {session.user?.email}

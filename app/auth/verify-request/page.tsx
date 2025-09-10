@@ -16,7 +16,7 @@ export default function VerifyRequestPage() {
             </p>
             <p className="text-sm text-gray-500">
               Click the link in your email to complete the sign in process.
-              If you don't see the email, check your spam folder.
+              If you don&apos;t see the email, check your spam folder.
             </p>
           </div>
           

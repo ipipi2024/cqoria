@@ -90,7 +90,7 @@ function SignInForm() {
           </form>
 
           <div className="mt-6 text-center text-sm text-gray-600">
-            <p>We'll send you a magic link to sign in.</p>
+            <p>We&apos;ll send you a magic link to sign in.</p>
             <p className="mt-1">No password required!</p>
           </div>
         </div>
