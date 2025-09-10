@@ -4,7 +4,7 @@ import { Book } from '@/models/Book';
 import { User } from '@/models/User';
 import dbConnect from '@/lib/db/mongoose';
 import { deleteFromFirebase } from '@/lib/firebase';
-import { UpdateBookRequest } from '@/types/book';
+import { UpdateBookRequest, BookLeanDocument } from '@/types/book';
 import mongoose from 'mongoose';
 
 export async function GET(
@@ -46,7 +46,7 @@ export async function GET(
     const book = await Book.findOne({
       _id: id,
       userId: user._id,
-    }).lean() as any;
+    }).lean() as BookLeanDocument | null;
 
     if (!book) {
       return NextResponse.json(

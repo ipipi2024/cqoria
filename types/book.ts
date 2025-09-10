@@ -93,3 +93,22 @@ export interface BooksListResponse {
   page: number;
   limit: number;
 }
+
+// Interface for Mongoose lean query results
+export interface BookLeanDocument {
+  _id: Types.ObjectId;
+  userId: Types.ObjectId;
+  title: string;
+  author: string;
+  fileUrl: string;
+  fileType: 'pdf';
+  totalPages: number;
+  currentPage: number;
+  lastReadPosition: LastReadPosition;
+  highlights: HighlightReference[];
+  thumbnail?: string;
+  fileSize?: number;
+  publicId: string;
+  createdAt: Date;
+  updatedAt: Date;
+}

@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import dbConnect from '@/lib/db/mongoose';
 import { Book } from '@/models/Book';
 import { User } from '@/models/User';
-import { BookResponse } from '@/types/book';
+import { BookResponse, BookLeanDocument } from '@/types/book';
 import PDFViewer from '@/components/pdf-viewer';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
@@ -34,7 +34,7 @@ async function getBook(bookId: string, userEmail: string): Promise<BookResponse 
     const book = await Book.findOne({
       _id: bookId,
       userId: user._id,
-    }).lean() as any;
+    }).lean() as BookLeanDocument | null;
 
     if (!book) {
       return null;

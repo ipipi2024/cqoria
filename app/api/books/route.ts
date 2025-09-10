@@ -3,7 +3,7 @@ import { getServerSession } from 'next-auth';
 import { Book } from '@/models/Book';
 import { User } from '@/models/User';
 import dbConnect from '@/lib/db/mongoose';
-import { CreateBookRequest } from '@/types/book';
+import { CreateBookRequest, BookLeanDocument } from '@/types/book';
 
 export async function GET(req: NextRequest) {
   try {
@@ -39,11 +39,11 @@ export async function GET(req: NextRequest) {
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
-        .lean(),
+        .lean() as unknown as BookLeanDocument[],
       Book.countDocuments({ userId: user._id }),
     ]);
 
-    const formattedBooks = books.map((book: any) => ({
+    const formattedBooks = books.map((book) => ({
       id: book._id.toString(),
       userId: book.userId.toString(),
       title: book.title,
