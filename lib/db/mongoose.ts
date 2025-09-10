@@ -12,10 +12,14 @@ interface GlobalMongoose {
   promise: Promise<typeof mongoose> | null;
 }
 
-let cached: GlobalMongoose = (globalThis as GlobalMongoose & typeof globalThis).mongoose;
+declare global {
+  var mongoose: GlobalMongoose | undefined;
+}
+
+let cached: GlobalMongoose = globalThis.mongoose || { conn: null, promise: null };
 
 if (!cached) {
-  cached = (globalThis as GlobalMongoose & typeof globalThis).mongoose = { conn: null, promise: null };
+  cached = globalThis.mongoose = { conn: null, promise: null };
 }
 
 async function dbConnect(): Promise<typeof mongoose> {

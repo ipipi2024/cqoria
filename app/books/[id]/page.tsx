@@ -34,7 +34,7 @@ async function getBook(bookId: string, userEmail: string): Promise<BookResponse 
     const book = await Book.findOne({
       _id: bookId,
       userId: user._id,
-    }).lean();
+    }).lean() as any;
 
     if (!book) {
       return null;

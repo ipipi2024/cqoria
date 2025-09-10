@@ -46,7 +46,7 @@ export async function GET(
     const book = await Book.findOne({
       _id: id,
       userId: user._id,
-    }).lean();
+    }).lean() as any;
 
     if (!book) {
       return NextResponse.json(

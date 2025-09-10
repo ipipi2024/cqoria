@@ -43,7 +43,7 @@ export async function GET(req: NextRequest) {
       Book.countDocuments({ userId: user._id }),
     ]);
 
-    const formattedBooks = books.map(book => ({
+    const formattedBooks = books.map((book: any) => ({
       id: book._id.toString(),
       userId: book.userId.toString(),
       title: book.title,
