@@ -37,7 +37,7 @@ export interface ChunkedUploadOptions {
 }
 
 export class FirebaseChunkedUploader {
-  private uploadTask: any = null;
+  private uploadTask: ReturnType<typeof uploadBytesResumable> | null = null;
   private isPaused = false;
   private isCompleted = false;
 
@@ -125,11 +125,12 @@ export class FirebaseChunkedUploader {
           const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
           onProgress?.(progress, snapshot);
         },
-        (error: any) => {
+        (error: Error) => {
           console.error('Upload error:', error);
           let errorMessage = 'Upload failed';
           
-          switch (error.code) {
+          const firebaseError = error as { code?: string; message?: string };
+          switch (firebaseError.code) {
             case 'storage/unauthorized':
               errorMessage = 'Unauthorized. Please check Firebase rules.';
               break;
@@ -149,7 +150,7 @@ export class FirebaseChunkedUploader {
               errorMessage = 'Storage quota exceeded.';
               break;
             default:
-              errorMessage = error.message || 'Upload failed';
+              errorMessage = firebaseError.message || 'Upload failed';
           }
           
           onError?.(new Error(errorMessage));
@@ -170,7 +171,7 @@ export class FirebaseChunkedUploader {
 
             this.isCompleted = true;
             onComplete?.(downloadURL, uploadMetadata);
-          } catch (error) {
+          } catch (downloadError) {
             onError?.(new Error('Failed to get download URL'));
           }
         }
