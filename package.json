@@ -15,6 +15,7 @@
     "@types/pdf-parse": "^1.1.5",
     "firebase": "^12.2.1",
     "lucide-react": "^0.542.0",
+    "mailersend": "^2.6.0",
     "mongodb": "^6.19.0",
     "mongoose": "^8.18.0",
     "multer": "^2.0.2",
@@ -23,8 +24,7 @@
     "pdf-lib": "^1.17.1",
     "react": "19.1.0",
     "react-dom": "19.1.0",
-    "react-pdf": "^10.1.0",
-    "resend": "^6.0.2"
+    "react-pdf": "^10.1.0"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
