@@ -158,6 +158,10 @@ export class FirebaseChunkedUploader {
         async () => {
           try {
             // Upload completed successfully
+            if (!this.uploadTask) {
+              onError?.(new Error('Upload task not found'));
+              return;
+            }
             const downloadURL = await getDownloadURL(this.uploadTask.snapshot.ref);
             
             const uploadMetadata: UploadMetadata = {
