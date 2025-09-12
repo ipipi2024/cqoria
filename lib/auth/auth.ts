@@ -13,7 +13,6 @@ export const authOptions: NextAuthOptions = {
       from: process.env.EMAIL_FROM!,
       sendVerificationRequest: async ({ identifier: email, url }) => {
         console.log('Attempting to send email to:', email);
-        
         try {
           const { sendEmail } = await import('../email/sendEmail');
           await sendEmail({
