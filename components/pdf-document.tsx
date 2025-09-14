@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Document, Page, pdfjs } from 'react-pdf';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
 import 'react-pdf/dist/Page/TextLayer.css';
@@ -24,6 +24,23 @@ export default function PDFDocument({
   onLoadSuccess,
   onLoadError,
 }: PDFDocumentProps) {
+  const [pageWidth, setPageWidth] = useState<number | undefined>(undefined);
+
+  useEffect(() => {
+    const updatePageWidth = () => {
+      if (typeof window !== 'undefined') {
+        const isMobile = window.innerWidth <= 768;
+        setPageWidth(isMobile ? Math.min(window.innerWidth - 32, 600) : undefined);
+      }
+    };
+
+    updatePageWidth();
+    if (typeof window !== 'undefined') {
+      window.addEventListener('resize', updatePageWidth);
+      return () => window.removeEventListener('resize', updatePageWidth);
+    }
+  }, []);
+
   const handleLoadSuccess = ({ numPages }: { numPages: number }) => {
     onLoadSuccess({ numPages });
   };
@@ -52,16 +69,19 @@ export default function PDFDocument({
     >
       <div className="flex flex-col gap-4">
         {/* Single page rendering - only render current page to prevent memory issues */}
-        <Page
-          pageNumber={currentPage}
-          scale={scale}
-          className="shadow-lg"
-          loading={
-            <div className="flex items-center justify-center p-8 min-h-[600px] bg-gray-100 rounded">
-              <Loader className="w-6 h-6 animate-spin text-blue-500" />
-            </div>
-          }
-        />
+        <div className="w-full flex justify-center">
+          <Page
+            pageNumber={currentPage}
+            scale={scale}
+            className="shadow-lg max-w-full h-auto"
+            width={pageWidth}
+            loading={
+              <div className="flex items-center justify-center p-8 min-h-[400px] sm:min-h-[600px] bg-gray-100 rounded w-full max-w-full">
+                <Loader className="w-6 h-6 animate-spin text-blue-500" />
+              </div>
+            }
+          />
+        </div>
       </div>
     </Document>
   );
