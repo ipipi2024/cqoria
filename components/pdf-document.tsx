@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import React from 'react';
 import { Document, Page, pdfjs } from 'react-pdf';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
 import 'react-pdf/dist/Page/TextLayer.css';
@@ -19,14 +19,12 @@ interface PDFDocumentProps {
 
 export default function PDFDocument({
   fileUrl,
+  currentPage,
   scale,
   onLoadSuccess,
   onLoadError,
 }: PDFDocumentProps) {
-  const [numPages, setNumPages] = useState<number>(0);
-
   const handleLoadSuccess = ({ numPages }: { numPages: number }) => {
-    setNumPages(numPages);
     onLoadSuccess({ numPages });
   };
 
@@ -53,19 +51,17 @@ export default function PDFDocument({
       }
     >
       <div className="flex flex-col gap-4">
-        {Array.from(new Array(numPages), (el, index) => (
-          <Page
-            key={`page_${index + 1}`}
-            pageNumber={index + 1}
-            scale={scale}
-            className="shadow-lg"
-            loading={
-              <div className="flex items-center justify-center p-8 min-h-[600px] bg-gray-100 rounded">
-                <Loader className="w-6 h-6 animate-spin text-blue-500" />
-              </div>
-            }
-          />
-        ))}
+        {/* Single page rendering - only render current page to prevent memory issues */}
+        <Page
+          pageNumber={currentPage}
+          scale={scale}
+          className="shadow-lg"
+          loading={
+            <div className="flex items-center justify-center p-8 min-h-[600px] bg-gray-100 rounded">
+              <Loader className="w-6 h-6 animate-spin text-blue-500" />
+            </div>
+          }
+        />
       </div>
     </Document>
   );
