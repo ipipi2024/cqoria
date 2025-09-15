@@ -7,6 +7,15 @@ import { BranchCreationData } from '@/types/branch';
 import { chatWithLLM } from '@/lib/llm/groq-client';
 import { Book } from '@/models/Book';
 
+interface BookWithHighlights {
+  _id: string;
+  title: string;
+  highlights?: Array<{
+    _id: { toString(): string };
+    text: string;
+  }>;
+}
+
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -64,7 +73,7 @@ export async function POST(
     const book = await Book.findOne({
       _id: resolvedParams.id,
       userId: session.user.id,
-    }).lean() as any;
+    }).lean() as BookWithHighlights;
 
     if (!book) {
       return NextResponse.json({ error: 'Book not found' }, { status: 404 });
@@ -73,7 +82,7 @@ export async function POST(
     // Get highlighted text if highlightId is provided
     let highlightedText = '';
     if (body.highlightId && book.highlights) {
-      const highlight = book.highlights.find((h: any) => h._id.toString() === body.highlightId);
+      const highlight = book.highlights.find((h) => h._id.toString() === body.highlightId);
       if (highlight) {
         highlightedText = highlight.text;
       }
