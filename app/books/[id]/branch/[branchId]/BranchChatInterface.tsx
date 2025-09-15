@@ -95,13 +95,13 @@ export default function BranchChatInterface({
 
   const handleCreateSubBranch = async (question: string, contextResponse?: string): Promise<void> => {
     try {
-      const response = await fetch(`/api/books/${book._id}/branches`, {
+      const response = await fetch(`/api/books/${book.id}/branches`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          bookId: book._id,
+          bookId: book.id,
           parentBranchId: branch._id,
           question,
           title: question.slice(0, 50) + (question.length > 50 ? '...' : ''),
