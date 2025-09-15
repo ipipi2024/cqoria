@@ -151,7 +151,7 @@ export default async function BranchChatPage({
     title: book.title,
     filename: book.filename,
     uploadedAt: book.uploadedAt?.toISOString() || null,
-    highlights: book.highlights.map((highlight: HighlightType) => ({
+    highlights: book.highlights.map((highlight) => ({
       _id: highlight._id?.toString(),
       page: highlight.page,
       text: highlight.text,
