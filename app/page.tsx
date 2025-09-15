@@ -127,7 +127,7 @@ export default function Home() {
                   href="/auth/signin"
                   className="inline-block bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-4 rounded-full font-medium transition-all duration-200 hover:scale-105 shadow-lg"
                 >
-                  Try CQORIA - It's Free
+                  Try CQORIA - It&apos;s Free
                 </Link>
               </div>
 

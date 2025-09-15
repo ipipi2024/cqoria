@@ -155,7 +155,7 @@ export default function BranchOverviewInterface({
 
         {filteredBranches.length === 0 && searchTerm && (
           <div className="text-center py-8 text-gray-500">
-            <p>No branches found matching "{searchTerm}"</p>
+            <p>No branches found matching &quot;{searchTerm}&quot;</p>
             <button
               onClick={() => setSearchTerm('')}
               className="text-blue-500 hover:text-blue-600 mt-2"
