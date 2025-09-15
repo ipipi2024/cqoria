@@ -3,13 +3,14 @@
 import { useState } from 'react';
 import { User, Bot, Check, GitBranch, Copy, Save } from 'lucide-react';
 import { ChatMessage } from '@/types/branch';
+import BranchQuestionModal from './BranchQuestionModal';
 
 interface ChatMessageProps {
   message: ChatMessage;
   index: number;
   isSelected: boolean;
   onToggleSelect: () => void;
-  onCreateSubBranch?: (question: string) => Promise<void>;
+  onCreateSubBranch?: (question: string, contextResponse?: string) => Promise<void>;
   onSaveMessage?: (index: number) => Promise<void>;
 }
 
@@ -24,6 +25,7 @@ export default function ChatMessageComponent({
   const [showActions, setShowActions] = useState(false);
   const [copied, setCopied] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [showBranchModal, setShowBranchModal] = useState(false);
 
   const formatTimestamp = (timestamp: Date) => {
     return new Date(timestamp).toLocaleTimeString([], {
@@ -43,8 +45,12 @@ export default function ChatMessageComponent({
   };
 
   const handleCreateSubBranch = () => {
+    setShowBranchModal(true);
+  };
+
+  const handleBranchQuestionSelect = (question: string) => {
     if (onCreateSubBranch) {
-      onCreateSubBranch(message.content);
+      onCreateSubBranch(question, message.content);
     }
   };
 
@@ -167,6 +173,14 @@ export default function ChatMessageComponent({
             )}
           </div>
         )}
+
+        {/* Branch Question Modal */}
+        <BranchQuestionModal
+          responseText={message.content}
+          onQuestionSelect={handleBranchQuestionSelect}
+          onClose={() => setShowBranchModal(false)}
+          isVisible={showBranchModal}
+        />
       </div>
     </div>
   );

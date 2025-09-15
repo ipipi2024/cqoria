@@ -93,7 +93,7 @@ export default function BranchChatInterface({
     }
   };
 
-  const handleCreateSubBranch = async (question: string): Promise<void> => {
+  const handleCreateSubBranch = async (question: string, contextResponse?: string): Promise<void> => {
     try {
       const response = await fetch(`/api/books/${book._id}/branches`, {
         method: 'POST',
@@ -105,6 +105,7 @@ export default function BranchChatInterface({
           parentBranchId: branch._id,
           question,
           title: question.slice(0, 50) + (question.length > 50 ? '...' : ''),
+          contextResponse,
         }),
       });
 

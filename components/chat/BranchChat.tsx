@@ -12,7 +12,7 @@ interface BranchChatProps {
   initialMessages: ChatMessage[];
   onSendMessage: (message: string) => Promise<string>;
   onSaveMessages: (messageIndexes: number[]) => Promise<void>;
-  onCreateSubBranch?: (question: string) => Promise<void>;
+  onCreateSubBranch?: (question: string, contextResponse?: string) => Promise<void>;
   onBack?: () => void;
   isLoading?: boolean;
 }

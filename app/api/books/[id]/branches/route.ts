@@ -80,10 +80,22 @@ export async function POST(
     }
 
     // Create context for the LLM
+    let systemContent = `You are a helpful assistant discussing content from the document "${book.title}".`;
+
+    if (highlightedText) {
+      systemContent += ` The user highlighted this text: "${highlightedText}".`;
+    }
+
+    if (body.contextResponse) {
+      systemContent += ` The user is asking a follow-up question about this previous response: "${body.contextResponse}".`;
+    }
+
+    systemContent += ` Please provide helpful, accurate information related to the user's question.`;
+
     const contextMessages = [
       {
         role: 'system' as const,
-        content: `You are a helpful assistant discussing content from the document "${book.title}". ${highlightedText ? `The user highlighted this text: "${highlightedText}". ` : ''}Please provide helpful, accurate information related to the user's question.`
+        content: systemContent
       },
       {
         role: 'user' as const,

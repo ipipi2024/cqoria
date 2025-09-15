@@ -25,6 +25,7 @@ export interface BranchCreationData {
   highlightId?: string;
   question: string;
   title?: string;
+  contextResponse?: string; // Original response that user is branching from
 }
 
 export interface BranchUpdateData {
