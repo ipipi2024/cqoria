@@ -114,7 +114,7 @@ export default function BranchChatInterface({
       }
 
       const data = await response.json();
-      router.push(`/books/${book._id}/branch/${data.branch._id}`);
+      router.push(`/books/${book.id}/branch/${data.branch._id}`);
     } catch (error) {
       console.error('Error creating sub-branch:', error);
     }
