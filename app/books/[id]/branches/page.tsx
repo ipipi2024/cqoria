@@ -68,7 +68,11 @@ export default async function BranchOverviewPage({
     _id: { toString(): string };
     userId: { toString(): string };
     title: string;
+    author?: string;
     filename: string;
+    fileUrl?: string;
+    totalPages?: number;
+    currentPage?: number;
     uploadedAt?: Date;
     createdAt: Date;
     updatedAt: Date;
@@ -133,19 +137,26 @@ export default async function BranchOverviewPage({
   }));
 
   const serializedBook = {
-    _id: book._id.toString(),
+    id: book._id.toString(),
     userId: book.userId.toString(),
     title: book.title,
-    filename: book.filename,
-    uploadedAt: book.uploadedAt?.toISOString() || null,
+    author: book.author || '',
+    fileUrl: book.fileUrl || '',
+    fileType: 'pdf' as const,
+    totalPages: book.totalPages || 0,
+    currentPage: book.currentPage || 1,
+    lastReadPosition: {
+      page: book.currentPage || 1,
+      timestamp: new Date()
+    },
     highlights: book.highlights.map((highlight) => ({
-      _id: highlight._id?.toString(),
+      id: highlight._id?.toString() || '',
       page: highlight.page,
       text: highlight.text,
       position: highlight.position,
       color: highlight.color,
       note: highlight.note,
-      createdAt: highlight.createdAt.toISOString(),
+      createdAt: highlight.createdAt
     })),
     createdAt: book.createdAt.toISOString(),
     updatedAt: book.updatedAt.toISOString(),
