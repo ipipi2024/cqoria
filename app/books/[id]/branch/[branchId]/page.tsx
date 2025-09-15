@@ -143,8 +143,8 @@ export default async function BranchChatPage({
       timestamp: msg.timestamp,
       saved: msg.saved,
     })),
-    createdAt: branch.createdAt.toISOString(),
-    updatedAt: branch.updatedAt.toISOString(),
+    createdAt: branch.createdAt,
+    updatedAt: branch.updatedAt,
   };
 
   const serializedBook = {
