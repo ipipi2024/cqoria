@@ -51,7 +51,7 @@ export async function POST(
         role: 'system' as const,
         content: `You are a helpful assistant discussing a topic from a document. The original question was: "${branch.question}". Please provide helpful, accurate information related to this topic.`
       },
-      ...branch.chatHistory.map(msg => ({
+      ...branch.chatHistory.map((msg: { role: string; content: string }) => ({
         role: msg.role,
         content: msg.content
       })),
