@@ -69,7 +69,23 @@ export default async function BranchOverviewPage({
     userId: { toString(): string };
     title: string;
     filename: string;
-    highlights: Array<{ _id: { toString(): string }; text: string }>;
+    uploadedAt?: Date;
+    createdAt: Date;
+    updatedAt: Date;
+    highlights: Array<{
+      _id?: { toString(): string };
+      page: number;
+      text: string;
+      position: {
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+      };
+      color?: string;
+      note?: string;
+      createdAt: Date;
+    }>;
   };
 
   if (!book) {
@@ -122,7 +138,7 @@ export default async function BranchOverviewPage({
     title: book.title,
     filename: book.filename,
     uploadedAt: book.uploadedAt?.toISOString() || null,
-    highlights: book.highlights.map((highlight: HighlightType) => ({
+    highlights: book.highlights.map((highlight) => ({
       _id: highlight._id?.toString(),
       page: highlight.page,
       text: highlight.text,
