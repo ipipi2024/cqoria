@@ -7,6 +7,20 @@ import { User } from '@/models/User';
 import dbConnect from '@/lib/db/mongoose';
 import BranchChatInterface from './BranchChatInterface';
 
+interface BranchWithIds {
+  _id: { toString(): string };
+  userId: { toString(): string };
+  bookId: { toString(): string };
+  parentBranchId?: { toString(): string };
+  highlightId?: { toString(): string };
+  title: string;
+  question: string;
+  status: string;
+  chatHistory: Array<ChatMessage & { id?: string }>;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 interface BranchChatPageProps {
   params: Promise<{
     id: string;
@@ -69,7 +83,7 @@ export default async function BranchChatPage({
     _id: resolvedParams.branchId,
     userId: user._id,
     bookId: resolvedParams.id,
-  }).lean();
+  }).lean() as unknown as BranchWithIds;
 
   if (!branch) {
     redirect(`/books/${resolvedParams.id}`);
