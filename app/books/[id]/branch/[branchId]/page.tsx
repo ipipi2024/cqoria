@@ -25,6 +25,7 @@ interface BookWithIds {
   _id: { toString(): string };
   userId: { toString(): string };
   title: string;
+  author?: string;
   filename: string;
   fileUrl: string;
   fileType: string;
@@ -148,19 +149,26 @@ export default async function BranchChatPage({
   };
 
   const serializedBook = {
-    _id: book._id.toString(),
+    id: book._id.toString(),
     userId: book.userId.toString(),
     title: book.title,
-    filename: book.filename,
-    uploadedAt: book.uploadedAt?.toISOString() || undefined,
+    author: book.author || '',
+    fileUrl: book.fileUrl,
+    fileType: book.fileType,
+    totalPages: book.totalPages,
+    currentPage: book.currentPage,
+    lastReadPosition: {
+      page: book.currentPage,
+      timestamp: new Date()
+    },
     highlights: book.highlights.map((highlight) => ({
-      _id: highlight._id?.toString(),
+      id: highlight._id?.toString() || '',
       page: highlight.page,
       text: highlight.text,
       position: highlight.position,
       color: highlight.color,
       note: highlight.note,
-      createdAt: highlight.createdAt.toISOString(),
+      createdAt: highlight.createdAt
     })),
     createdAt: book.createdAt.toISOString(),
     updatedAt: book.updatedAt.toISOString(),
