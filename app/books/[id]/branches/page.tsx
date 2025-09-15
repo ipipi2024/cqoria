@@ -101,8 +101,7 @@ export default async function BranchOverviewPage({
     question: branch.question,
     status: branch.status,
     chatHistory: branch.chatHistory.map((msg) => ({
-      id: msg.id,
-      role: msg.role,
+      role: msg.role as 'user' | 'assistant',
       content: msg.content,
       timestamp: msg.timestamp.toISOString(),
       saved: msg.saved || false,
