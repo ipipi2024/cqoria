@@ -3,13 +3,14 @@ import { authOptions } from '@/app/api/auth/[...nextauth]/route';
 import { redirect } from 'next/navigation';
 import { QueryBranch } from '@/models/QueryBranch';
 import { Book } from '@/models/Book';
+import { User } from '@/models/User';
 import dbConnect from '@/lib/db/mongoose';
 import BranchOverviewInterface from './BranchOverviewInterface';
 
 interface BranchOverviewPageProps {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 }
 
 export default async function BranchOverviewPage({
@@ -24,10 +25,16 @@ export default async function BranchOverviewPage({
 
   await dbConnect();
 
+  // Find user by email
+  const user = await User.findOne({ email: session.user.email });
+  if (!user) {
+    redirect('/auth/signin');
+  }
+
   // Fetch the book
   const book = await Book.findOne({
     _id: resolvedParams.id,
-    userId: session.user.id,
+    userId: user._id,
   }).lean();
 
   if (!book) {
@@ -37,7 +44,7 @@ export default async function BranchOverviewPage({
   // Fetch all branches for this book
   const branches = await QueryBranch.find({
     bookId: resolvedParams.id,
-    userId: session.user.id,
+    userId: user._id,
   })
     .sort({ createdAt: -1 })
     .lean();

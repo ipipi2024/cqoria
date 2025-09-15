@@ -48,12 +48,12 @@ export default function BranchOverviewInterface({
   const branchTree = buildBranchTree(filteredBranches);
 
   const handleBranchSelect = (branchId: string) => {
-    router.push(`/books/${book.id}/branch/${branchId}`);
+    router.push(`/books/${book._id}/branch/${branchId}`);
   };
 
   const handleViewHighlight = (branchId: string) => {
     // Navigate to the main book view with the highlight in focus
-    router.push(`/books/${book.id}?highlight=${branchId}`);
+    router.push(`/books/${book._id}?highlight=${branchId}`);
   };
 
   const totalBranches = branches.length;
@@ -70,7 +70,7 @@ export default function BranchOverviewInterface({
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
               <Link
-                href={`/books/${book.id}`}
+                href={`/books/${book._id}`}
                 className="flex items-center text-gray-600 hover:text-gray-800"
               >
                 <ArrowLeft className="w-5 h-5 mr-2" />

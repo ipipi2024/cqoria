@@ -3,20 +3,38 @@ import { authOptions } from '@/app/api/auth/[...nextauth]/route';
 import { redirect } from 'next/navigation';
 import { QueryBranch } from '@/models/QueryBranch';
 import { Book } from '@/models/Book';
+import { User } from '@/models/User';
 import dbConnect from '@/lib/db/mongoose';
 import BranchChatInterface from './BranchChatInterface';
 
 interface BranchChatPageProps {
-  params: {
+  params: Promise<{
     id: string;
     branchId: string;
-  };
+  }>;
 }
 
 export default async function BranchChatPage({
   params,
 }: BranchChatPageProps) {
   const resolvedParams = await params;
+
+  // Debug logging
+  console.log('Resolved params:', resolvedParams);
+  console.log('Book ID:', resolvedParams.id);
+  console.log('Branch ID:', resolvedParams.branchId);
+
+  // Validate parameters
+  if (!resolvedParams.id || resolvedParams.id === 'undefined') {
+    console.error('Invalid book ID:', resolvedParams.id);
+    redirect('/books');
+  }
+
+  if (!resolvedParams.branchId || resolvedParams.branchId === 'undefined') {
+    console.error('Invalid branch ID:', resolvedParams.branchId);
+    redirect('/books');
+  }
+
   const session = await getServerSession(authOptions);
 
   if (!session?.user?.email) {
@@ -25,10 +43,16 @@ export default async function BranchChatPage({
 
   await dbConnect();
 
+  // Find user by email
+  const user = await User.findOne({ email: session.user.email });
+  if (!user) {
+    redirect('/auth/signin');
+  }
+
   // Fetch the branch
   const branch = await QueryBranch.findOne({
     _id: resolvedParams.branchId,
-    userId: session.user.id,
+    userId: user._id,
     bookId: resolvedParams.id,
   }).lean();
 
@@ -39,7 +63,7 @@ export default async function BranchChatPage({
   // Fetch the book for context
   const book = await Book.findOne({
     _id: resolvedParams.id,
-    userId: session.user.id,
+    userId: user._id,
   }).lean();
 
   if (!book) {
