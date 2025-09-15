@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { User, Bot, Check, GitBranch, Copy } from 'lucide-react';
+import { User, Bot, Check, GitBranch, Copy, Save } from 'lucide-react';
 import { ChatMessage } from '@/types/branch';
 
 interface ChatMessageProps {
@@ -10,6 +10,7 @@ interface ChatMessageProps {
   isSelected: boolean;
   onToggleSelect: () => void;
   onCreateSubBranch?: (question: string) => Promise<void>;
+  onSaveMessage?: (index: number) => Promise<void>;
 }
 
 export default function ChatMessageComponent({
@@ -18,9 +19,11 @@ export default function ChatMessageComponent({
   isSelected,
   onToggleSelect,
   onCreateSubBranch,
+  onSaveMessage,
 }: ChatMessageProps) {
   const [showActions, setShowActions] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const formatTimestamp = (timestamp: Date) => {
     return new Date(timestamp).toLocaleTimeString([], {
@@ -42,6 +45,19 @@ export default function ChatMessageComponent({
   const handleCreateSubBranch = () => {
     if (onCreateSubBranch) {
       onCreateSubBranch(message.content);
+    }
+  };
+
+  const handleSaveMessage = async () => {
+    if (onSaveMessage && !message.saved) {
+      setSaving(true);
+      try {
+        await onSaveMessage(index);
+      } catch (error) {
+        console.error('Failed to save message:', error);
+      } finally {
+        setSaving(false);
+      }
     }
   };
 
@@ -120,6 +136,26 @@ export default function ChatMessageComponent({
             >
               {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
             </button>
+            {onSaveMessage && (
+              <button
+                onClick={handleSaveMessage}
+                disabled={message.saved || saving}
+                className={`p-1 rounded text-gray-600 ${
+                  message.saved
+                    ? 'bg-green-100 text-green-600 cursor-not-allowed'
+                    : 'bg-gray-200 hover:bg-gray-300'
+                }`}
+                title={message.saved ? "Message already saved" : "Save message"}
+              >
+                {saving ? (
+                  <div className="w-3 h-3 border border-gray-400 border-t-transparent rounded-full animate-spin" />
+                ) : message.saved ? (
+                  <Check className="w-3 h-3" />
+                ) : (
+                  <Save className="w-3 h-3" />
+                )}
+              </button>
+            )}
             {!isUser && onCreateSubBranch && (
               <button
                 onClick={handleCreateSubBranch}

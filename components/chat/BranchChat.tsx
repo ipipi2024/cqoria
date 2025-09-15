@@ -120,6 +120,22 @@ export default function BranchChat({
     }
   };
 
+  const handleSaveMessage = async (index: number) => {
+    try {
+      await onSaveMessages([index]);
+
+      // Update local state to mark message as saved
+      setMessages(prev =>
+        prev.map((msg, i) =>
+          i === index ? { ...msg, saved: true } : msg
+        )
+      );
+    } catch (error) {
+      console.error('Error saving message:', error);
+      throw error;
+    }
+  };
+
   const clearSelection = () => {
     setSelectedMessages(new Set());
   };
@@ -168,6 +184,7 @@ export default function BranchChat({
             isSelected={selectedMessages.has(index)}
             onToggleSelect={() => toggleMessageSelection(index)}
             onCreateSubBranch={onCreateSubBranch}
+            onSaveMessage={handleSaveMessage}
           />
         ))}
         {isSending && (
