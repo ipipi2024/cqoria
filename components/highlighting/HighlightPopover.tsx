@@ -92,7 +92,7 @@ export default function HighlightPopover({
           {/* Selected text preview */}
           <div className="mb-4 p-3 bg-yellow-50 border-l-4 border-yellow-400 rounded">
             <p className="text-sm text-gray-700 italic">
-              &quot;{selection.text.length > 150 ? selection.text.slice(0, 150) + &apos;...&apos; : selection.text}&quot;
+              &quot;{selection.text.length > 150 ? `${selection.text.slice(0, 150)}...` : selection.text}&quot;
             </p>
           </div>
 
