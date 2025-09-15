@@ -129,11 +129,11 @@ export default async function BranchOverviewPage({
     chatHistory: branch.chatHistory.map((msg) => ({
       role: msg.role as 'user' | 'assistant',
       content: msg.content,
-      timestamp: msg.timestamp.toISOString(),
+      timestamp: msg.timestamp,
       saved: msg.saved || false,
     })),
-    createdAt: branch.createdAt.toISOString(),
-    updatedAt: branch.updatedAt.toISOString(),
+    createdAt: branch.createdAt,
+    updatedAt: branch.updatedAt,
   }));
 
   const serializedBook = {
