@@ -64,6 +64,7 @@ export default async function BranchOverviewPage({
       role: msg.role,
       content: msg.content,
       timestamp: msg.timestamp.toISOString(),
+      saved: msg.saved || false,
     })),
     createdAt: branch.createdAt.toISOString(),
     updatedAt: branch.updatedAt.toISOString(),
