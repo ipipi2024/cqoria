@@ -64,7 +64,13 @@ export default async function BranchOverviewPage({
   const book = await Book.findOne({
     _id: resolvedParams.id,
     userId: user._id,
-  }).lean();
+  }).lean() as unknown as {
+    _id: { toString(): string };
+    userId: { toString(): string };
+    title: string;
+    filename: string;
+    highlights: Array<{ _id: { toString(): string }; text: string }>;
+  };
 
   if (!book) {
     redirect('/books');
