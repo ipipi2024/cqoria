@@ -22,24 +22,14 @@ This document outlines the implementation plan for CQORIA's core highlighting an
 - Authentication system: Complete email-based auth flow
 
 ### Database Foundation
-The existing `Book` schema supports highlights, but needs enhancement for multiple questions per highlight:
-
-**Enhanced Highlight Structure:**
+The existing `Book` schema already supports highlights with this structure:
 ```typescript
 highlights: [{
-  _id: ObjectId,               // Unique highlight ID
   page: Number,
   text: String,
   position: { x, y, width, height },
   color: String,
   note: String,
-  questions: [{               // NEW: Array of questions from this highlight
-    _id: ObjectId,
-    question: String,
-    branchId: ObjectId,       // Links to the QueryBranch this question created
-    createdAt: Date,
-    isCustom: Boolean         // true for user-typed questions, false for AI-suggested
-  }],
   createdAt: Date
 }]
 ```
@@ -80,9 +70,7 @@ export async function chatWithLLM(messages: ChatMessage[]): Promise<string>
 #### 2.2 Question UI Component
 **New component:** `components/highlight-actions.tsx`
 - Displays 3 AI-suggested questions based on highlighted text
-- Allows multiple question selection (checkboxes for AI suggestions)
-- Provides custom question input field with "Add Question" button
-- Shows existing questions for the highlight (with ability to create more)
+- Provides custom question input field
 - Integrates with existing UI design patterns
 
 ### 3. Knowledge Branching System
@@ -96,10 +84,9 @@ export async function chatWithLLM(messages: ChatMessage[]): Promise<string>
   userId: ObjectId,
   bookId: ObjectId,
   parentBranchId: ObjectId | null, // null for root branches, ObjectId for child branches
-  highlightId?: ObjectId,          // Link to original highlight (for root branches)
-  questionId?: ObjectId,           // NEW: Links to specific question in highlight's questions array
+  highlightId?: ObjectId,          // Link to original highlight (only for root branches)
   title: String,                   // Auto-generated from question
-  question: String,                // Original question (duplicated for easy access)
+  question: String,                // Original question
   chatHistory: [{
     role: 'user' | 'assistant',
     content: String,
@@ -117,13 +104,6 @@ Instead of a separate navigation model, we use simple parent-child relationships
 - Root branches have `parentBranchId: null`
 - Child branches have `parentBranchId: ObjectId` pointing to their parent
 - Tree structure is built dynamically from these relationships
-
-**Benefits of Multiple Questions per Highlight:**
-- **Comprehensive Exploration**: Users can ask multiple questions about the same concept
-- **Question History**: See what's already been asked to avoid duplication
-- **Flexible Learning**: Choose which aspects to explore based on current learning goals
-- **Better Organization**: All related questions grouped under their source highlight
-- **Progressive Understanding**: Build knowledge incrementally with related questions
 
 **Example Database Queries:**
 ```typescript
@@ -203,11 +183,9 @@ export function buildBranchTree(branches: QueryBranch[]): BranchWithChildren[] {
 #### 4.2 New UI Components
 
 **`components/highlighting/`**:
-- `HighlightPopover.tsx` - Question suggestion and management popup
-- `HighlightMarker.tsx` - Visual highlight overlay with question count indicator
-- `BranchIndicator.tsx` - Shows question/branch count on highlights
-- `QuestionList.tsx` - Shows existing questions for a highlight
-- `QuestionSelector.tsx` - Multi-select interface for AI-suggested questions
+- `HighlightPopover.tsx` - Question suggestion popup
+- `HighlightMarker.tsx` - Visual highlight overlay
+- `BranchIndicator.tsx` - Shows branch count on highlights
 
 **`components/chat/`**:
 - `BranchChat.tsx` - Main chat interface
@@ -222,12 +200,10 @@ export function buildBranchTree(branches: QueryBranch[]): BranchWithChildren[] {
 ### 5. API Endpoints
 
 #### 5.1 Highlight Management
-- `GET /api/books/[id]/highlights` - Get all highlights for a book with their questions
-- `POST /api/books/[id]/highlights` - Create highlight (initially with empty questions array)
-- `POST /api/books/[id]/highlights/[highlightId]/questions` - Add question(s) to highlight and create branch(es)
-- `PUT /api/books/[id]/highlights/[highlightId]` - Update highlight properties
-- `DELETE /api/books/[id]/highlights/[highlightId]` - Delete highlight + all its questions and branches
-- `DELETE /api/books/[id]/highlights/[highlightId]/questions/[questionId]` - Delete specific question and its branch
+- `GET /api/books/[id]/highlights` - Get all highlights for a book
+- `POST /api/books/[id]/highlights` - Create highlight with initial question
+- `PUT /api/books/[id]/highlights/[highlightId]` - Update highlight
+- `DELETE /api/books/[id]/highlights/[highlightId]` - Delete highlight + branches
 
 #### 5.2 Branch Management
 - `GET /api/books/[id]/branches` - Get all branches for a book (tree built client-side)
@@ -247,11 +223,9 @@ export function buildBranchTree(branches: QueryBranch[]): BranchWithChildren[] {
 #### 6.1 Highlighting Flow
 1. User reads PDF in existing `PDFViewer`
 2. User highlights text (click & drag)
-3. Highlight created with empty `questions` array
-4. `HighlightPopover` appears with 3 AI questions + custom input
-5. User can select multiple AI questions AND/OR add custom questions
-6. Each selected question creates a new `QueryBranch` and adds question to highlight's `questions` array
-7. User can choose which branch to explore first, or explore multiple branches
+3. `HighlightPopover` appears with 3 AI questions + custom input
+4. User selects/enters question
+5. New query branch created, user directed to `BranchChat`
 
 #### 6.2 Branching Flow
 1. User chats with LLM in branch interface
@@ -260,11 +234,10 @@ export function buildBranchTree(branches: QueryBranch[]): BranchWithChildren[] {
 4. Can navigate back to original highlight or create related branches
 
 #### 6.3 Navigation Flow
-1. Book reader shows question count indicators on highlights
-2. Clicking highlight shows existing questions + option to add more
-3. User can access branch overview page showing all question trees
-4. Tree navigation allows jumping between questions/branches from same highlight
-5. Breadcrumbs show current branch path and originating highlight
+1. Book reader shows branch indicators on highlights
+2. User can access branch overview page
+3. Tree navigation allows jumping between branches
+4. Breadcrumbs show current branch path
 
 ### 7. Implementation Phases
 
@@ -334,9 +307,7 @@ components/
 ├── highlighting/
 │   ├── HighlightPopover.tsx
 │   ├── HighlightMarker.tsx
-│   ├── BranchIndicator.tsx
-│   ├── QuestionList.tsx
-│   └── QuestionSelector.tsx
+│   └── BranchIndicator.tsx
 ├── chat/
 │   ├── BranchChat.tsx
 │   ├── ChatMessage.tsx

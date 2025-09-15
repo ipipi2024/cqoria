@@ -1,0 +1,90 @@
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/app/api/auth/[...nextauth]/route';
+import { redirect } from 'next/navigation';
+import { QueryBranch } from '@/models/QueryBranch';
+import { Book } from '@/models/Book';
+import dbConnect from '@/lib/db/mongoose';
+import BranchOverviewInterface from './BranchOverviewInterface';
+
+interface BranchOverviewPageProps {
+  params: {
+    id: string;
+  };
+}
+
+export default async function BranchOverviewPage({
+  params,
+}: BranchOverviewPageProps) {
+  const resolvedParams = await params;
+  const session = await getServerSession(authOptions);
+
+  if (!session?.user?.email) {
+    redirect('/auth/signin');
+  }
+
+  await dbConnect();
+
+  // Fetch the book
+  const book = await Book.findOne({
+    _id: resolvedParams.id,
+    userId: session.user.id,
+  }).lean();
+
+  if (!book) {
+    redirect('/books');
+  }
+
+  // Fetch all branches for this book
+  const branches = await QueryBranch.find({
+    bookId: resolvedParams.id,
+    userId: session.user.id,
+  })
+    .sort({ createdAt: -1 })
+    .lean();
+
+  // Serialize the data
+  const serializedBranches = branches.map((branch: any) => ({
+    _id: branch._id.toString(),
+    userId: branch.userId.toString(),
+    bookId: branch.bookId.toString(),
+    parentBranchId: branch.parentBranchId?.toString() || null,
+    highlightId: branch.highlightId?.toString() || null,
+    title: branch.title,
+    question: branch.question,
+    status: branch.status,
+    chatHistory: branch.chatHistory.map((msg: any) => ({
+      id: msg.id,
+      role: msg.role,
+      content: msg.content,
+      timestamp: msg.timestamp.toISOString(),
+    })),
+    createdAt: branch.createdAt.toISOString(),
+    updatedAt: branch.updatedAt.toISOString(),
+  }));
+
+  const serializedBook = {
+    _id: book._id.toString(),
+    userId: book.userId.toString(),
+    title: book.title,
+    filename: book.filename,
+    uploadedAt: book.uploadedAt?.toISOString() || null,
+    highlights: book.highlights.map((highlight: any) => ({
+      _id: highlight._id?.toString(),
+      page: highlight.page,
+      text: highlight.text,
+      position: highlight.position,
+      color: highlight.color,
+      note: highlight.note,
+      createdAt: highlight.createdAt.toISOString(),
+    })),
+    createdAt: book.createdAt.toISOString(),
+    updatedAt: book.updatedAt.toISOString(),
+  };
+
+  return (
+    <BranchOverviewInterface
+      book={serializedBook}
+      branches={serializedBranches}
+    />
+  );
+}

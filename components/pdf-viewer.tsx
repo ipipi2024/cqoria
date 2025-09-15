@@ -2,16 +2,23 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import dynamic from 'next/dynamic';
-import { 
+import {
   ArrowLeft,
   Loader,
   ChevronLeft,
   ChevronRight,
   ZoomIn,
-  ZoomOut 
+  ZoomOut,
+  Highlighter,
+  MessageSquare
 } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { BookResponse } from '@/types/book';
+import { TextSelection, Highlight } from '@/types/highlight';
+import HighlightPopover from './highlighting/HighlightPopover';
+import QuickBranchAccess from './navigation/QuickBranchAccess';
+import { buildBranchTree, QueryBranchData } from '@/lib/utils/branch-tree';
 
 // Dynamically import the entire PDF viewer component to avoid SSR issues
 const PDFDocument = dynamic(
@@ -35,10 +42,16 @@ interface PDFViewerProps {
 }
 
 export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
+  const router = useRouter();
   const [currentPage, setCurrentPage] = useState<number>(book.currentPage || 1);
   const [numPages, setNumPages] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [scale, setScale] = useState<number>(1.0);
+  const [highlightingEnabled, setHighlightingEnabled] = useState<boolean>(false);
+  const [highlights, setHighlights] = useState<Highlight[]>(book.highlights || []);
+  const [branches, setBranches] = useState<QueryBranchData[]>([]);
+  const [selectedText, setSelectedText] = useState<TextSelection | null>(null);
+  const [showHighlightPopover, setShowHighlightPopover] = useState<boolean>(false);
 
   // Refs for touch/swipe handling
   const touchStartX = useRef<number>(0);
@@ -47,13 +60,110 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
 
   // Debug component initialization
   useEffect(() => {
-    console.log('PDFViewer initialized with:', { 
+    console.log('PDFViewer initialized with:', {
       bookId: book.id,
       fileUrl: book.fileUrl,
       fileType: book.fileType,
       currentPage: book.currentPage
     });
+    loadBranches();
   }, [book.id, book.fileUrl, book.fileType, book.currentPage]);
+
+  // Load branches for the book
+  const loadBranches = async () => {
+    try {
+      const response = await fetch(`/api/books/${book.id}/branches`);
+      if (response.ok) {
+        const data = await response.json();
+        const branchData: QueryBranchData[] = data.branches.map((branch: any) => ({
+          ...branch,
+          createdAt: new Date(branch.createdAt),
+          updatedAt: new Date(branch.updatedAt),
+          chatHistory: branch.chatHistory.map((msg: any) => ({
+            ...msg,
+            timestamp: new Date(msg.timestamp),
+          })),
+        }));
+        setBranches(branchData);
+      }
+    } catch (error) {
+      console.error('Error loading branches:', error);
+    }
+  };
+
+  // Handle text selection
+  const handleTextSelected = (selection: TextSelection) => {
+    setSelectedText(selection);
+    setShowHighlightPopover(true);
+  };
+
+  // Handle question selection from popover
+  const handleQuestionSelect = async (question: string) => {
+    if (!selectedText) return;
+
+    try {
+      // Create highlight
+      const highlightResponse = await fetch(`/api/books/${book.id}/highlights`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          page: selectedText.page,
+          text: selectedText.text,
+          position: selectedText.position,
+          color: '#ffff00',
+        }),
+      });
+
+      if (!highlightResponse.ok) {
+        throw new Error('Failed to create highlight');
+      }
+
+      const highlightData = await highlightResponse.json();
+
+      // Create branch
+      const branchResponse = await fetch(`/api/books/${book.id}/branches`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          bookId: book.id,
+          highlightId: highlightData.highlight._id,
+          question,
+          title: question.slice(0, 50) + (question.length > 50 ? '...' : ''),
+        }),
+      });
+
+      if (!branchResponse.ok) {
+        throw new Error('Failed to create branch');
+      }
+
+      const branchData = await branchResponse.json();
+
+      // Update local state
+      setHighlights(prev => [...prev, {
+        ...highlightData.highlight,
+        createdAt: new Date(highlightData.highlight.createdAt),
+      }]);
+
+      // Navigate to the new branch
+      router.push(`/books/${book.id}/branch/${branchData.branch._id}`);
+    } catch (error) {
+      console.error('Error creating highlight and branch:', error);
+    }
+  };
+
+  // Toggle highlighting mode
+  const toggleHighlighting = () => {
+    setHighlightingEnabled(!highlightingEnabled);
+  };
+
+  // Handle branch selection
+  const handleBranchSelect = (branchId: string) => {
+    router.push(`/books/${book.id}/branch/${branchId}`);
+  };
 
   // Save reading progress
   const saveProgress = useCallback(async (page: number) => {
@@ -220,6 +330,36 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
               <p className="text-xs sm:text-sm text-gray-600 truncate max-w-[150px] sm:max-w-md">{book.author}</p>
             </div>
           </div>
+
+          <div className="flex items-center space-x-2">
+            {/* Highlighting toggle */}
+            <button
+              onClick={toggleHighlighting}
+              className={`p-2 rounded-lg ${
+                highlightingEnabled
+                  ? 'bg-yellow-100 text-yellow-700 border border-yellow-300'
+                  : 'bg-gray-100 text-gray-600 border border-gray-300'
+              } hover:bg-yellow-200`}
+              title={highlightingEnabled ? 'Disable highlighting' : 'Enable highlighting'}
+            >
+              <Highlighter className="w-4 h-4" />
+            </button>
+
+            {/* Branch access */}
+            <QuickBranchAccess
+              branches={buildBranchTree(branches)}
+              onBranchSelect={handleBranchSelect}
+            />
+
+            {/* Branch overview link */}
+            <Link
+              href={`/books/${book.id}/branches`}
+              className="p-2 bg-gray-100 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-200"
+              title="View all branches"
+            >
+              <MessageSquare className="w-4 h-4" />
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -290,10 +430,24 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
               scale={scale}
               onLoadSuccess={onDocumentLoadSuccess}
               onLoadError={onDocumentLoadError}
+              highlights={highlights}
+              onTextSelected={handleTextSelected}
+              highlightingEnabled={highlightingEnabled}
             />
           </div>
         </div>
       </div>
+
+      {/* Highlight Popover */}
+      <HighlightPopover
+        selection={selectedText}
+        onQuestionSelect={handleQuestionSelect}
+        onClose={() => {
+          setShowHighlightPopover(false);
+          setSelectedText(null);
+        }}
+        isVisible={showHighlightPopover}
+      />
     </div>
   );
 }

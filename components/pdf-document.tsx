@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Document, Page, pdfjs } from 'react-pdf';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
 import 'react-pdf/dist/Page/TextLayer.css';
 import { Loader } from 'lucide-react';
+import { TextSelection, HighlightPosition, Highlight } from '@/types/highlight';
 
 // Set up PDF.js worker
 pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js';
@@ -15,6 +16,9 @@ interface PDFDocumentProps {
   scale: number;
   onLoadSuccess: ({ numPages }: { numPages: number }) => void;
   onLoadError: (error: Error) => void;
+  highlights?: Highlight[];
+  onTextSelected?: (selection: TextSelection) => void;
+  highlightingEnabled?: boolean;
 }
 
 export default function PDFDocument({
@@ -23,8 +27,15 @@ export default function PDFDocument({
   scale,
   onLoadSuccess,
   onLoadError,
+  highlights = [],
+  onTextSelected,
+  highlightingEnabled = false,
 }: PDFDocumentProps) {
   const [pageWidth, setPageWidth] = useState<number | undefined>(undefined);
+  const [isSelecting, setIsSelecting] = useState(false);
+  const [selectionStart, setSelectionStart] = useState<{ x: number; y: number } | null>(null);
+  const [selectionEnd, setSelectionEnd] = useState<{ x: number; y: number } | null>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const updatePageWidth = () => {
@@ -43,6 +54,83 @@ export default function PDFDocument({
 
   const handleLoadSuccess = ({ numPages }: { numPages: number }) => {
     onLoadSuccess({ numPages });
+  };
+
+  // Get selected text and position
+  const getSelection = useCallback((): TextSelection | null => {
+    const selection = window.getSelection();
+    if (!selection || selection.isCollapsed || !pageRef.current) return null;
+
+    const selectedText = selection.toString().trim();
+    if (!selectedText) return null;
+
+    const range = selection.getRangeAt(0);
+    const rect = range.getBoundingClientRect();
+    const pageRect = pageRef.current.getBoundingClientRect();
+
+    // Calculate position relative to PDF page
+    const position: HighlightPosition = {
+      x: (rect.left - pageRect.left) / scale,
+      y: (rect.top - pageRect.top) / scale,
+      width: rect.width / scale,
+      height: rect.height / scale,
+    };
+
+    return {
+      text: selectedText,
+      page: currentPage,
+      position,
+    };
+  }, [currentPage, scale]);
+
+  // Handle text selection
+  const handleMouseUp = useCallback(() => {
+    if (!highlightingEnabled) return;
+
+    const selection = getSelection();
+    if (selection && onTextSelected) {
+      onTextSelected(selection);
+    }
+
+    setIsSelecting(false);
+    setSelectionStart(null);
+    setSelectionEnd(null);
+  }, [highlightingEnabled, getSelection, onTextSelected]);
+
+  const handleMouseDown = useCallback((e: React.MouseEvent) => {
+    if (!highlightingEnabled) return;
+
+    setIsSelecting(true);
+    setSelectionStart({ x: e.clientX, y: e.clientY });
+  }, [highlightingEnabled]);
+
+  const handleMouseMove = useCallback((e: React.MouseEvent) => {
+    if (!isSelecting) return;
+
+    setSelectionEnd({ x: e.clientX, y: e.clientY });
+  }, [isSelecting]);
+
+  // Render highlight overlays
+  const renderHighlights = () => {
+    if (!pageRef.current) return null;
+
+    return highlights
+      .filter(highlight => highlight.page === currentPage)
+      .map((highlight, index) => (
+        <div
+          key={highlight._id || index}
+          className="absolute pointer-events-none"
+          style={{
+            left: highlight.position.x * scale,
+            top: highlight.position.y * scale,
+            width: highlight.position.width * scale,
+            height: highlight.position.height * scale,
+            backgroundColor: highlight.color || '#ffff00',
+            opacity: 0.3,
+            borderRadius: '2px',
+          }}
+        />
+      ));
   };
 
   return (
@@ -70,17 +158,28 @@ export default function PDFDocument({
       <div className="flex flex-col gap-4">
         {/* Single page rendering - only render current page to prevent memory issues */}
         <div className="w-full flex justify-center">
-          <Page
-            pageNumber={currentPage}
-            scale={scale}
-            className="shadow-lg max-w-full h-auto"
-            width={pageWidth}
-            loading={
-              <div className="flex items-center justify-center p-8 min-h-[400px] sm:min-h-[600px] bg-gray-100 rounded w-full max-w-full">
-                <Loader className="w-6 h-6 animate-spin text-blue-500" />
-              </div>
-            }
-          />
+          <div
+            ref={pageRef}
+            className="relative"
+            onMouseDown={handleMouseDown}
+            onMouseMove={handleMouseMove}
+            onMouseUp={handleMouseUp}
+            style={{ cursor: highlightingEnabled ? 'text' : 'default' }}
+          >
+            <Page
+              pageNumber={currentPage}
+              scale={scale}
+              className="shadow-lg max-w-full h-auto"
+              width={pageWidth}
+              loading={
+                <div className="flex items-center justify-center p-8 min-h-[400px] sm:min-h-[600px] bg-gray-100 rounded w-full max-w-full">
+                  <Loader className="w-6 h-6 animate-spin text-blue-500" />
+                </div>
+              }
+            />
+            {/* Render highlight overlays */}
+            {renderHighlights()}
+          </div>
         </div>
       </div>
     </Document>
