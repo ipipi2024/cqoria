@@ -30,9 +30,20 @@ interface BookWithIds {
   fileType: string;
   totalPages: number;
   currentPage: number;
-  highlights?: Array<{
-    _id: { toString(): string };
+  uploadedAt?: Date;
+  highlights: Array<{
+    _id?: { toString(): string };
+    page: number;
     text: string;
+    position: {
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+    };
+    color?: string;
+    note?: string;
+    createdAt: Date;
   }>;
 }
 
