@@ -72,8 +72,8 @@ export async function POST(
 
     // Get highlighted text if highlightId is provided
     let highlightedText = '';
-    if (body.highlightId) {
-      const highlight = book.highlights.find((h: { _id: { toString(): string }; text: string }) => h._id.toString() === body.highlightId);
+    if (body.highlightId && book.highlights) {
+      const highlight = (book.highlights as Array<{ _id: { toString(): string }; text: string }>).find((h) => h._id.toString() === body.highlightId);
       if (highlight) {
         highlightedText = highlight.text;
       }

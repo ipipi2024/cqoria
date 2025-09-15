@@ -59,18 +59,8 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Debug component initialization
-  useEffect(() => {
-    console.log('PDFViewer initialized with:', {
-      bookId: book.id,
-      fileUrl: book.fileUrl,
-      fileType: book.fileType,
-      currentPage: book.currentPage
-    });
-    loadBranches();
-  }, [book.id, book.fileUrl, book.fileType, book.currentPage]);
-
   // Load branches for the book
-  const loadBranches = async () => {
+  const loadBranches = useCallback(async () => {
     try {
       const response = await fetch(`/api/books/${book.id}/branches`);
       if (response.ok) {
@@ -89,7 +79,17 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
     } catch (error) {
       console.error('Error loading branches:', error);
     }
-  };
+  }, [book.id]);
+
+  useEffect(() => {
+    console.log('PDFViewer initialized with:', {
+      bookId: book.id,
+      fileUrl: book.fileUrl,
+      fileType: book.fileType,
+      currentPage: book.currentPage
+    });
+    loadBranches();
+  }, [book.id, book.fileUrl, book.fileType, book.currentPage, loadBranches]);
 
   // Handle text selection
   const handleTextSelected = (selection: TextSelection) => {
