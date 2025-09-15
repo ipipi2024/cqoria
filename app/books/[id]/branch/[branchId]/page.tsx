@@ -31,6 +31,8 @@ interface BookWithIds {
   totalPages: number;
   currentPage: number;
   uploadedAt?: Date;
+  createdAt: Date;
+  updatedAt: Date;
   highlights: Array<{
     _id?: { toString(): string };
     page: number;
