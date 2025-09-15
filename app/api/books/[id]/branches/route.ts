@@ -73,7 +73,7 @@ export async function POST(
     const book = await Book.findOne({
       _id: resolvedParams.id,
       userId: session.user.id,
-    }).lean() as BookWithHighlights;
+    }).lean() as unknown as BookWithHighlights;
 
     if (!book) {
       return NextResponse.json({ error: 'Book not found' }, { status: 404 });
