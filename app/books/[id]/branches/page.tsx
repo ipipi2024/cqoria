@@ -76,7 +76,19 @@ export default async function BranchOverviewPage({
     userId: user._id,
   })
     .sort({ createdAt: -1 })
-    .lean();
+    .lean() as unknown as Array<{
+      _id: { toString(): string };
+      userId: { toString(): string };
+      bookId: { toString(): string };
+      parentBranchId?: { toString(): string };
+      highlightId?: { toString(): string };
+      title: string;
+      question: string;
+      status: string;
+      chatHistory: Array<{ role: string; content: string; timestamp: Date; saved: boolean }>;
+      createdAt: Date;
+      updatedAt: Date;
+    }>;
 
   // Serialize the data
   const serializedBranches = branches.map((branch) => ({
