@@ -21,6 +21,21 @@ interface BranchWithIds {
   updatedAt: Date;
 }
 
+interface BookWithIds {
+  _id: { toString(): string };
+  userId: { toString(): string };
+  title: string;
+  filename: string;
+  fileUrl: string;
+  fileType: string;
+  totalPages: number;
+  currentPage: number;
+  highlights?: Array<{
+    _id: { toString(): string };
+    text: string;
+  }>;
+}
+
 interface BranchChatPageProps {
   params: Promise<{
     id: string;
@@ -93,7 +108,7 @@ export default async function BranchChatPage({
   const book = await Book.findOne({
     _id: resolvedParams.id,
     userId: user._id,
-  }).lean();
+  }).lean() as unknown as BookWithIds;
 
   if (!book) {
     redirect('/books');
