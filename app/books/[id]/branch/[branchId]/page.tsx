@@ -138,10 +138,10 @@ export default async function BranchChatPage({
     question: branch.question,
     status: branch.status,
     chatHistory: branch.chatHistory.map((msg: ChatMessage & { id?: string }) => ({
-      id: msg.id,
       role: msg.role,
       content: msg.content,
-      timestamp: msg.timestamp.toISOString(),
+      timestamp: msg.timestamp,
+      saved: msg.saved,
     })),
     createdAt: branch.createdAt.toISOString(),
     updatedAt: branch.updatedAt.toISOString(),
