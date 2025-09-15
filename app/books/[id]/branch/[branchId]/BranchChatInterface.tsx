@@ -122,18 +122,18 @@ export default function BranchChatInterface({
 
   const handleBack = () => {
     if (branch.parentBranchId) {
-      router.push(`/books/${book._id}/branch/${branch.parentBranchId}`);
+      router.push(`/books/${book.id}/branch/${branch.parentBranchId}`);
     } else {
-      router.push(`/books/${book._id}`);
+      router.push(`/books/${book.id}`);
     }
   };
 
   const handleNavigateToBranch = (branchId: string) => {
-    router.push(`/books/${book._id}/branch/${branchId}`);
+    router.push(`/books/${book.id}/branch/${branchId}`);
   };
 
   const handleNavigateHome = () => {
-    router.push(`/books/${book._id}`);
+    router.push(`/books/${book.id}`);
   };
 
   // For breadcrumb, we'd need to fetch the full branch path
