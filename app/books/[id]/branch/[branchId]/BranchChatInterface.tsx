@@ -95,13 +95,13 @@ export default function BranchChatInterface({
 
   const handleCreateSubBranch = async (question: string): Promise<void> => {
     try {
-      const response = await fetch(`/api/books/${book.id}/branches`, {
+      const response = await fetch(`/api/books/${book._id}/branches`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          bookId: book.id,
+          bookId: book._id,
           parentBranchId: branch._id,
           question,
           title: question.slice(0, 50) + (question.length > 50 ? '...' : ''),
@@ -113,7 +113,7 @@ export default function BranchChatInterface({
       }
 
       const data = await response.json();
-      router.push(`/books/${book.id}/branch/${data.branch._id}`);
+      router.push(`/books/${book._id}/branch/${data.branch._id}`);
     } catch (error) {
       console.error('Error creating sub-branch:', error);
     }
@@ -121,18 +121,18 @@ export default function BranchChatInterface({
 
   const handleBack = () => {
     if (branch.parentBranchId) {
-      router.push(`/books/${book.id}/branch/${branch.parentBranchId}`);
+      router.push(`/books/${book._id}/branch/${branch.parentBranchId}`);
     } else {
-      router.push(`/books/${book.id}`);
+      router.push(`/books/${book._id}`);
     }
   };
 
   const handleNavigateToBranch = (branchId: string) => {
-    router.push(`/books/${book.id}/branch/${branchId}`);
+    router.push(`/books/${book._id}/branch/${branchId}`);
   };
 
   const handleNavigateHome = () => {
-    router.push(`/books/${book.id}`);
+    router.push(`/books/${book._id}`);
   };
 
   // For breadcrumb, we'd need to fetch the full branch path
