@@ -154,7 +154,7 @@ export default async function BranchChatPage({
     title: book.title,
     author: book.author || '',
     fileUrl: book.fileUrl,
-    fileType: book.fileType,
+    fileType: book.fileType as 'pdf',
     totalPages: book.totalPages,
     currentPage: book.currentPage,
     lastReadPosition: {
