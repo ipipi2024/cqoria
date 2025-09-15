@@ -79,7 +79,7 @@ export default async function BranchOverviewPage({
     .lean();
 
   // Serialize the data
-  const serializedBranches = branches.map((branch: QueryBranchType) => ({
+  const serializedBranches = branches.map((branch) => ({
     _id: branch._id.toString(),
     userId: branch.userId.toString(),
     bookId: branch.bookId.toString(),
