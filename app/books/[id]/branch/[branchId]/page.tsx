@@ -133,7 +133,7 @@ export default async function BranchChatPage({
     userId: branch.userId.toString(),
     bookId: branch.bookId.toString(),
     parentBranchId: branch.parentBranchId?.toString() || null,
-    highlightId: branch.highlightId?.toString() || null,
+    highlightId: branch.highlightId?.toString(),
     title: branch.title,
     question: branch.question,
     status: branch.status,
