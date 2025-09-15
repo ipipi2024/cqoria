@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { Send, Save, Trash2, ArrowLeft } from 'lucide-react';
+import { Send, ArrowLeft } from 'lucide-react';
 import { ChatMessage } from '@/types/branch';
 import ChatMessageComponent from './ChatMessage';
 import SaveControls from './SaveControls';
@@ -18,14 +18,14 @@ interface BranchChatProps {
 }
 
 export default function BranchChat({
-  branchId,
+  // branchId,
   branchTitle,
   initialMessages,
   onSendMessage,
   onSaveMessages,
   onCreateSubBranch,
   onBack,
-  isLoading = false,
+  // isLoading = false,
 }: BranchChatProps) {
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
   const [input, setInput] = useState('');

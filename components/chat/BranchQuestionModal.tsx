@@ -98,7 +98,7 @@ export default function BranchQuestionModal({
           {/* Response text preview */}
           <div className="mb-4 p-3 bg-blue-50 border-l-4 border-blue-400 rounded">
             <p className="text-sm text-gray-700 italic">
-              Response: "{responseText.length > 150 ? responseText.slice(0, 150) + '...' : responseText}"
+              Response: &quot;{responseText.length > 150 ? `${responseText.slice(0, 150)}...` : responseText}&quot;
             </p>
           </div>
 

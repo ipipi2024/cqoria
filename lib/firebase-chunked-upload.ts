@@ -175,7 +175,7 @@ export class FirebaseChunkedUploader {
 
             this.isCompleted = true;
             onComplete?.(downloadURL, uploadMetadata);
-          } catch (downloadError) {
+          } catch {
             onError?.(new Error('Failed to get download URL'));
           }
         }

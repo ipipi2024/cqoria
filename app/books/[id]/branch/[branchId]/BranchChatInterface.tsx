@@ -4,9 +4,9 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import BranchChat from '@/components/chat/BranchChat';
 import BranchBreadcrumb from '@/components/navigation/BranchBreadcrumb';
-import { ChatMessage, QueryBranch } from '@/types/branch';
+import { QueryBranch } from '@/types/branch';
 import { BookResponse } from '@/types/book';
-import { findBranchPath, QueryBranchData } from '@/lib/utils/branch-tree';
+import { QueryBranchData } from '@/lib/utils/branch-tree';
 
 interface BranchChatInterfaceProps {
   branch: QueryBranch;
@@ -50,7 +50,7 @@ export default function BranchChatInterface({
       // Update current branch with new chat history
       setCurrentBranch(prev => ({
         ...prev,
-        chatHistory: data.chatHistory.map((msg: any) => ({
+        chatHistory: data.chatHistory.map((msg: { role: string; content: string; timestamp: string; savedToBook?: boolean }) => ({
           ...msg,
           timestamp: new Date(msg.timestamp),
         })),
@@ -82,7 +82,7 @@ export default function BranchChatInterface({
       // Update current branch with saved status
       setCurrentBranch(prev => ({
         ...prev,
-        chatHistory: data.chatHistory.map((msg: any) => ({
+        chatHistory: data.chatHistory.map((msg: { role: string; content: string; timestamp: string; savedToBook?: boolean }) => ({
           ...msg,
           timestamp: new Date(msg.timestamp),
         })),

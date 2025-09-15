@@ -75,11 +75,11 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
       const response = await fetch(`/api/books/${book.id}/branches`);
       if (response.ok) {
         const data = await response.json();
-        const branchData: QueryBranchData[] = data.branches.map((branch: any) => ({
+        const branchData: QueryBranchData[] = data.branches.map((branch: { id: string; title: string; status: string; createdAt: string; updatedAt: string; chatHistory: Array<{ role: string; content: string; timestamp: string; savedToBook?: boolean }> }) => ({
           ...branch,
           createdAt: new Date(branch.createdAt),
           updatedAt: new Date(branch.updatedAt),
-          chatHistory: branch.chatHistory.map((msg: any) => ({
+          chatHistory: branch.chatHistory.map((msg: { role: string; content: string; timestamp: string; savedToBook?: boolean }) => ({
             ...msg,
             timestamp: new Date(msg.timestamp),
           })),

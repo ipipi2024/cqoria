@@ -29,7 +29,7 @@ export async function PUT(
     }
 
     const highlightIndex = book.highlights.findIndex(
-      (h: any) => h._id.toString() === resolvedParams.highlightId
+      (h: { _id: { toString(): string } }) => h._id.toString() === resolvedParams.highlightId
     );
 
     if (highlightIndex === -1) {
@@ -81,7 +81,7 @@ export async function DELETE(
     }
 
     const highlightIndex = book.highlights.findIndex(
-      (h: any) => h._id.toString() === resolvedParams.highlightId
+      (h: { _id: { toString(): string } }) => h._id.toString() === resolvedParams.highlightId
     );
 
     if (highlightIndex === -1) {

@@ -120,7 +120,7 @@ export default function Home() {
                 </div>
 
                 <p className="text-gray-700 mb-6 max-w-2xl mx-auto">
-                  You're reading → You get confused → You open a new tab → AI explains → You get more confused → Another tab → Context lost → Learning derailed
+                  You&apos;re reading → You get confused → You open a new tab → AI explains → You get more confused → Another tab → Context lost → Learning derailed
                 </p>
 
                 <Link

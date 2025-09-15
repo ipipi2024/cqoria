@@ -1,7 +1,7 @@
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/app/api/auth/[...nextauth]/route';
 import { redirect } from 'next/navigation';
-import { QueryBranch } from '@/models/QueryBranch';
+import { QueryBranch, ChatMessage } from '@/models/QueryBranch';
 import { Book } from '@/models/Book';
 import { User } from '@/models/User';
 import dbConnect from '@/lib/db/mongoose';
@@ -11,6 +11,35 @@ interface BranchOverviewPageProps {
   params: Promise<{
     id: string;
   }>;
+}
+
+interface QueryBranchType {
+  _id: string | object;
+  userId: string | object;
+  bookId: string | object;
+  parentBranchId?: string | object | null;
+  highlightId?: string | object | null;
+  title: string;
+  question: string;
+  status: string;
+  chatHistory: (ChatMessage & { id?: string })[];
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+interface HighlightType {
+  _id?: string | object;
+  page: number;
+  text: string;
+  position: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  };
+  color: string;
+  note?: string;
+  createdAt: Date;
 }
 
 export default async function BranchOverviewPage({
@@ -50,7 +79,7 @@ export default async function BranchOverviewPage({
     .lean();
 
   // Serialize the data
-  const serializedBranches = branches.map((branch: any) => ({
+  const serializedBranches = branches.map((branch: QueryBranchType) => ({
     _id: branch._id.toString(),
     userId: branch.userId.toString(),
     bookId: branch.bookId.toString(),
@@ -59,7 +88,7 @@ export default async function BranchOverviewPage({
     title: branch.title,
     question: branch.question,
     status: branch.status,
-    chatHistory: branch.chatHistory.map((msg: any) => ({
+    chatHistory: branch.chatHistory.map((msg: ChatMessage & { id?: string }) => ({
       id: msg.id,
       role: msg.role,
       content: msg.content,
@@ -76,7 +105,7 @@ export default async function BranchOverviewPage({
     title: book.title,
     filename: book.filename,
     uploadedAt: book.uploadedAt?.toISOString() || null,
-    highlights: book.highlights.map((highlight: any) => ({
+    highlights: book.highlights.map((highlight: HighlightType) => ({
       _id: highlight._id?.toString(),
       page: highlight.page,
       text: highlight.text,
