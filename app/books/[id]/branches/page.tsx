@@ -100,7 +100,7 @@ export default async function BranchOverviewPage({
     title: branch.title,
     question: branch.question,
     status: branch.status,
-    chatHistory: branch.chatHistory.map((msg: ChatMessage & { id?: string }) => ({
+    chatHistory: branch.chatHistory.map((msg) => ({
       id: msg.id,
       role: msg.role,
       content: msg.content,
