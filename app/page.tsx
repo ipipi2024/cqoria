@@ -2,6 +2,9 @@
 
 import { useSession, signOut } from 'next-auth/react';
 import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { H1, H2, H3, Text, BodyText } from '@/components/ui/typography';
 
 export default function Home() {
   const { data: session, status } = useSession();
@@ -10,21 +13,21 @@ export default function Home() {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-2 text-gray-600">Loading...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-500 mx-auto"></div>
+          <BodyText className="mt-2" color="secondary">Loading...</BodyText>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-learning-cream">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b">
+      <header className="bg-white/95 backdrop-blur-sm shadow-learning border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16 items-center">
             <div>
-              <Link href="/" className="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+              <Link href="/" className="text-xl font-bold text-primary-600 hover:text-primary-700 transition-colors">
                 CQORIA
               </Link>
             </div>
@@ -32,29 +35,28 @@ export default function Home() {
             <nav className="flex items-center space-x-4">
               {session ? (
                 <div className="flex items-center space-x-4">
-                  <span className="text-gray-700">
+                  <BodyText color="secondary">
                     Welcome, {session.user?.email}
-                  </span>
-                  <Link 
-                    href="/dashboard"
-                    className="bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-2 rounded-md text-sm font-medium"
-                  >
-                    Dashboard
-                  </Link>
-                  <button
+                  </BodyText>
+                  <Button variant="secondary" size="sm" asChild>
+                    <Link href="/dashboard">
+                      Dashboard
+                    </Link>
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    size="sm"
                     onClick={() => signOut({ callbackUrl: '/' })}
-                    className="bg-red-100 hover:bg-red-200 text-red-800 px-3 py-2 rounded-md text-sm font-medium"
                   >
                     Sign Out
-                  </button>
+                  </Button>
                 </div>
               ) : (
-                <Link
-                  href="/auth/signin"
-                  className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-6 py-2 rounded-full text-sm font-medium transition-all duration-200 hover:scale-105 shadow-lg"
-                >
-                  Sign In
-                </Link>
+                <Button asChild>
+                  <Link href="/auth/signin">
+                    Sign In
+                  </Link>
+                </Button>
               )}
             </nav>
           </div>
@@ -66,42 +68,41 @@ export default function Home() {
         <div className="text-center">
           {/* Hero Section */}
           <div className="animate-fade-in">
-            <h1 className="text-5xl font-bold text-gray-900 sm:text-6xl bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+            <H1 className="text-5xl sm:text-6xl bg-gradient-to-r from-primary-500 to-primary-700 bg-clip-text text-transparent">
               CQORIA
-            </h1>
-            <p className="mt-4 text-2xl text-gray-600 font-light">
+            </H1>
+            <Text className="mt-4 text-2xl font-light" color="secondary">
               Stop drowning in browser tabs
-            </p>
-            <p className="mt-2 text-xl text-gray-500">
+            </Text>
+            <Text className="mt-2 text-xl" color="muted">
               Learn systematically with AI-powered branched conversations
-            </p>
+            </Text>
           </div>
 
           {session ? (
-            <div className="mt-8 bg-green-50 border border-green-200 rounded-lg p-6 animate-slide-up">
-              <h2 className="text-lg font-semibold text-green-800">
+            <Card variant="learning" className="mt-8 animate-slide-up bg-primary-50 border-primary-200">
+              <H3 className="text-primary-800">
                 🎉 You&apos;re logged in!
-              </h2>
-              <p className="mt-2 text-green-700">
+              </H3>
+              <BodyText className="mt-2 text-primary-700">
                 Email: {session.user?.email}
-              </p>
+              </BodyText>
               <div className="mt-4">
-                <Link
-                  href="/dashboard"
-                  className="inline-block bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-md font-medium transition-all duration-200 hover:scale-105"
-                >
-                  Go to Dashboard
-                </Link>
+                <Button asChild>
+                  <Link href="/dashboard">
+                    Go to Dashboard
+                  </Link>
+                </Button>
               </div>
-            </div>
+            </Card>
           ) : (
             <div className="mt-12 space-y-16">
               {/* Problem Illustration */}
-              <div className="relative bg-gradient-to-br from-red-50 to-orange-50 rounded-2xl p-8 animate-slide-up">
+              <Card variant="learning" className="relative bg-gradient-to-br from-red-50 to-orange-50 animate-slide-up">
                 <div className="absolute top-4 right-4 text-4xl animate-bounce">😵‍💫</div>
-                <h2 className="text-2xl font-bold text-gray-800 mb-6">
+                <H2 className="text-gray-800 mb-6">
                   The Learning Bottleneck
-                </h2>
+                </H2>
 
                 {/* Visual representation of tab chaos */}
                 <div className="mb-6 flex justify-center">
@@ -119,23 +120,22 @@ export default function Home() {
                   </div>
                 </div>
 
-                <p className="text-gray-700 mb-6 max-w-2xl mx-auto">
+                <BodyText className="text-gray-700 mb-6 max-w-2xl mx-auto">
                   You&apos;re reading → You get confused → You open a new tab → AI explains → You get more confused → Another tab → Context lost → Learning derailed
-                </p>
+                </BodyText>
 
-                <Link
-                  href="/auth/signin"
-                  className="inline-block bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-4 rounded-full font-medium transition-all duration-200 hover:scale-105 shadow-lg"
-                >
-                  Try CQORIA - It&apos;s Free
-                </Link>
-              </div>
+                <Button size="lg" asChild>
+                  <Link href="/auth/signin">
+                    Try CQORIA - It&apos;s Free
+                  </Link>
+                </Button>
+              </Card>
 
               {/* Solution Preview */}
-              <div className="bg-gradient-to-br from-blue-50 to-green-50 rounded-2xl p-8 animate-slide-up">
-                <h2 className="text-2xl font-bold text-gray-800 mb-6">
+              <Card variant="learning" className="bg-gradient-to-br from-primary-50 to-learning-sage-light animate-slide-up">
+                <H2 className="text-gray-800 mb-6">
                   The CQORIA Way
-                </h2>
+                </H2>
 
                 {/* Visual tree structure */}
                 <div className="mb-6 flex justify-center">
@@ -173,67 +173,60 @@ export default function Home() {
                   </div>
                 </div>
 
-                <p className="text-gray-700 mb-6 max-w-2xl mx-auto">
+                <BodyText className="text-gray-700 mb-6 max-w-2xl mx-auto">
                   Highlight → Instant branch → Focused conversation → Return to reading → Perfect context preserved
-                </p>
-              </div>
+                </BodyText>
+              </Card>
             </div>
           )}
 
           {/* Features Grid */}
-          <div className="mt-16 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="group bg-white overflow-hidden shadow-lg rounded-xl hover:shadow-2xl transition-all duration-300 hover:scale-105">
-              <div className="p-6">
-                <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4 mx-auto group-hover:bg-blue-200 transition-colors">
-                  <span className="text-2xl">🌳</span>
-                </div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Knowledge Branching</h3>
-                <p className="text-gray-600 text-sm">
-                  Organize questions in tree structures, not messy threads
-                </p>
+          <div className="mt-section grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            <Card variant="learning" className="group overflow-hidden hover:shadow-branch transition-all duration-300 hover:scale-105">
+              <div className="w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center mb-4 mx-auto group-hover:bg-primary-200 transition-colors">
+                <span className="text-2xl">🌳</span>
               </div>
-            </div>
+              <H3 className="mb-2">Knowledge Branching</H3>
+              <BodyText variant="body-sm" color="secondary">
+                Organize questions in tree structures, not messy threads
+              </BodyText>
+            </Card>
 
-            <div className="group bg-white overflow-hidden shadow-lg rounded-xl hover:shadow-2xl transition-all duration-300 hover:scale-105">
-              <div className="p-6">
-                <div className="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center mb-4 mx-auto group-hover:bg-yellow-200 transition-colors">
-                  <span className="text-2xl">✨</span>
-                </div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Smart Highlighting</h3>
-                <p className="text-gray-600 text-sm">
-                  Highlight confusing text, get instant AI branches
-                </p>
+            <Card variant="learning" className="group overflow-hidden hover:shadow-branch transition-all duration-300 hover:scale-105">
+              <div className="w-12 h-12 bg-highlight-amber-light rounded-lg flex items-center justify-center mb-4 mx-auto group-hover:bg-highlight-amber transition-colors">
+                <span className="text-2xl">✨</span>
               </div>
-            </div>
+              <H3 className="mb-2">Smart Highlighting</H3>
+              <BodyText variant="body-sm" color="secondary">
+                Highlight confusing text, get instant AI branches
+              </BodyText>
+            </Card>
 
-            <div className="group bg-white overflow-hidden shadow-lg rounded-xl hover:shadow-2xl transition-all duration-300 hover:scale-105">
-              <div className="p-6">
-                <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4 mx-auto group-hover:bg-green-200 transition-colors">
-                  <span className="text-2xl">🎯</span>
-                </div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Context Preservation</h3>
-                <p className="text-gray-600 text-sm">
-                  Never lose track of your original learning goal
-                </p>
+            <Card variant="learning" className="group overflow-hidden hover:shadow-branch transition-all duration-300 hover:scale-105">
+              <div className="w-12 h-12 bg-learning-sage-light rounded-lg flex items-center justify-center mb-4 mx-auto group-hover:bg-primary-100 transition-colors">
+                <span className="text-2xl">🎯</span>
               </div>
-            </div>
+              <H3 className="mb-2">Context Preservation</H3>
+              <BodyText variant="body-sm" color="secondary">
+                Never lose track of your original learning goal
+              </BodyText>
+            </Card>
           </div>
 
           {/* CTA Section */}
-          <div className="mt-16 bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-8 text-white">
-            <h2 className="text-3xl font-bold mb-4">
+          <Card variant="learning" className="mt-section bg-gradient-to-r from-primary-500 to-primary-700 text-white border-primary-600">
+            <H2 className="text-white mb-4">
               Ready to revolutionize your learning?
-            </h2>
-            <p className="text-xl opacity-90 mb-6">
+            </H2>
+            <Text className="text-xl text-white/90 mb-6">
               Join the future of text-based learning today
-            </p>
-            <Link
-              href="/auth/signin"
-              className="inline-block bg-white text-blue-600 px-8 py-4 rounded-full font-semibold text-lg hover:bg-gray-100 transition-all duration-200 hover:scale-105 shadow-lg"
-            >
-              Get Started Free
-            </Link>
-          </div>
+            </Text>
+            <Button variant="secondary" size="lg" className="bg-white text-primary-600 hover:bg-gray-100" asChild>
+              <Link href="/auth/signin">
+                Get Started Free
+              </Link>
+            </Button>
+          </Card>
         </div>
       </main>
     </div>

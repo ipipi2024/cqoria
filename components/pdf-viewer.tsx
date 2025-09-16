@@ -19,6 +19,8 @@ import { TextSelection, Highlight } from '@/types/highlight';
 import HighlightPopover from './highlighting/HighlightPopover';
 import QuickBranchAccess from './navigation/QuickBranchAccess';
 import { buildBranchTree, QueryBranchData } from '@/lib/utils/branch-tree';
+import { Button } from '@/components/ui/button';
+import { H1, BodyText, Caption } from '@/components/ui/typography';
 
 // Dynamically import the entire PDF viewer component to avoid SSR issues
 const PDFDocument = dynamic(
@@ -28,8 +30,8 @@ const PDFDocument = dynamic(
     loading: () => (
       <div className="flex items-center justify-center p-8 min-h-[500px]">
         <div className="text-center">
-          <Loader className="w-8 h-8 animate-spin text-blue-500 mx-auto mb-4" />
-          <p className="text-gray-600">Loading PDF...</p>
+          <Loader className="w-8 h-8 animate-spin text-primary-500 mx-auto mb-4" />
+          <BodyText color="secondary">Loading PDF...</BodyText>
         </div>
       </div>
     )
@@ -292,58 +294,53 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
 
   if (error) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
+      <div className="flex items-center justify-center min-h-screen bg-learning-cream">
         <div className="text-center max-w-md mx-auto p-6">
-          <div className="bg-red-100 text-red-700 p-4 rounded-lg mb-4">
-            <p className="font-medium">Error Loading PDF</p>
-            <p className="text-sm mt-1">{error}</p>
+          <div className="bg-red-50 text-red-700 p-4 rounded-learning mb-4 border border-red-200">
+            <BodyText className="font-medium">Error Loading PDF</BodyText>
+            <Caption className="mt-1">{error}</Caption>
           </div>
-          <Link
-            href="/books"
-            className="inline-flex items-center px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Library
-          </Link>
+          <Button asChild>
+            <Link href="/books">
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back to Library
+            </Link>
+          </Button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-learning-cream">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-4 py-3">
+      <div className="reading-header">
         <div className="flex items-center justify-between max-w-7xl mx-auto">
           <div className="flex items-center space-x-2 sm:space-x-4">
-            <Link
-              href="/books"
-              className="flex items-center text-gray-600 hover:text-gray-800"
-            >
-              <ArrowLeft className="w-4 h-4 mr-1" />
-              <span className="hidden sm:inline">Library</span>
-            </Link>
+            <Button variant="ghost" size="sm" asChild>
+              <Link href="/books">
+                <ArrowLeft className="w-4 h-4 mr-1" />
+                <span className="hidden sm:inline">Library</span>
+              </Link>
+            </Button>
             <div className="border-l border-gray-300 pl-2 sm:pl-4">
-              <h1 className="font-semibold text-gray-800 truncate max-w-[150px] sm:max-w-md" title={book.title}>
+              <H1 className="font-semibold text-gray-800 truncate max-w-[150px] sm:max-w-md text-lg" title={book.title}>
                 {book.title}
-              </h1>
-              <p className="text-xs sm:text-sm text-gray-600 truncate max-w-[150px] sm:max-w-md">{book.author}</p>
+              </H1>
+              <BodyText variant="body-sm" color="secondary" className="truncate max-w-[150px] sm:max-w-md">{book.author}</BodyText>
             </div>
           </div>
 
           <div className="flex items-center space-x-2">
             {/* Highlighting toggle */}
-            <button
+            <Button
+              variant={highlightingEnabled ? "highlight" : "outline"}
+              size="icon-sm"
               onClick={toggleHighlighting}
-              className={`p-2 rounded-lg ${
-                highlightingEnabled
-                  ? 'bg-yellow-100 text-yellow-700 border border-yellow-300'
-                  : 'bg-gray-100 text-gray-600 border border-gray-300'
-              } hover:bg-yellow-200`}
               title={highlightingEnabled ? 'Disable highlighting' : 'Enable highlighting'}
             >
               <Highlighter className="w-4 h-4" />
-            </button>
+            </Button>
 
             {/* Branch access */}
             <QuickBranchAccess
@@ -352,72 +349,69 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
             />
 
             {/* Branch overview link */}
-            <Link
-              href={`/books/${book.id}/branches`}
-              className="p-2 bg-gray-100 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-200"
-              title="View all branches"
-            >
-              <MessageSquare className="w-4 h-4" />
-            </Link>
+            <Button variant="outline" size="icon-sm" asChild>
+              <Link
+                href={`/books/${book.id}/branches`}
+                title="View all branches"
+              >
+                <MessageSquare className="w-4 h-4" />
+              </Link>
+            </Button>
           </div>
         </div>
       </div>
 
       {/* Controls */}
-      <div className="bg-white border-b border-gray-200 px-2 sm:px-4 py-2">
+      <div className="reading-controls">
         <div className="flex items-center justify-between max-w-7xl mx-auto">
           <div className="flex items-center space-x-2 sm:space-x-4">
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               onClick={goToPrevPage}
               disabled={currentPage <= 1}
-              className="flex items-center px-2 sm:px-3 py-1 text-xs sm:text-sm bg-gray-100 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed rounded"
             >
               <ChevronLeft className="w-4 h-4 mr-1" />
               <span className="hidden sm:inline">Previous</span>
-            </button>
-            <span className="text-xs sm:text-sm text-gray-600 whitespace-nowrap">
+            </Button>
+            <Caption className="text-gray-600 whitespace-nowrap">
               {currentPage}/{numPages || '?'}
-            </span>
-            <button
+            </Caption>
+            <Button
+              variant="outline"
+              size="sm"
               onClick={goToNextPage}
               disabled={currentPage >= (numPages || 1)}
-              className="flex items-center px-2 sm:px-3 py-1 text-xs sm:text-sm bg-gray-100 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed rounded"
             >
               <span className="hidden sm:inline">Next</span>
               <ChevronRight className="w-4 h-4 ml-1" />
-            </button>
+            </Button>
           </div>
 
           <div className="flex items-center space-x-1 sm:space-x-2">
-            <button
-              onClick={zoomOut}
-              className="p-1 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded"
-            >
+            <Button variant="ghost" size="icon-sm" onClick={zoomOut}>
               <ZoomOut className="w-4 h-4" />
-            </button>
-            <span className="text-xs sm:text-sm text-gray-600 min-w-[3rem] text-center">{Math.round(scale * 100)}%</span>
-            <button
-              onClick={zoomIn}
-              className="p-1 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded"
-            >
+            </Button>
+            <Caption className="text-gray-600 min-w-[3rem] text-center">{Math.round(scale * 100)}%</Caption>
+            <Button variant="ghost" size="icon-sm" onClick={zoomIn}>
               <ZoomIn className="w-4 h-4" />
-            </button>
+            </Button>
           </div>
         </div>
         <div className="mt-2 text-center">
-          <p className="text-xs text-gray-500 sm:hidden">
+          <Caption color="muted" className="sm:hidden">
             Swipe left/right to navigate • Pinch to zoom
-          </p>
-          <p className="text-xs text-gray-500 hidden sm:block">
+          </Caption>
+          <Caption color="muted" className="hidden sm:block">
             Use arrow keys, Page Up/Down, or spacebar to navigate • +/- keys to zoom
-          </p>
+          </Caption>
         </div>
       </div>
 
       {/* PDF Container */}
       <div
         ref={containerRef}
-        className="pdf-container h-[calc(100vh-200px)] sm:h-[calc(100vh-180px)] overflow-auto bg-gray-100"
+        className="pdf-container h-[calc(100vh-200px)] sm:h-[calc(100vh-180px)] overflow-auto bg-learning-cream"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         style={{ touchAction: 'pan-y' }}

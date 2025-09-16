@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { User, Bot, Check, GitBranch, Copy, Save } from 'lucide-react';
 import { ChatMessage } from '@/types/branch';
 import BranchQuestionModal from './BranchQuestionModal';
+import { Button } from '@/components/ui/button';
+import { BodyText, Caption } from '@/components/ui/typography';
 
 interface ChatMessageProps {
   message: ChatMessage;
@@ -80,50 +82,54 @@ export default function ChatMessageComponent({
       >
         {/* Message bubble */}
         <div
-          className={`rounded-lg p-3 ${
+          className={`rounded-learning p-3 ${
             isUser
-              ? 'bg-blue-500 text-white'
-              : 'bg-gray-100 text-gray-800'
+              ? 'bg-primary-500 text-white'
+              : 'bg-learning-sage-light text-text-primary'
           } ${
             isSelected
-              ? 'ring-2 ring-blue-400 ring-opacity-50'
+              ? 'ring-2 ring-primary-400 ring-opacity-50'
               : ''
           } cursor-pointer transition-all`}
           onClick={onToggleSelect}
         >
           <div className="flex items-start space-x-2">
             <div className={`w-6 h-6 rounded-full flex items-center justify-center ${
-              isUser ? 'bg-blue-600' : 'bg-gray-200'
+              isUser ? 'bg-primary-600' : 'bg-primary-100'
             }`}>
               {isUser ? (
                 <User className="w-3 h-3" />
               ) : (
-                <Bot className="w-3 h-3" />
+                <Bot className="w-3 h-3 text-primary-600" />
               )}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm whitespace-pre-wrap break-words">
+              <BodyText variant="body-sm" className={`whitespace-pre-wrap break-words ${
+                isUser ? 'text-white' : 'text-text-primary'
+              }`}>
                 {message.content}
-              </p>
+              </BodyText>
             </div>
           </div>
 
           {/* Message metadata */}
-          <div className={`flex items-center justify-between mt-2 text-xs ${
-            isUser ? 'text-blue-200' : 'text-gray-500'
+          <div className={`flex items-center justify-between mt-2 ${
+            isUser ? 'text-primary-200' : 'text-text-muted'
           }`}>
-            <span>{formatTimestamp(message.timestamp)}</span>
+            <Caption className={isUser ? 'text-primary-200' : 'text-text-muted'}>
+              {formatTimestamp(message.timestamp)}
+            </Caption>
             <div className="flex items-center space-x-1">
               {message.saved && (
                 <div className="flex items-center space-x-1">
                   <Check className="w-3 h-3" />
-                  <span>Saved</span>
+                  <Caption className={isUser ? 'text-primary-200' : 'text-text-muted'}>Saved</Caption>
                 </div>
               )}
               {isSelected && (
                 <div className="flex items-center space-x-1">
                   <Check className="w-3 h-3" />
-                  <span>Selected</span>
+                  <Caption className={isUser ? 'text-primary-200' : 'text-text-muted'}>Selected</Caption>
                 </div>
               )}
             </div>
@@ -135,23 +141,25 @@ export default function ChatMessageComponent({
           <div className={`absolute top-0 ${
             isUser ? 'left-0 -translate-x-full' : 'right-0 translate-x-full'
           } flex items-center space-x-1 px-2 opacity-0 group-hover:opacity-100 transition-opacity`}>
-            <button
+            <Button
+              variant="outline"
+              size="icon-sm"
               onClick={handleCopy}
-              className="p-1 rounded bg-gray-200 hover:bg-gray-300 text-gray-600"
               title="Copy message"
+              className="h-6 w-6"
             >
               {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-            </button>
+            </Button>
             {onSaveMessage && (
-              <button
+              <Button
+                variant={message.saved ? "secondary" : "outline"}
+                size="icon-sm"
                 onClick={handleSaveMessage}
                 disabled={message.saved || saving}
-                className={`p-1 rounded text-gray-600 ${
-                  message.saved
-                    ? 'bg-green-100 text-green-600 cursor-not-allowed'
-                    : 'bg-gray-200 hover:bg-gray-300'
-                }`}
                 title={message.saved ? "Message already saved" : "Save message"}
+                className={`h-6 w-6 ${
+                  message.saved ? 'text-success cursor-not-allowed' : ''
+                }`}
               >
                 {saving ? (
                   <div className="w-3 h-3 border border-gray-400 border-t-transparent rounded-full animate-spin" />
@@ -160,16 +168,18 @@ export default function ChatMessageComponent({
                 ) : (
                   <Save className="w-3 h-3" />
                 )}
-              </button>
+              </Button>
             )}
             {!isUser && onCreateSubBranch && (
-              <button
+              <Button
+                variant="branch"
+                size="icon-sm"
                 onClick={handleCreateSubBranch}
-                className="p-1 rounded bg-gray-200 hover:bg-gray-300 text-gray-600"
                 title="Create sub-branch from this response"
+                className="h-6 w-6"
               >
                 <GitBranch className="w-3 h-3" />
-              </button>
+              </Button>
             )}
           </div>
         )}

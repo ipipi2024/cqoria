@@ -5,6 +5,9 @@ import { BookOpen, User, Calendar, FileText, Trash2, Eye } from 'lucide-react';
 import { BookResponse } from '@/types/book';
 import Link from 'next/link';
 import Image from 'next/image';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { H3, BodyText, Caption } from '@/components/ui/typography';
 
 interface BookCardProps {
   book: BookResponse;
@@ -44,9 +47,9 @@ export default function BookCard({ book, onDelete }: BookCardProps) {
   };
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200">
+    <Card variant="learning" padding="none" className="overflow-hidden hover:shadow-branch transition-all duration-200 hover:scale-[1.02]">
       {/* Book Cover/Thumbnail */}
-      <div className="aspect-[3/4] bg-gradient-to-br from-blue-50 to-indigo-100 rounded-t-lg flex items-center justify-center relative overflow-hidden">
+      <div className="aspect-[3/4] bg-gradient-to-br from-primary-50 to-primary-100 rounded-t-learning flex items-center justify-center relative overflow-hidden">
         {book.thumbnail ? (
           <Image
             src={book.thumbnail}
@@ -57,8 +60,8 @@ export default function BookCard({ book, onDelete }: BookCardProps) {
           />
         ) : (
           <div className="text-center">
-            <BookOpen className="w-16 h-16 text-blue-400 mx-auto mb-2" />
-            <div className="text-xs text-gray-500 px-2">
+            <BookOpen className="w-16 h-16 text-primary-400 mx-auto mb-2" />
+            <div className="text-xs text-text-muted px-2">
               <FileText className="w-4 h-4 mx-auto mb-1" />
               <span>{book.totalPages} pages</span>
             </div>
@@ -67,7 +70,7 @@ export default function BookCard({ book, onDelete }: BookCardProps) {
         
         {/* Reading Progress Indicator */}
         {book.currentPage > 1 && (
-          <div className="absolute top-2 right-2 bg-black bg-opacity-75 text-white text-xs px-2 py-1 rounded">
+          <div className="absolute top-2 right-2 bg-primary-600 bg-opacity-90 text-white text-xs px-2 py-1 rounded-subtle">
             {Math.round((book.currentPage / book.totalPages) * 100)}%
           </div>
         )}
@@ -76,88 +79,93 @@ export default function BookCard({ book, onDelete }: BookCardProps) {
       {/* Book Information */}
       <div className="p-4">
         {/* Title */}
-        <h3 className="font-semibold text-gray-800 text-sm line-clamp-2 mb-1" title={book.title}>
+        <H3 className="text-ui-sm line-clamp-2 mb-1" title={book.title}>
           {book.title}
-        </h3>
+        </H3>
 
         {/* Author */}
-        <div className="flex items-center text-gray-600 text-xs mb-2">
-          <User className="w-3 h-3 mr-1" />
-          <span className="truncate" title={book.author}>
+        <div className="flex items-center mb-2">
+          <User className="w-3 h-3 mr-1 text-text-muted" />
+          <Caption className="truncate" title={book.author} color="secondary">
             {book.author}
-          </span>
+          </Caption>
         </div>
 
         {/* Metadata */}
-        <div className="space-y-1 text-xs text-gray-500 mb-3">
+        <div className="space-y-1 mb-3">
           <div className="flex items-center">
-            <FileText className="w-3 h-3 mr-1" />
-            <span>{book.totalPages} pages</span>
+            <FileText className="w-3 h-3 mr-1 text-text-muted" />
+            <Caption color="muted">{book.totalPages} pages</Caption>
             {book.fileSize && (
               <>
-                <span className="mx-1">•</span>
-                <span>{formatFileSize(book.fileSize)}</span>
+                <Caption color="muted" className="mx-1">•</Caption>
+                <Caption color="muted">{formatFileSize(book.fileSize)}</Caption>
               </>
             )}
           </div>
           <div className="flex items-center">
-            <Calendar className="w-3 h-3 mr-1" />
-            <span>Added {formatDate(book.createdAt)}</span>
+            <Calendar className="w-3 h-3 mr-1 text-text-muted" />
+            <Caption color="muted">Added {formatDate(book.createdAt)}</Caption>
           </div>
           {book.currentPage > 1 && (
-            <div className="text-blue-600">
-              <span>Page {book.currentPage} of {book.totalPages}</span>
-            </div>
+            <Caption color="primary">
+              Page {book.currentPage} of {book.totalPages}
+            </Caption>
           )}
         </div>
 
         {/* Actions */}
         <div className="flex items-center space-x-2">
-          <Link
-            href={`/books/${book.id}`}
-            className="flex-1 flex items-center justify-center px-3 py-2 bg-blue-500 text-white text-xs rounded-md hover:bg-blue-600 transition-colors"
-          >
-            <Eye className="w-3 h-3 mr-1" />
-            {book.currentPage > 1 ? 'Continue' : 'Read'}
-          </Link>
-          
-          <button
+          <Button size="sm" className="flex-1" asChild>
+            <Link href={`/books/${book.id}`}>
+              <Eye className="w-3 h-3 mr-1" />
+              {book.currentPage > 1 ? 'Continue' : 'Read'}
+            </Link>
+          </Button>
+
+          <Button
+            variant="outline"
+            size="icon-sm"
             onClick={() => setShowDeleteConfirm(true)}
-            className="flex items-center justify-center px-3 py-2 text-gray-400 hover:text-red-500 text-xs border border-gray-200 rounded-md hover:border-red-200 transition-colors"
             disabled={isDeleting}
+            className="text-text-muted hover:text-red-500 hover:border-red-200"
           >
             <Trash2 className="w-3 h-3" />
-          </button>
+          </Button>
         </div>
 
         {/* Delete Confirmation Modal */}
         {showDeleteConfirm && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white p-6 rounded-lg shadow-lg max-w-sm mx-4">
-              <h4 className="text-lg font-semibold text-gray-800 mb-2">Delete Book</h4>
-              <p className="text-gray-600 text-sm mb-4">
+            <Card className="max-w-sm mx-4">
+              <H3 className="mb-2">Delete Book</H3>
+              <BodyText variant="body-sm" color="secondary" className="mb-4">
                 Are you sure you want to delete &quot;{book.title}&quot;? This action cannot be undone.
-              </p>
+              </BodyText>
               <div className="flex space-x-2">
-                <button
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  className="flex-1"
                   onClick={handleDelete}
                   disabled={isDeleting}
-                  className="flex-1 px-4 py-2 bg-red-500 text-white text-sm rounded-md hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   {isDeleting ? 'Deleting...' : 'Delete'}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="flex-1"
                   onClick={() => setShowDeleteConfirm(false)}
                   disabled={isDeleting}
-                  className="flex-1 px-4 py-2 bg-gray-200 text-gray-800 text-sm rounded-md hover:bg-gray-300 disabled:opacity-50 transition-colors"
                 >
                   Cancel
-                </button>
+                </Button>
               </div>
-            </div>
+            </Card>
           </div>
         )}
       </div>
-    </div>
+    </Card>
   );
 }

@@ -5,6 +5,9 @@ import { Plus, Search, BookOpen, RefreshCw } from 'lucide-react';
 import { BookResponse, BooksListResponse } from '@/types/book';
 import BookCard from './book-card';
 import BookUpload from './book-upload';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { H1, H3, BodyText, Caption } from '@/components/ui/typography';
 
 export default function BookLibrary() {
   const [books, setBooks] = useState<BookResponse[]>([]);
@@ -100,93 +103,89 @@ export default function BookLibrary() {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="text-center">
-          <RefreshCw className="w-8 h-8 animate-spin text-blue-500 mx-auto mb-2" />
-          <p className="text-gray-600">Loading your library...</p>
+          <RefreshCw className="w-8 h-8 animate-spin text-primary-500 mx-auto mb-2" />
+          <BodyText color="secondary">Loading your library...</BodyText>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-6">
+    <div className="max-w-7xl mx-auto px-4 py-component">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-component">
         <div>
-          <h1 className="text-2xl font-bold text-gray-800 flex items-center">
-            <BookOpen className="w-7 h-7 mr-2 text-blue-500" />
+          <H1 className="flex items-center">
+            <BookOpen className="w-7 h-7 mr-2 text-primary-500" />
             My Library
-          </h1>
-          <p className="text-gray-600 text-sm mt-1">
+          </H1>
+          <Caption color="secondary" className="mt-1">
             {pagination.total} {pagination.total === 1 ? 'book' : 'books'} in your collection
-          </p>
+          </Caption>
         </div>
-        
-        <button
-          onClick={() => setShowUpload(true)}
-          className="flex items-center px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
-        >
+
+        <Button onClick={() => setShowUpload(true)}>
           <Plus className="w-4 h-4 mr-2" />
           Add Book
-        </button>
+        </Button>
       </div>
 
       {/* Search Bar */}
       {books.length > 0 && (
-        <div className="relative mb-6 max-w-md">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+        <div className="relative mb-component max-w-md">
+          <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted" />
           <input
             type="text"
             placeholder="Search books by title or author..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-learning focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-200"
           />
         </div>
       )}
 
       {/* Error Message */}
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6">
-          <p>{error}</p>
-          <button
+        <Card variant="learning" className="bg-red-50 border-red-200 text-red-700 mb-component">
+          <BodyText>{error}</BodyText>
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => fetchBooks()}
-            className="mt-2 text-sm underline hover:no-underline"
+            className="mt-2 text-red-600 hover:text-red-700"
           >
             Try again
-          </button>
-        </div>
+          </Button>
+        </Card>
       )}
 
       {/* Empty State */}
       {!loading && books.length === 0 && !error && (
-        <div className="text-center py-12">
+        <div className="text-center py-section">
           <BookOpen className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-gray-800 mb-2">No books in your library</h3>
-          <p className="text-gray-600 mb-4">Start building your digital library by uploading your first PDF.</p>
-          <button
-            onClick={() => setShowUpload(true)}
-            className="inline-flex items-center px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
-          >
+          <H3 className="mb-2">No books in your library</H3>
+          <BodyText color="secondary" className="mb-4">Start building your digital library by uploading your first PDF.</BodyText>
+          <Button onClick={() => setShowUpload(true)}>
             <Plus className="w-4 h-4 mr-2" />
             Upload Your First Book
-          </button>
+          </Button>
         </div>
       )}
 
       {/* No Search Results */}
       {!loading && books.length > 0 && filteredBooks.length === 0 && searchQuery && (
-        <div className="text-center py-8">
+        <div className="text-center py-component">
           <Search className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-          <h3 className="text-lg font-medium text-gray-800 mb-2">No books found</h3>
-          <p className="text-gray-600">
+          <H3 className="mb-2">No books found</H3>
+          <BodyText color="secondary">
             No books match &quot;{searchQuery}&quot;. Try a different search term.
-          </p>
+          </BodyText>
         </div>
       )}
 
       {/* Books Grid */}
       {filteredBooks.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-component mb-component">
           {filteredBooks.map((book) => (
             <BookCard
               key={book.id}
@@ -200,45 +199,49 @@ export default function BookLibrary() {
       {/* Pagination */}
       {totalPages > 1 && !searchQuery && (
         <div className="flex items-center justify-center space-x-2">
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             onClick={() => fetchBooks(pagination.page - 1)}
             disabled={pagination.page === 1 || loading}
-            className="px-3 py-2 text-sm border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Previous
-          </button>
-          
-          <span className="px-3 py-2 text-sm text-gray-700">
+          </Button>
+
+          <Caption className="px-3 py-2" color="secondary">
             Page {pagination.page} of {totalPages}
-          </span>
-          
-          <button
+          </Caption>
+
+          <Button
+            variant="outline"
+            size="sm"
             onClick={() => fetchBooks(pagination.page + 1)}
             disabled={pagination.page === totalPages || loading}
-            className="px-3 py-2 text-sm border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Next
-          </button>
+          </Button>
         </div>
       )}
 
       {/* Upload Modal */}
       {showUpload && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
+          <Card className="max-w-md w-full max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between p-4 border-b border-gray-200">
-              <h2 className="text-lg font-semibold text-gray-800">Upload New Book</h2>
-              <button
+              <H3>Upload New Book</H3>
+              <Button
+                variant="ghost"
+                size="icon-sm"
                 onClick={() => setShowUpload(false)}
-                className="text-gray-400 hover:text-gray-600"
+                className="text-text-muted hover:text-text-primary"
               >
                 <Plus className="w-5 h-5 rotate-45" />
-              </button>
+              </Button>
             </div>
             <div className="p-4">
               <BookUpload onUploadSuccess={handleUploadSuccess} />
             </div>
-          </div>
+          </Card>
         </div>
       )}
     </div>
