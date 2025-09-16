@@ -326,7 +326,7 @@ export default function PDFDocument({
             onTouchEnd={handleTouchEnd}
             style={{
               cursor: highlightingEnabled ? 'text' : 'default',
-              touchAction: highlightingEnabled ? 'manipulation' : 'auto',
+              touchAction: highlightingEnabled ? 'manipulation' : 'pan-y pinch-zoom',
               userSelect: highlightingEnabled ? 'text' : 'none',
               WebkitUserSelect: highlightingEnabled ? 'text' : 'none',
             }}

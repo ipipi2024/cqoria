@@ -70,10 +70,13 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   const [isCreatingBranch, setIsCreatingBranch] = useState<boolean>(false);
   const [sidebarVisible, setSidebarVisible] = useState<boolean>(true);
 
-  // Refs for touch/swipe handling
+  // Refs for touch/swipe handling and pinch zoom
   const touchStartX = useRef<number>(0);
   const touchStartY = useRef<number>(0);
   const containerRef = useRef<HTMLDivElement>(null);
+  const initialDistance = useRef<number>(0);
+  const initialScale = useRef<number>(1);
+  const isPinching = useRef<boolean>(false);
 
   // Debug component initialization
   // Load branches for the book
@@ -277,30 +280,82 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   // Zoom functions
   const zoomIn = useCallback(() => setScale(prev => Math.min(prev + 0.25, 3.0)), []);
   const zoomOut = useCallback(() => setScale(prev => Math.max(prev - 0.25, 0.5)), []);
+  const setZoomScale = useCallback((newScale: number) => {
+    setScale(Math.min(Math.max(newScale, 0.5), 3.0));
+  }, []);
 
-  // Touch/Swipe handlers
+  // Helper function to calculate distance between two touch points
+  const getDistance = (touch1: React.Touch, touch2: React.Touch) => {
+    const dx = touch1.clientX - touch2.clientX;
+    const dy = touch1.clientY - touch2.clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  };
+
+  // Touch/Swipe handlers with pinch zoom support
   const handleTouchStart = (e: React.TouchEvent) => {
-    const touch = e.touches[0];
-    touchStartX.current = touch.clientX;
-    touchStartY.current = touch.clientY;
+    if (e.touches.length === 2) {
+      // Two finger touch - prepare for pinch zoom
+      const touch1 = e.touches[0];
+      const touch2 = e.touches[1];
+      initialDistance.current = getDistance(touch1, touch2);
+      initialScale.current = scale;
+      isPinching.current = true;
+
+      // Prevent default zoom behavior
+      e.preventDefault();
+    } else if (e.touches.length === 1) {
+      // Single finger touch - prepare for swipe
+      const touch = e.touches[0];
+      touchStartX.current = touch.clientX;
+      touchStartY.current = touch.clientY;
+      isPinching.current = false;
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (e.touches.length === 2 && isPinching.current) {
+      // Handle pinch zoom
+      const touch1 = e.touches[0];
+      const touch2 = e.touches[1];
+      const currentDistance = getDistance(touch1, touch2);
+
+      if (initialDistance.current > 0) {
+        const scaleChange = currentDistance / initialDistance.current;
+        const newScale = initialScale.current * scaleChange;
+        setZoomScale(newScale);
+      }
+
+      // Prevent default zoom behavior
+      e.preventDefault();
+    }
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
-    const touch = e.changedTouches[0];
-    const touchEndX = touch.clientX;
-    const touchEndY = touch.clientY;
+    if (isPinching.current) {
+      // End of pinch gesture
+      isPinching.current = false;
+      initialDistance.current = 0;
+      return;
+    }
 
-    const deltaX = touchStartX.current - touchEndX;
-    const deltaY = touchStartY.current - touchEndY;
+    // Handle single touch swipe for page navigation
+    if (e.changedTouches.length === 1) {
+      const touch = e.changedTouches[0];
+      const touchEndX = touch.clientX;
+      const touchEndY = touch.clientY;
 
-    // Only trigger swipe if horizontal movement is greater than vertical
-    if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 50) {
-      if (deltaX > 0) {
-        // Swipe left - next page
-        goToNextPage();
-      } else {
-        // Swipe right - previous page
-        goToPrevPage();
+      const deltaX = touchStartX.current - touchEndX;
+      const deltaY = touchStartY.current - touchEndY;
+
+      // Only trigger swipe if horizontal movement is greater than vertical and not pinching
+      if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 50) {
+        if (deltaX > 0) {
+          // Swipe left - next page
+          goToNextPage();
+        } else {
+          // Swipe right - previous page
+          goToPrevPage();
+        }
       }
     }
   };
@@ -470,8 +525,9 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
               : 'w-full'
           }`}
           onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
-          style={{ touchAction: 'pan-y' }}
+          style={{ touchAction: 'pan-y pinch-zoom' }}
         >
           <div className="flex justify-center p-2 sm:p-4 min-h-full">
             <div className={`w-full ${
