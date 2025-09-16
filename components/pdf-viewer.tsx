@@ -369,25 +369,95 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
       )}
 
       <div className="min-h-screen bg-learning-cream">
-      {/* Header */}
+      {/* Consolidated Header */}
       <div className="reading-header">
-        <div className="flex items-center justify-between max-w-7xl mx-auto">
-          <div className="flex items-center space-x-2 sm:space-x-4">
+        <div className="flex items-center justify-between max-w-7xl mx-auto py-3">
+          {/* Left section: Back + Book info + Navigation */}
+          <div className="flex items-center space-x-2 min-w-0 flex-1">
             <Button variant="ghost" size="sm" asChild>
               <Link href="/books">
                 <ArrowLeft className="w-4 h-4 mr-1" />
-                <span className="hidden sm:inline">Library</span>
+                <span className="hidden md:inline">Library</span>
               </Link>
             </Button>
-            <div className="border-l border-gray-300 pl-2 sm:pl-4">
-              <H1 className="font-semibold text-gray-800 truncate max-w-[150px] sm:max-w-md text-lg" title={book.title}>
-                {book.title}
-              </H1>
-              <Caption color="secondary" className="truncate max-w-[150px] sm:max-w-md">{book.author}</Caption>
+
+            <div className="border-l border-gray-300 pl-2 md:pl-4 min-w-0 flex-1">
+              <div className="flex items-center space-x-3">
+                <div className="min-w-0 flex-1">
+                  <H1 className="font-semibold text-gray-800 truncate max-w-[120px] sm:max-w-[200px] lg:max-w-md text-base lg:text-lg" title={book.title}>
+                    {book.title}
+                  </H1>
+                  <Caption color="secondary" className="truncate max-w-[120px] sm:max-w-[200px] lg:max-w-md">{book.author}</Caption>
+                </div>
+
+                {/* Navigation controls - hidden on mobile */}
+                <div className="hidden md:flex items-center space-x-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={goToPrevPage}
+                    disabled={currentPage <= 1}
+                  >
+                    <ChevronLeft className="w-4 h-4 mr-1" />
+                    <span className="hidden lg:inline">Previous</span>
+                  </Button>
+                  <Caption className="text-gray-600 whitespace-nowrap min-w-[3rem] text-center">
+                    {currentPage}/{numPages || '?'}
+                  </Caption>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={goToNextPage}
+                    disabled={currentPage >= (numPages || 1)}
+                  >
+                    <span className="hidden lg:inline">Next</span>
+                    <ChevronRight className="w-4 h-4 ml-1" />
+                  </Button>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div className="flex items-center space-x-2">
+          {/* Right section: Tools + Zoom */}
+          <div className="flex items-center space-x-1 sm:space-x-2 ml-2">
+            {/* Mobile navigation - only on small screens */}
+            <div className="flex items-center space-x-1 md:hidden">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={goToPrevPage}
+                disabled={currentPage <= 1}
+                title="Previous page"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </Button>
+              <Caption className="text-gray-600 text-xs min-w-[2.5rem] text-center">
+                {currentPage}/{numPages || '?'}
+              </Caption>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={goToNextPage}
+                disabled={currentPage >= (numPages || 1)}
+                title="Next page"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </Button>
+            </div>
+
+            {/* Zoom controls */}
+            <div className="flex items-center space-x-1">
+              <Button variant="ghost" size="icon-sm" onClick={zoomOut} title="Zoom out">
+                <ZoomOut className="w-4 h-4" />
+              </Button>
+              <Caption className="text-gray-600 min-w-[2.5rem] text-center text-xs sm:text-sm">
+                {Math.round(scale * 100)}%
+              </Caption>
+              <Button variant="ghost" size="icon-sm" onClick={zoomIn} title="Zoom in">
+                <ZoomIn className="w-4 h-4" />
+              </Button>
+            </div>
+
             {/* Highlighting toggle */}
             <Button
               variant={highlightingEnabled ? "highlight" : "outline"}
@@ -415,51 +485,11 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
             </Button>
           </div>
         </div>
-      </div>
 
-      {/* Controls */}
-      <div className="reading-controls">
-        <div className="flex items-center justify-between max-w-7xl mx-auto">
-          <div className="flex items-center space-x-2 sm:space-x-4">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={goToPrevPage}
-              disabled={currentPage <= 1}
-            >
-              <ChevronLeft className="w-4 h-4 mr-1" />
-              <span className="hidden sm:inline">Previous</span>
-            </Button>
-            <Caption className="text-gray-600 whitespace-nowrap">
-              {currentPage}/{numPages || '?'}
-            </Caption>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={goToNextPage}
-              disabled={currentPage >= (numPages || 1)}
-            >
-              <span className="hidden sm:inline">Next</span>
-              <ChevronRight className="w-4 h-4 ml-1" />
-            </Button>
-          </div>
-
-          <div className="flex items-center space-x-1 sm:space-x-2">
-            <Button variant="ghost" size="icon-sm" onClick={zoomOut}>
-              <ZoomOut className="w-4 h-4" />
-            </Button>
-            <Caption className="text-gray-600 min-w-[3rem] text-center">{Math.round(scale * 100)}%</Caption>
-            <Button variant="ghost" size="icon-sm" onClick={zoomIn}>
-              <ZoomIn className="w-4 h-4" />
-            </Button>
-          </div>
-        </div>
-        <div className="mt-2 text-center">
-          <Caption color="muted" className="sm:hidden">
+        {/* Help text - only show on mobile */}
+        <div className="border-t border-gray-200 py-1 text-center md:hidden">
+          <Caption color="muted" className="text-xs">
             Swipe left/right to navigate • Pinch to zoom
-          </Caption>
-          <Caption color="muted" className="hidden sm:block">
-            Use arrow keys, Page Up/Down, or spacebar to navigate • +/- keys to zoom
           </Caption>
         </div>
       </div>
@@ -467,7 +497,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
       {/* PDF Container */}
       <div
         ref={containerRef}
-        className="pdf-container h-[calc(100vh-200px)] sm:h-[calc(100vh-180px)] overflow-auto bg-learning-cream"
+        className="pdf-container h-[calc(100vh-120px)] sm:h-[calc(100vh-110px)] md:h-[calc(100vh-100px)] overflow-auto bg-learning-cream"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         style={{ touchAction: 'pan-y' }}
