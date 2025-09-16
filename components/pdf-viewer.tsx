@@ -105,14 +105,20 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   }, [book.id, book.fileUrl, book.fileType, book.currentPage, loadBranches]);
 
   // Handle text selection
-  const handleTextSelected = (selection: TextSelection, selectionRect?: DOMRect) => {
+  const handleTextSelected = (selection: TextSelection, selectionRect?: DOMRect, cursorPosition?: { x: number; y: number }) => {
     setSelectedText(selection);
 
-    if (selectionRect) {
-      // Position the icon at the end of the selection
+    if (cursorPosition) {
+      // Position the icon next to the cursor position
       setIconPosition({
-        x: selectionRect.right + 8, // Small offset from selection
-        y: selectionRect.top - 16   // Slightly above the selection
+        x: cursorPosition.x + 8, // Small offset from cursor
+        y: cursorPosition.y - 16   // Slightly above the cursor
+      });
+    } else if (selectionRect) {
+      // Fallback to selection rectangle if cursor position not available
+      setIconPosition({
+        x: selectionRect.right + 8,
+        y: selectionRect.top - 16
       });
     }
 

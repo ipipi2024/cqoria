@@ -17,7 +17,7 @@ interface PDFDocumentProps {
   onLoadSuccess: ({ numPages }: { numPages: number }) => void;
   onLoadError: (error: Error) => void;
   highlights?: Highlight[];
-  onTextSelected?: (selection: TextSelection, selectionRect?: DOMRect) => void;
+  onTextSelected?: (selection: TextSelection, selectionRect?: DOMRect, cursorPosition?: { x: number; y: number }) => void;
   highlightingEnabled?: boolean;
   onClickOutsideSelection?: () => void;
 }
@@ -36,6 +36,7 @@ export default function PDFDocument({
   const [pageWidth, setPageWidth] = useState<number | undefined>(undefined);
   const [isSelecting, setIsSelecting] = useState(false);
   const [isTouchDevice, setIsTouchDevice] = useState(false);
+  const [cursorPosition, setCursorPosition] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const pageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -86,9 +87,22 @@ export default function PDFDocument({
     };
   }, [currentPage, scale]);
 
+  // Track cursor position during selection
+  const updateCursorPosition = useCallback((event: MouseEvent | TouchEvent) => {
+    const clientX = 'touches' in event ? event.touches[0]?.clientX || event.changedTouches[0]?.clientX : event.clientX;
+    const clientY = 'touches' in event ? event.touches[0]?.clientY || event.changedTouches[0]?.clientY : event.clientY;
+
+    if (clientX !== undefined && clientY !== undefined) {
+      setCursorPosition({ x: clientX, y: clientY });
+    }
+  }, []);
+
   // Handle text selection
-  const handleMouseUp = useCallback((_event: React.MouseEvent) => {
+  const handleMouseUp = useCallback((event: React.MouseEvent) => {
     if (!highlightingEnabled) return;
+
+    // Update cursor position from the mouse up event
+    updateCursorPosition(event.nativeEvent);
 
     const selection = getSelection();
     if (selection && onTextSelected) {
@@ -100,14 +114,14 @@ export default function PDFDocument({
         selectionRect = windowSelection.getRangeAt(0).getBoundingClientRect();
       }
 
-      onTextSelected(selection, selectionRect);
+      onTextSelected(selection, selectionRect, cursorPosition);
     } else if (onClickOutsideSelection) {
       // If no text was selected, treat this as a click outside
       onClickOutsideSelection();
     }
 
     setIsSelecting(false);
-  }, [highlightingEnabled, getSelection, onTextSelected, onClickOutsideSelection]);
+  }, [highlightingEnabled, getSelection, onTextSelected, onClickOutsideSelection, cursorPosition, updateCursorPosition]);
 
   const handleMouseDown = useCallback(() => {
     if (!highlightingEnabled) return;
@@ -115,9 +129,12 @@ export default function PDFDocument({
     setIsSelecting(true);
   }, [highlightingEnabled]);
 
-  const handleMouseMove = useCallback(() => {
-    // Mouse move tracking is handled by the browser's native selection
-  }, []);
+  const handleMouseMove = useCallback((event: React.MouseEvent) => {
+    // Update cursor position during selection
+    if (isSelecting) {
+      updateCursorPosition(event.nativeEvent);
+    }
+  }, [isSelecting, updateCursorPosition]);
 
   // Touch event handlers for mobile devices
   const handleTouchStart = useCallback(() => {
@@ -129,12 +146,18 @@ export default function PDFDocument({
     window.getSelection()?.removeAllRanges();
   }, [highlightingEnabled, isTouchDevice]);
 
-  const handleTouchMove = useCallback(() => {
-    // Touch move is handled by the browser's native selection
-  }, []);
+  const handleTouchMove = useCallback((event: React.TouchEvent) => {
+    // Update cursor position during touch selection
+    if (isSelecting && event.touches.length > 0) {
+      updateCursorPosition(event.nativeEvent);
+    }
+  }, [isSelecting, updateCursorPosition]);
 
-  const handleTouchEnd = useCallback((_event: React.TouchEvent) => {
+  const handleTouchEnd = useCallback((event: React.TouchEvent) => {
     if (!highlightingEnabled || !isTouchDevice) return;
+
+    // Update cursor position from the final touch position
+    updateCursorPosition(event.nativeEvent);
 
     // For touch devices, we need to handle text selection differently
     // since the browser's default selection behavior is different
@@ -149,7 +172,7 @@ export default function PDFDocument({
           selectionRect = windowSelection.getRangeAt(0).getBoundingClientRect();
         }
 
-        onTextSelected(selection, selectionRect);
+        onTextSelected(selection, selectionRect, cursorPosition);
       } else if (onClickOutsideSelection) {
         // If no text was selected, treat this as a touch outside
         onClickOutsideSelection();
@@ -157,7 +180,7 @@ export default function PDFDocument({
     }, 100); // Small delay to let the browser complete its selection
 
     setIsSelecting(false);
-  }, [highlightingEnabled, isTouchDevice, getSelection, onTextSelected, onClickOutsideSelection]);
+  }, [highlightingEnabled, isTouchDevice, getSelection, onTextSelected, onClickOutsideSelection, cursorPosition, updateCursorPosition]);
 
   // Handle selection change event for better mobile support
   const handleSelectionChange = useCallback(() => {
@@ -173,11 +196,11 @@ export default function PDFDocument({
           if (selection.rangeCount > 0) {
             selectionRect = selection.getRangeAt(0).getBoundingClientRect();
           }
-          onTextSelected(textSelection, selectionRect);
+          onTextSelected(textSelection, selectionRect, cursorPosition);
         }, 50);
       }
     }
-  }, [highlightingEnabled, isTouchDevice, isSelecting, getSelection, onTextSelected]);
+  }, [highlightingEnabled, isTouchDevice, isSelecting, getSelection, onTextSelected, cursorPosition]);
 
   // Add selection change listener for mobile devices
   useEffect(() => {
