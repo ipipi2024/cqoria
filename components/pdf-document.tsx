@@ -36,6 +36,7 @@ export default function PDFDocument({
   const [pageWidth, setPageWidth] = useState<number | undefined>(undefined);
   const [isSelecting, setIsSelecting] = useState(false);
   const [isTouchDevice, setIsTouchDevice] = useState(false);
+  const [isIpadDevice, setIsIpadDevice] = useState(false);
   const [cursorPosition, setCursorPosition] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [currentSelection, setCurrentSelection] = useState<TextSelection | null>(null);
   const pageRef = useRef<HTMLDivElement>(null);
@@ -46,7 +47,9 @@ export default function PDFDocument({
       if (typeof window !== 'undefined') {
         const isMobile = window.innerWidth <= 768;
         setPageWidth(isMobile ? Math.min(window.innerWidth - 32, 600) : undefined);
-        // Detect if this is a touch device
+        // Detect if this is a touch device - specifically check for iPad
+        const isIpad = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        setIsIpadDevice(isIpad);
         setIsTouchDevice('ontouchstart' in window || navigator.maxTouchPoints > 0);
       }
     };
@@ -188,9 +191,11 @@ export default function PDFDocument({
 
     setIsSelecting(true);
 
-    // Clear any existing selection to avoid conflicts
-    window.getSelection()?.removeAllRanges();
-  }, [highlightingEnabled, isTouchDevice]);
+    // For iPad, don't clear selection as it interferes with native text selection
+    if (!isIpadDevice) {
+      window.getSelection()?.removeAllRanges();
+    }
+  }, [highlightingEnabled, isTouchDevice, isIpadDevice]);
 
   const handleTouchMove = useCallback((event: React.TouchEvent) => {
     // Always update cursor position during touch movement for smooth tracking
@@ -204,6 +209,9 @@ export default function PDFDocument({
 
     // Update cursor position from the final touch position
     updateCursorPosition(event.nativeEvent);
+
+    // For iPad, use a longer delay to allow native text selection to complete
+    const delay = isIpadDevice ? 300 : 100;
 
     // For touch devices, use current selection state for immediate response
     setTimeout(() => {
@@ -222,10 +230,10 @@ export default function PDFDocument({
         // If no text was selected, treat this as a touch outside
         onClickOutsideSelection();
       }
-    }, 100); // Small delay to let the browser complete its selection
+    }, delay);
 
     setIsSelecting(false);
-  }, [highlightingEnabled, isTouchDevice, currentSelection, getSelection, onTextSelected, onClickOutsideSelection, cursorPosition, updateCursorPosition]);
+  }, [highlightingEnabled, isTouchDevice, isIpadDevice, currentSelection, getSelection, onTextSelected, onClickOutsideSelection, cursorPosition, updateCursorPosition]);
 
   // Universal selection change handler for real-time tracking
   const handleSelectionChange = useCallback(() => {
@@ -326,7 +334,7 @@ export default function PDFDocument({
             onTouchEnd={handleTouchEnd}
             style={{
               cursor: highlightingEnabled ? 'text' : 'default',
-              touchAction: highlightingEnabled ? 'manipulation' : 'pan-y pinch-zoom',
+              touchAction: highlightingEnabled && !isIpadDevice ? 'manipulation' : 'auto',
               userSelect: highlightingEnabled ? 'text' : 'none',
               WebkitUserSelect: highlightingEnabled ? 'text' : 'none',
             }}
