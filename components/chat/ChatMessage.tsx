@@ -14,6 +14,7 @@ interface ChatMessageProps {
   onToggleSelect: () => void;
   onCreateSubBranch?: (question: string, contextResponse?: string) => Promise<void>;
   onSaveMessage?: (index: number) => Promise<void>;
+  isCreatingBranch?: boolean;
 }
 
 export default function ChatMessageComponent({
@@ -23,6 +24,7 @@ export default function ChatMessageComponent({
   onToggleSelect,
   onCreateSubBranch,
   onSaveMessage,
+  isCreatingBranch = false,
 }: ChatMessageProps) {
   const [showActions, setShowActions] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -52,6 +54,7 @@ export default function ChatMessageComponent({
 
   const handleBranchQuestionSelect = (question: string) => {
     if (onCreateSubBranch) {
+      setShowBranchModal(false); // Close modal before starting branch creation
       onCreateSubBranch(question, message.content);
     }
   };
@@ -190,6 +193,7 @@ export default function ChatMessageComponent({
           onQuestionSelect={handleBranchQuestionSelect}
           onClose={() => setShowBranchModal(false)}
           isVisible={showBranchModal}
+          isCreatingBranch={isCreatingBranch}
         />
       </div>
     </div>

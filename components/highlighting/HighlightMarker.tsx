@@ -1,15 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import { MessageSquare, Trash2 } from 'lucide-react';
+import { MessageSquare, Trash2, Loader2 } from 'lucide-react';
 import { Highlight } from '@/types/highlight';
+import BranchCreationSkeleton from '@/components/ui/BranchCreationSkeleton';
 
 interface HighlightMarkerProps {
   highlight: Highlight;
   scale: number;
-  onCreateBranch?: (highlightId: string) => void;
+  onCreateBranch?: (highlightId: string) => Promise<void>;
   onDelete?: (highlightId: string) => void;
   branchCount?: number;
+  isCreatingBranch?: boolean;
 }
 
 export default function HighlightMarker({
@@ -18,6 +20,7 @@ export default function HighlightMarker({
   onCreateBranch,
   onDelete,
   branchCount = 0,
+  isCreatingBranch = false,
 }: HighlightMarkerProps) {
   const [showTooltip, setShowTooltip] = useState(false);
   const [showActions, setShowActions] = useState(false);
@@ -27,10 +30,10 @@ export default function HighlightMarker({
     setShowActions(!showActions);
   };
 
-  const handleCreateBranch = (e: React.MouseEvent) => {
+  const handleCreateBranch = async (e: React.MouseEvent) => {
     e.stopPropagation();
     if (highlight._id && onCreateBranch) {
-      onCreateBranch(highlight._id);
+      await onCreateBranch(highlight._id);
     }
     setShowActions(false);
   };
@@ -42,6 +45,11 @@ export default function HighlightMarker({
     }
     setShowActions(false);
   };
+
+  // Show skeleton loader when creating branch
+  if (isCreatingBranch) {
+    return <BranchCreationSkeleton message="Creating branch from highlight..." />;
+  }
 
   return (
     <div
@@ -96,10 +104,15 @@ export default function HighlightMarker({
           <div className="py-1">
             <button
               onClick={handleCreateBranch}
-              className="flex items-center w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
+              disabled={isCreatingBranch}
+              className="flex items-center w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <MessageSquare className="w-4 h-4 mr-2" />
-              {branchCount > 0 ? 'Add Branch' : 'Ask Question'}
+              {isCreatingBranch ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <MessageSquare className="w-4 h-4 mr-2" />
+              )}
+              {isCreatingBranch ? 'Creating...' : (branchCount > 0 ? 'Add Branch' : 'Ask Question')}
             </button>
             {onDelete && (
               <button

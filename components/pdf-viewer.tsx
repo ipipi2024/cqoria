@@ -21,6 +21,7 @@ import QuickBranchAccess from './navigation/QuickBranchAccess';
 import { buildBranchTree, QueryBranchData } from '@/lib/utils/branch-tree';
 import { Button } from '@/components/ui/button';
 import { H1, BodyText, Caption } from '@/components/ui/typography';
+import BranchCreationSkeleton from '@/components/ui/BranchCreationSkeleton';
 
 // Dynamically import the entire PDF viewer component to avoid SSR issues
 const PDFDocument = dynamic(
@@ -54,6 +55,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   const [branches, setBranches] = useState<QueryBranchData[]>([]);
   const [selectedText, setSelectedText] = useState<TextSelection | null>(null);
   const [showHighlightPopover, setShowHighlightPopover] = useState<boolean>(false);
+  const [isCreatingBranch, setIsCreatingBranch] = useState<boolean>(false);
 
   // Refs for touch/swipe handling
   const touchStartX = useRef<number>(0);
@@ -102,6 +104,9 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   // Handle question selection from popover
   const handleQuestionSelect = async (question: string) => {
     if (!selectedText) return;
+
+    setIsCreatingBranch(true);
+    setShowHighlightPopover(false); // Close popover immediately
 
     try {
       // Create highlight
@@ -154,6 +159,9 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
       router.push(`/books/${book.id}/branch/${branchData.branch._id}`);
     } catch (error) {
       console.error('Error creating highlight and branch:', error);
+    } finally {
+      setIsCreatingBranch(false);
+      setSelectedText(null);
     }
   };
 
@@ -312,7 +320,13 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   }
 
   return (
-    <div className="min-h-screen bg-learning-cream">
+    <>
+      {/* Global branch creation loading state */}
+      {isCreatingBranch && (
+        <BranchCreationSkeleton message="Creating branch from highlight..." />
+      )}
+
+      <div className="min-h-screen bg-learning-cream">
       {/* Header */}
       <div className="reading-header">
         <div className="flex items-center justify-between max-w-7xl mx-auto">
@@ -442,6 +456,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
         }}
         isVisible={showHighlightPopover}
       />
-    </div>
+      </div>
+    </>
   );
 }

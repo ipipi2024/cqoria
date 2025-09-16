@@ -2,12 +2,14 @@
 
 import { useState, useEffect } from 'react';
 import { GitBranch, Loader2, X } from 'lucide-react';
+import BranchCreationSkeleton from '@/components/ui/BranchCreationSkeleton';
 
 interface BranchQuestionModalProps {
   responseText: string | null;
   onQuestionSelect: (question: string) => void;
   onClose: () => void;
   isVisible: boolean;
+  isCreatingBranch?: boolean;
 }
 
 export default function BranchQuestionModal({
@@ -15,6 +17,7 @@ export default function BranchQuestionModal({
   onQuestionSelect,
   onClose,
   isVisible,
+  isCreatingBranch = false,
 }: BranchQuestionModalProps) {
   const [suggestedQuestions, setSuggestedQuestions] = useState<string[]>([]);
   const [customQuestion, setCustomQuestion] = useState('');
@@ -57,15 +60,15 @@ export default function BranchQuestionModal({
 
   const handleQuestionClick = (question: string) => {
     onQuestionSelect(question);
-    onClose();
     setCustomQuestion('');
+    // Don't close modal immediately - let parent handle closing after branch creation starts
   };
 
   const handleCustomQuestionSubmit = () => {
     if (customQuestion.trim()) {
       onQuestionSelect(customQuestion.trim());
-      onClose();
       setCustomQuestion('');
+      // Don't close modal immediately - let parent handle closing after branch creation starts
     }
   };
 
@@ -77,6 +80,11 @@ export default function BranchQuestionModal({
   };
 
   if (!isVisible || !responseText) return null;
+
+  // Show skeleton loader while creating branch
+  if (isCreatingBranch) {
+    return <BranchCreationSkeleton message="Creating branch..." />;
+  }
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">

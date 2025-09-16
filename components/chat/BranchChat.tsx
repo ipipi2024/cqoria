@@ -5,6 +5,7 @@ import { Send, ArrowLeft } from 'lucide-react';
 import { ChatMessage } from '@/types/branch';
 import ChatMessageComponent from './ChatMessage';
 import SaveControls from './SaveControls';
+import BranchCreationSkeleton from '@/components/ui/BranchCreationSkeleton';
 
 interface BranchChatProps {
   branchId: string;
@@ -31,6 +32,7 @@ export default function BranchChat({
   const [input, setInput] = useState('');
   const [selectedMessages, setSelectedMessages] = useState<Set<number>>(new Set());
   const [isSending, setIsSending] = useState(false);
+  const [isCreatingBranch, setIsCreatingBranch] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -140,8 +142,27 @@ export default function BranchChat({
     setSelectedMessages(new Set());
   };
 
+  const handleCreateSubBranchWithLoading = async (question: string, contextResponse?: string) => {
+    if (!onCreateSubBranch) return;
+
+    setIsCreatingBranch(true);
+    try {
+      await onCreateSubBranch(question, contextResponse);
+    } catch (error) {
+      console.error('Error creating sub-branch:', error);
+    } finally {
+      setIsCreatingBranch(false);
+    }
+  };
+
   return (
-    <div className="flex flex-col h-full bg-white">
+    <>
+      {/* Global branch creation loading state */}
+      {isCreatingBranch && (
+        <BranchCreationSkeleton message="Creating new branch..." />
+      )}
+
+      <div className="flex flex-col h-full bg-white">
       {/* Header */}
       <div className="border-b border-gray-200 p-4 bg-gray-50">
         <div className="flex items-center justify-between">
@@ -183,8 +204,9 @@ export default function BranchChat({
             index={index}
             isSelected={selectedMessages.has(index)}
             onToggleSelect={() => toggleMessageSelection(index)}
-            onCreateSubBranch={onCreateSubBranch}
+            onCreateSubBranch={handleCreateSubBranchWithLoading}
             onSaveMessage={handleSaveMessage}
+            isCreatingBranch={isCreatingBranch}
           />
         ))}
         {isSending && (
@@ -225,6 +247,7 @@ export default function BranchChat({
           Press Enter to send, Shift+Enter for new line
         </p>
       </div>
-    </div>
+      </div>
+    </>
   );
 }
