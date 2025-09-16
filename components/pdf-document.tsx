@@ -37,7 +37,9 @@ export default function PDFDocument({
   const [isSelecting, setIsSelecting] = useState(false);
   const [isTouchDevice, setIsTouchDevice] = useState(false);
   const [cursorPosition, setCursorPosition] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [currentSelection, setCurrentSelection] = useState<TextSelection | null>(null);
   const pageRef = useRef<HTMLDivElement>(null);
+  const selectionUpdateRef = useRef<number | null>(null);
 
   useEffect(() => {
     const updatePageWidth = () => {
@@ -87,24 +89,70 @@ export default function PDFDocument({
     };
   }, [currentPage, scale]);
 
-  // Track cursor position during selection
+  // Track cursor position during selection with smooth updates
   const updateCursorPosition = useCallback((event: MouseEvent | TouchEvent) => {
     const clientX = 'touches' in event ? event.touches[0]?.clientX || event.changedTouches[0]?.clientX : event.clientX;
     const clientY = 'touches' in event ? event.touches[0]?.clientY || event.changedTouches[0]?.clientY : event.clientY;
 
     if (clientX !== undefined && clientY !== undefined) {
-      setCursorPosition({ x: clientX, y: clientY });
+      // Cancel any pending updates
+      if (selectionUpdateRef.current) {
+        cancelAnimationFrame(selectionUpdateRef.current);
+      }
+
+      // Schedule smooth cursor position update
+      selectionUpdateRef.current = requestAnimationFrame(() => {
+        setCursorPosition({ x: clientX, y: clientY });
+      });
     }
   }, []);
 
-  // Handle text selection
+  // Real-time selection tracking
+  const updateCurrentSelection = useCallback(() => {
+    if (!highlightingEnabled || !pageRef.current) return;
+
+    const selection = window.getSelection();
+    if (!selection || selection.isCollapsed) {
+      setCurrentSelection(null);
+      return;
+    }
+
+    const selectedText = selection.toString().trim();
+    if (!selectedText) {
+      setCurrentSelection(null);
+      return;
+    }
+
+    const range = selection.getRangeAt(0);
+    const rect = range.getBoundingClientRect();
+    const pageRect = pageRef.current.getBoundingClientRect();
+
+    // Calculate position relative to PDF page with improved precision
+    const position: HighlightPosition = {
+      x: Math.round((rect.left - pageRect.left) / scale * 100) / 100,
+      y: Math.round((rect.top - pageRect.top) / scale * 100) / 100,
+      width: Math.round(rect.width / scale * 100) / 100,
+      height: Math.round(rect.height / scale * 100) / 100,
+    };
+
+    const textSelection: TextSelection = {
+      text: selectedText,
+      page: currentPage,
+      position,
+    };
+
+    setCurrentSelection(textSelection);
+  }, [highlightingEnabled, currentPage, scale]);
+
+  // Handle text selection completion
   const handleMouseUp = useCallback((event: React.MouseEvent) => {
     if (!highlightingEnabled) return;
 
     // Update cursor position from the mouse up event
     updateCursorPosition(event.nativeEvent);
 
-    const selection = getSelection();
+    // Use current selection state for immediate response
+    const selection = currentSelection || getSelection();
     if (selection && onTextSelected) {
       // Get the selection rectangle for icon positioning
       const windowSelection = window.getSelection();
@@ -121,7 +169,7 @@ export default function PDFDocument({
     }
 
     setIsSelecting(false);
-  }, [highlightingEnabled, getSelection, onTextSelected, onClickOutsideSelection, cursorPosition, updateCursorPosition]);
+  }, [highlightingEnabled, currentSelection, getSelection, onTextSelected, onClickOutsideSelection, cursorPosition, updateCursorPosition]);
 
   const handleMouseDown = useCallback(() => {
     if (!highlightingEnabled) return;
@@ -130,11 +178,9 @@ export default function PDFDocument({
   }, [highlightingEnabled]);
 
   const handleMouseMove = useCallback((event: React.MouseEvent) => {
-    // Update cursor position during selection
-    if (isSelecting) {
-      updateCursorPosition(event.nativeEvent);
-    }
-  }, [isSelecting, updateCursorPosition]);
+    // Always update cursor position during movement for smooth tracking
+    updateCursorPosition(event.nativeEvent);
+  }, [updateCursorPosition]);
 
   // Touch event handlers for mobile devices
   const handleTouchStart = useCallback(() => {
@@ -147,11 +193,11 @@ export default function PDFDocument({
   }, [highlightingEnabled, isTouchDevice]);
 
   const handleTouchMove = useCallback((event: React.TouchEvent) => {
-    // Update cursor position during touch selection
-    if (isSelecting && event.touches.length > 0) {
+    // Always update cursor position during touch movement for smooth tracking
+    if (event.touches.length > 0) {
       updateCursorPosition(event.nativeEvent);
     }
-  }, [isSelecting, updateCursorPosition]);
+  }, [updateCursorPosition]);
 
   const handleTouchEnd = useCallback((event: React.TouchEvent) => {
     if (!highlightingEnabled || !isTouchDevice) return;
@@ -159,10 +205,9 @@ export default function PDFDocument({
     // Update cursor position from the final touch position
     updateCursorPosition(event.nativeEvent);
 
-    // For touch devices, we need to handle text selection differently
-    // since the browser's default selection behavior is different
+    // For touch devices, use current selection state for immediate response
     setTimeout(() => {
-      const selection = getSelection();
+      const selection = currentSelection || getSelection();
       if (selection && onTextSelected) {
         // Get the selection rectangle for icon positioning
         const windowSelection = window.getSelection();
@@ -180,35 +225,47 @@ export default function PDFDocument({
     }, 100); // Small delay to let the browser complete its selection
 
     setIsSelecting(false);
-  }, [highlightingEnabled, isTouchDevice, getSelection, onTextSelected, onClickOutsideSelection, cursorPosition, updateCursorPosition]);
+  }, [highlightingEnabled, isTouchDevice, currentSelection, getSelection, onTextSelected, onClickOutsideSelection, cursorPosition, updateCursorPosition]);
 
-  // Handle selection change event for better mobile support
+  // Universal selection change handler for real-time tracking
   const handleSelectionChange = useCallback(() => {
-    if (!highlightingEnabled || !isTouchDevice || !isSelecting) return;
+    if (!highlightingEnabled) return;
 
-    const selection = window.getSelection();
-    if (selection && !selection.isCollapsed && onTextSelected) {
-      const textSelection = getSelection();
-      if (textSelection) {
+    // Update current selection in real-time
+    updateCurrentSelection();
+
+    // For touch devices during active selection, also trigger the callback
+    if (isTouchDevice && isSelecting) {
+      const selection = window.getSelection();
+      if (selection && !selection.isCollapsed && onTextSelected && currentSelection) {
         // Delay to avoid conflicts with touch events
         setTimeout(() => {
           let selectionRect: DOMRect | undefined;
           if (selection.rangeCount > 0) {
             selectionRect = selection.getRangeAt(0).getBoundingClientRect();
           }
-          onTextSelected(textSelection, selectionRect, cursorPosition);
+          onTextSelected(currentSelection, selectionRect, cursorPosition);
         }, 50);
       }
     }
-  }, [highlightingEnabled, isTouchDevice, isSelecting, getSelection, onTextSelected, cursorPosition]);
+  }, [highlightingEnabled, isTouchDevice, isSelecting, updateCurrentSelection, onTextSelected, currentSelection, cursorPosition]);
 
-  // Add selection change listener for mobile devices
+  // Add universal selection change listener for real-time tracking
   useEffect(() => {
-    if (isTouchDevice && highlightingEnabled) {
+    if (highlightingEnabled) {
       document.addEventListener('selectionchange', handleSelectionChange);
       return () => document.removeEventListener('selectionchange', handleSelectionChange);
     }
-  }, [isTouchDevice, highlightingEnabled, handleSelectionChange]);
+  }, [highlightingEnabled, handleSelectionChange]);
+
+  // Cleanup animation frames on unmount
+  useEffect(() => {
+    return () => {
+      if (selectionUpdateRef.current) {
+        cancelAnimationFrame(selectionUpdateRef.current);
+      }
+    };
+  }, []);
 
   // Render highlight overlays
   const renderHighlights = () => {
