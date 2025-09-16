@@ -5,6 +5,7 @@ import { Plus, Search, BookOpen, RefreshCw } from 'lucide-react';
 import { BookResponse, BooksListResponse } from '@/types/book';
 import BookCard from './book-card';
 import BookUpload from './book-upload';
+import TreeLoading from './tree-loading';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { H1, H3, BodyText, Caption } from '@/components/ui/typography';
@@ -101,11 +102,8 @@ export default function BookLibrary() {
 
   if (loading && books.length === 0) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="text-center">
-          <RefreshCw className="w-8 h-8 animate-spin text-primary-500 mx-auto mb-2" />
-          <BodyText color="secondary">Loading your library...</BodyText>
-        </div>
+      <div className="flex items-center justify-center min-h-[500px]">
+        <TreeLoading />
       </div>
     );
   }
