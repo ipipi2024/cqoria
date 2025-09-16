@@ -6,7 +6,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { H1, H3, BodyText } from '@/components/ui/typography';
+import { H1, H3, BodyText, Caption } from '@/components/ui/typography';
 
 export default function Dashboard() {
   const { data: session, status } = useSession();
@@ -83,15 +83,15 @@ export default function Dashboard() {
           <Card variant="learning">
             <H3>Your Profile</H3>
             <div className="mt-4 space-y-2">
-              <BodyText variant="body-sm">
+              <Caption>
                 <span className="font-medium">Email:</span> {session.user?.email}
-              </BodyText>
-              <BodyText variant="body-sm">
+              </Caption>
+              <Caption>
                 <span className="font-medium">Name:</span> {session.user?.name || 'Not set'}
-              </BodyText>
-              <BodyText variant="body-sm">
+              </Caption>
+              <Caption>
                 <span className="font-medium">User ID:</span> {session.user?.id || 'Not available'}
-              </BodyText>
+              </Caption>
             </div>
           </Card>
 
@@ -113,7 +113,7 @@ export default function Dashboard() {
             <H3>Statistics</H3>
             <div className="mt-4">
               <div className="text-2xl font-bold text-primary-600">0</div>
-              <BodyText variant="body-sm" color="secondary">Total items</BodyText>
+              <Caption color="secondary">Total items</Caption>
             </div>
           </Card>
         </div>

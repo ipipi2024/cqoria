@@ -57,20 +57,6 @@ interface BranchChatPageProps {
   }>;
 }
 
-interface HighlightType {
-  _id?: string;
-  page: number;
-  text: string;
-  position: {
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-  };
-  color: string;
-  note?: string;
-  createdAt: Date;
-}
 
 export default async function BranchChatPage({
   params,

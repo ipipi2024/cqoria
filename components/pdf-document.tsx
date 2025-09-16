@@ -33,8 +33,8 @@ export default function PDFDocument({
 }: PDFDocumentProps) {
   const [pageWidth, setPageWidth] = useState<number | undefined>(undefined);
   const [isSelecting, setIsSelecting] = useState(false);
-  // const [selectionStart, setSelectionStart] = useState<{ x: number; y: number } | null>(null);
-  // const [selectionEnd, setSelectionEnd] = useState<{ x: number; y: number } | null>(null);
+  const [selectionStart, setSelectionStart] = useState<{ x: number; y: number } | null>(null);
+  const [selectionEnd, setSelectionEnd] = useState<{ x: number; y: number } | null>(null);
   const pageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

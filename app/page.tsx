@@ -4,7 +4,7 @@ import { useSession, signOut } from 'next-auth/react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { H1, H2, H3, Text, BodyText } from '@/components/ui/typography';
+import { H1, H2, H3, Text, BodyText, Caption } from '@/components/ui/typography';
 
 export default function Home() {
   const { data: session, status } = useSession();
@@ -187,9 +187,9 @@ export default function Home() {
                 <span className="text-2xl">🌳</span>
               </div>
               <H3 className="mb-2">Knowledge Branching</H3>
-              <BodyText variant="body-sm" color="secondary">
+              <Caption color="secondary">
                 Organize questions in tree structures, not messy threads
-              </BodyText>
+              </Caption>
             </Card>
 
             <Card variant="learning" className="group overflow-hidden hover:shadow-branch transition-all duration-300 hover:scale-105">
@@ -197,9 +197,9 @@ export default function Home() {
                 <span className="text-2xl">✨</span>
               </div>
               <H3 className="mb-2">Smart Highlighting</H3>
-              <BodyText variant="body-sm" color="secondary">
+              <Caption color="secondary">
                 Highlight confusing text, get instant AI branches
-              </BodyText>
+              </Caption>
             </Card>
 
             <Card variant="learning" className="group overflow-hidden hover:shadow-branch transition-all duration-300 hover:scale-105">
@@ -207,9 +207,9 @@ export default function Home() {
                 <span className="text-2xl">🎯</span>
               </div>
               <H3 className="mb-2">Context Preservation</H3>
-              <BodyText variant="body-sm" color="secondary">
+              <Caption color="secondary">
                 Never lose track of your original learning goal
-              </BodyText>
+              </Caption>
             </Card>
           </div>
 

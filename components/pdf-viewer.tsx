@@ -51,7 +51,13 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   const [error, setError] = useState<string | null>(null);
   const [scale, setScale] = useState<number>(1.0);
   const [highlightingEnabled, setHighlightingEnabled] = useState<boolean>(false);
-  const [highlights, setHighlights] = useState<Highlight[]>(book.highlights || []);
+  const [highlights, setHighlights] = useState<Highlight[]>(
+    (book.highlights || []).map(h => ({
+      ...h,
+      _id: h.id,
+      color: h.color || '#ffff00'
+    }))
+  );
   const [branches, setBranches] = useState<QueryBranchData[]>([]);
   const [selectedText, setSelectedText] = useState<TextSelection | null>(null);
   const [showHighlightPopover, setShowHighlightPopover] = useState<boolean>(false);
@@ -341,7 +347,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
               <H1 className="font-semibold text-gray-800 truncate max-w-[150px] sm:max-w-md text-lg" title={book.title}>
                 {book.title}
               </H1>
-              <BodyText variant="body-sm" color="secondary" className="truncate max-w-[150px] sm:max-w-md">{book.author}</BodyText>
+              <Caption color="secondary" className="truncate max-w-[150px] sm:max-w-md">{book.author}</Caption>
             </div>
           </div>
 

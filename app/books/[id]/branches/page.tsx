@@ -1,7 +1,7 @@
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/auth';
 import { redirect } from 'next/navigation';
-import { QueryBranch, ChatMessage } from '@/models/QueryBranch';
+import { QueryBranch } from '@/models/QueryBranch';
 import { Book } from '@/models/Book';
 import { User } from '@/models/User';
 import dbConnect from '@/lib/db/mongoose';
@@ -13,34 +13,6 @@ interface BranchOverviewPageProps {
   }>;
 }
 
-interface QueryBranchType {
-  _id: string | object;
-  userId: string | object;
-  bookId: string | object;
-  parentBranchId?: string | object | null;
-  highlightId?: string | object | null;
-  title: string;
-  question: string;
-  status: string;
-  chatHistory: (ChatMessage & { id?: string })[];
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-interface HighlightType {
-  _id?: string | object;
-  page: number;
-  text: string;
-  position: {
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-  };
-  color: string;
-  note?: string;
-  createdAt: Date;
-}
 
 export default async function BranchOverviewPage({
   params,

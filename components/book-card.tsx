@@ -7,7 +7,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { H3, BodyText, Caption } from '@/components/ui/typography';
+import { H3, Caption } from '@/components/ui/typography';
 
 interface BookCardProps {
   book: BookResponse;
@@ -139,9 +139,9 @@ export default function BookCard({ book, onDelete }: BookCardProps) {
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
             <Card className="max-w-sm mx-4">
               <H3 className="mb-2">Delete Book</H3>
-              <BodyText variant="body-sm" color="secondary" className="mb-4">
+              <Caption color="secondary" className="mb-4">
                 Are you sure you want to delete &quot;{book.title}&quot;? This action cannot be undone.
-              </BodyText>
+              </Caption>
               <div className="flex space-x-2">
                 <Button
                   variant="destructive"

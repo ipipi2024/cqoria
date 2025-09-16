@@ -5,7 +5,7 @@ import { User, Bot, Check, GitBranch, Copy, Save } from 'lucide-react';
 import { ChatMessage } from '@/types/branch';
 import BranchQuestionModal from './BranchQuestionModal';
 import { Button } from '@/components/ui/button';
-import { BodyText, Caption } from '@/components/ui/typography';
+import { Caption } from '@/components/ui/typography';
 
 interface ChatMessageProps {
   message: ChatMessage;
@@ -107,11 +107,11 @@ export default function ChatMessageComponent({
               )}
             </div>
             <div className="flex-1 min-w-0">
-              <BodyText variant="body-sm" className={`whitespace-pre-wrap break-words ${
+              <Caption className={`whitespace-pre-wrap break-words ${
                 isUser ? 'text-white' : 'text-text-primary'
               }`}>
                 {message.content}
-              </BodyText>
+              </Caption>
             </div>
           </div>
 
