@@ -112,20 +112,20 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   }, [book.id, book.fileUrl, book.fileType, book.currentPage, loadBranches]);
 
   // Handle text selection
-  const handleTextSelected = (selection: TextSelection, selectionRect?: DOMRect, cursorPosition?: { x: number; y: number }) => {
+  const handleTextSelected = (selection: TextSelection, selectionRect?: DOMRect) => {
     setSelectedText(selection);
 
-    if (cursorPosition) {
-      // Position the icon next to the cursor position
-      setIconPosition({
-        x: cursorPosition.x + 8, // Small offset from cursor
-        y: cursorPosition.y - 16   // Slightly above the cursor
-      });
-    } else if (selectionRect) {
-      // Fallback to selection rectangle if cursor position not available
+    if (selectionRect) {
+      // Position the icon near the selection rectangle
       setIconPosition({
         x: selectionRect.right + 8,
         y: selectionRect.top - 16
+      });
+    } else {
+      // Fallback to center of page if no selection rect
+      setIconPosition({
+        x: window.innerWidth / 2,
+        y: window.innerHeight / 2
       });
     }
 
