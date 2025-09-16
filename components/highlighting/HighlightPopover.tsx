@@ -74,7 +74,7 @@ export default function HighlightPopover({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full max-h-[80vh] overflow-auto">
+      <div className="bg-white rounded-lg shadow-xl max-w-md w-full max-h-[80vh] overflow-auto touch-manipulation">
         <div className="p-4 border-b border-gray-200 flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <MessageSquare className="w-5 h-5 text-blue-500" />
@@ -114,7 +114,8 @@ export default function HighlightPopover({
                   <button
                     key={index}
                     onClick={() => handleQuestionClick(question)}
-                    className="w-full text-left p-3 bg-gray-50 hover:bg-gray-100 rounded-lg border border-gray-200 transition-colors"
+                    className="w-full text-left p-3 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 rounded-lg border border-gray-200 transition-colors touch-manipulation"
+                    style={{ minHeight: '44px' }} // Minimum touch target size
                   >
                     <p className="text-sm text-gray-700">{question}</p>
                   </button>
@@ -132,8 +133,9 @@ export default function HighlightPopover({
               value={customQuestion}
               onChange={(e) => setCustomQuestion(e.target.value)}
               placeholder="Enter your question about this text..."
-              className="w-full p-3 border border-gray-300 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full p-3 border border-gray-300 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent touch-manipulation"
               rows={3}
+              style={{ fontSize: '16px' }} // Prevents zoom on iOS
             />
           </div>
 
@@ -142,13 +144,15 @@ export default function HighlightPopover({
             <button
               onClick={handleCustomQuestionSubmit}
               disabled={!customQuestion.trim()}
-              className="flex-1 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="flex-1 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 active:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors touch-manipulation"
+              style={{ minHeight: '44px' }}
             >
               Ask Question
             </button>
             <button
               onClick={onClose}
-              className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+              className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 active:bg-gray-100 transition-colors touch-manipulation"
+              style={{ minHeight: '44px' }}
             >
               Cancel
             </button>

@@ -53,16 +53,20 @@ export default function HighlightMarker({
 
   return (
     <div
-      className="absolute group cursor-pointer"
+      className="absolute group cursor-pointer touch-manipulation"
       style={{
         left: highlight.position.x * scale,
         top: highlight.position.y * scale,
         width: highlight.position.width * scale,
         height: highlight.position.height * scale,
+        minWidth: '44px', // Ensure minimum touch target size
+        minHeight: '44px',
       }}
       onClick={handleClick}
       onMouseEnter={() => setShowTooltip(true)}
       onMouseLeave={() => setShowTooltip(false)}
+      onTouchStart={() => setShowTooltip(true)}
+      onTouchEnd={() => setTimeout(() => setShowTooltip(false), 2000)} // Show tooltip for 2s on touch
     >
       {/* Highlight background */}
       <div
@@ -105,7 +109,8 @@ export default function HighlightMarker({
             <button
               onClick={handleCreateBranch}
               disabled={isCreatingBranch}
-              className="flex items-center w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center w-full px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 active:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed touch-manipulation"
+              style={{ minHeight: '44px' }}
             >
               {isCreatingBranch ? (
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -117,7 +122,8 @@ export default function HighlightMarker({
             {onDelete && (
               <button
                 onClick={handleDelete}
-                className="flex items-center w-full px-3 py-2 text-sm text-red-600 hover:bg-red-50"
+                className="flex items-center w-full px-3 py-2 text-sm text-red-600 hover:bg-red-50 active:bg-red-100 touch-manipulation"
+                style={{ minHeight: '44px' }}
               >
                 <Trash2 className="w-4 h-4 mr-2" />
                 Delete Highlight

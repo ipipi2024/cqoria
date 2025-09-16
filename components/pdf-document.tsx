@@ -33,8 +33,7 @@ export default function PDFDocument({
 }: PDFDocumentProps) {
   const [pageWidth, setPageWidth] = useState<number | undefined>(undefined);
   const [isSelecting, setIsSelecting] = useState(false);
-  const [selectionStart, setSelectionStart] = useState<{ x: number; y: number } | null>(null);
-  const [selectionEnd, setSelectionEnd] = useState<{ x: number; y: number } | null>(null);
+  const [isTouchDevice, setIsTouchDevice] = useState(false);
   const pageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -42,6 +41,8 @@ export default function PDFDocument({
       if (typeof window !== 'undefined') {
         const isMobile = window.innerWidth <= 768;
         setPageWidth(isMobile ? Math.min(window.innerWidth - 32, 600) : undefined);
+        // Detect if this is a touch device
+        setIsTouchDevice('ontouchstart' in window || navigator.maxTouchPoints > 0);
       }
     };
 
@@ -93,22 +94,70 @@ export default function PDFDocument({
     }
 
     setIsSelecting(false);
-    setSelectionStart(null);
-    setSelectionEnd(null);
   }, [highlightingEnabled, getSelection, onTextSelected]);
 
-  const handleMouseDown = useCallback((e: React.MouseEvent) => {
+  const handleMouseDown = useCallback(() => {
     if (!highlightingEnabled) return;
 
     setIsSelecting(true);
-    setSelectionStart({ x: e.clientX, y: e.clientY });
   }, [highlightingEnabled]);
 
-  const handleMouseMove = useCallback((e: React.MouseEvent) => {
-    if (!isSelecting) return;
+  const handleMouseMove = useCallback(() => {
+    // Mouse move tracking is handled by the browser's native selection
+  }, []);
 
-    setSelectionEnd({ x: e.clientX, y: e.clientY });
-  }, [isSelecting]);
+  // Touch event handlers for mobile devices
+  const handleTouchStart = useCallback(() => {
+    if (!highlightingEnabled || !isTouchDevice) return;
+
+    setIsSelecting(true);
+
+    // Clear any existing selection to avoid conflicts
+    window.getSelection()?.removeAllRanges();
+  }, [highlightingEnabled, isTouchDevice]);
+
+  const handleTouchMove = useCallback(() => {
+    // Touch move is handled by the browser's native selection
+  }, []);
+
+  const handleTouchEnd = useCallback(() => {
+    if (!highlightingEnabled || !isTouchDevice) return;
+
+    // For touch devices, we need to handle text selection differently
+    // since the browser's default selection behavior is different
+    setTimeout(() => {
+      const selection = getSelection();
+      if (selection && onTextSelected) {
+        onTextSelected(selection);
+      }
+    }, 100); // Small delay to let the browser complete its selection
+
+    setIsSelecting(false);
+  }, [highlightingEnabled, isTouchDevice, getSelection, onTextSelected]);
+
+  // Handle selection change event for better mobile support
+  const handleSelectionChange = useCallback(() => {
+    if (!highlightingEnabled || !isTouchDevice || !isSelecting) return;
+
+    const selection = window.getSelection();
+    if (selection && !selection.isCollapsed && onTextSelected) {
+      const textSelection = getSelection();
+      if (textSelection) {
+        // Delay to avoid conflicts with touch events
+        setTimeout(() => {
+          onTextSelected(textSelection);
+        }, 50);
+      }
+    }
+  }, [highlightingEnabled, isTouchDevice, isSelecting, getSelection, onTextSelected]);
+
+  // Add selection change listener for mobile devices
+  useEffect(() => {
+    if (isTouchDevice && highlightingEnabled) {
+      document.addEventListener('selectionchange', handleSelectionChange);
+      return () => document.removeEventListener('selectionchange', handleSelectionChange);
+    }
+  }, [isTouchDevice, highlightingEnabled, handleSelectionChange]);
 
   // Render highlight overlays
   const renderHighlights = () => {
@@ -164,7 +213,15 @@ export default function PDFDocument({
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
             onMouseUp={handleMouseUp}
-            style={{ cursor: highlightingEnabled ? 'text' : 'default' }}
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+            style={{
+              cursor: highlightingEnabled ? 'text' : 'default',
+              touchAction: highlightingEnabled ? 'manipulation' : 'auto',
+              userSelect: highlightingEnabled ? 'text' : 'none',
+              WebkitUserSelect: highlightingEnabled ? 'text' : 'none',
+            }}
           >
             <Page
               pageNumber={currentPage}
