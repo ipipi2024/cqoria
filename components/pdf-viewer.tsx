@@ -17,6 +17,7 @@ import { useRouter } from 'next/navigation';
 import { BookResponse } from '@/types/book';
 import { TextSelection, Highlight } from '@/types/highlight';
 import HighlightPopover from './highlighting/HighlightPopover';
+import BranchingIcon from './highlighting/BranchingIcon';
 import QuickBranchAccess from './navigation/QuickBranchAccess';
 import { buildBranchTree, QueryBranchData } from '@/lib/utils/branch-tree';
 import { Button } from '@/components/ui/button';
@@ -61,6 +62,8 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   const [branches, setBranches] = useState<QueryBranchData[]>([]);
   const [selectedText, setSelectedText] = useState<TextSelection | null>(null);
   const [showHighlightPopover, setShowHighlightPopover] = useState<boolean>(false);
+  const [showBranchingIcon, setShowBranchingIcon] = useState<boolean>(false);
+  const [iconPosition, setIconPosition] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isCreatingBranch, setIsCreatingBranch] = useState<boolean>(false);
 
   // Refs for touch/swipe handling
@@ -102,9 +105,19 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   }, [book.id, book.fileUrl, book.fileType, book.currentPage, loadBranches]);
 
   // Handle text selection
-  const handleTextSelected = (selection: TextSelection) => {
+  const handleTextSelected = (selection: TextSelection, selectionRect?: DOMRect) => {
     setSelectedText(selection);
-    setShowHighlightPopover(true);
+
+    if (selectionRect) {
+      // Position the icon at the end of the selection
+      setIconPosition({
+        x: selectionRect.right + 8, // Small offset from selection
+        y: selectionRect.top - 16   // Slightly above the selection
+      });
+    }
+
+    setShowBranchingIcon(true);
+    setShowHighlightPopover(false); // Ensure popover is hidden
   };
 
   // Handle question selection from popover
@@ -171,9 +184,26 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
     }
   };
 
+  // Handle branching icon click
+  const handleBranchingIconClick = () => {
+    setShowBranchingIcon(false);
+    setShowHighlightPopover(true);
+  };
+
+  // Handle clicking outside the icon or making new selection
+  const handleClearSelection = () => {
+    setShowBranchingIcon(false);
+    setShowHighlightPopover(false);
+    setSelectedText(null);
+  };
+
   // Toggle highlighting mode
   const toggleHighlighting = () => {
     setHighlightingEnabled(!highlightingEnabled);
+    // Clear any active selections when disabling highlighting
+    if (highlightingEnabled) {
+      handleClearSelection();
+    }
   };
 
   // Handle branch selection
@@ -447,19 +477,27 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
               highlights={highlights}
               onTextSelected={handleTextSelected}
               highlightingEnabled={highlightingEnabled}
+              onClickOutsideSelection={handleClearSelection}
             />
           </div>
         </div>
       </div>
 
+      {/* Branching Icon */}
+      {showBranchingIcon && selectedText && (
+        <BranchingIcon
+          position={iconPosition}
+          scale={scale}
+          onClick={handleBranchingIconClick}
+          onClickOutside={handleClearSelection}
+        />
+      )}
+
       {/* Highlight Popover */}
       <HighlightPopover
         selection={selectedText}
         onQuestionSelect={handleQuestionSelect}
-        onClose={() => {
-          setShowHighlightPopover(false);
-          setSelectedText(null);
-        }}
+        onClose={handleClearSelection}
         isVisible={showHighlightPopover}
       />
       </div>

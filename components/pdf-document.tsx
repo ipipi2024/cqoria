@@ -17,8 +17,9 @@ interface PDFDocumentProps {
   onLoadSuccess: ({ numPages }: { numPages: number }) => void;
   onLoadError: (error: Error) => void;
   highlights?: Highlight[];
-  onTextSelected?: (selection: TextSelection) => void;
+  onTextSelected?: (selection: TextSelection, selectionRect?: DOMRect) => void;
   highlightingEnabled?: boolean;
+  onClickOutsideSelection?: () => void;
 }
 
 export default function PDFDocument({
@@ -30,6 +31,7 @@ export default function PDFDocument({
   highlights = [],
   onTextSelected,
   highlightingEnabled = false,
+  onClickOutsideSelection,
 }: PDFDocumentProps) {
   const [pageWidth, setPageWidth] = useState<number | undefined>(undefined);
   const [isSelecting, setIsSelecting] = useState(false);
@@ -85,16 +87,27 @@ export default function PDFDocument({
   }, [currentPage, scale]);
 
   // Handle text selection
-  const handleMouseUp = useCallback(() => {
+  const handleMouseUp = useCallback((_event: React.MouseEvent) => {
     if (!highlightingEnabled) return;
 
     const selection = getSelection();
     if (selection && onTextSelected) {
-      onTextSelected(selection);
+      // Get the selection rectangle for icon positioning
+      const windowSelection = window.getSelection();
+      let selectionRect: DOMRect | undefined;
+
+      if (windowSelection && windowSelection.rangeCount > 0) {
+        selectionRect = windowSelection.getRangeAt(0).getBoundingClientRect();
+      }
+
+      onTextSelected(selection, selectionRect);
+    } else if (onClickOutsideSelection) {
+      // If no text was selected, treat this as a click outside
+      onClickOutsideSelection();
     }
 
     setIsSelecting(false);
-  }, [highlightingEnabled, getSelection, onTextSelected]);
+  }, [highlightingEnabled, getSelection, onTextSelected, onClickOutsideSelection]);
 
   const handleMouseDown = useCallback(() => {
     if (!highlightingEnabled) return;
@@ -120,7 +133,7 @@ export default function PDFDocument({
     // Touch move is handled by the browser's native selection
   }, []);
 
-  const handleTouchEnd = useCallback(() => {
+  const handleTouchEnd = useCallback((_event: React.TouchEvent) => {
     if (!highlightingEnabled || !isTouchDevice) return;
 
     // For touch devices, we need to handle text selection differently
@@ -128,12 +141,23 @@ export default function PDFDocument({
     setTimeout(() => {
       const selection = getSelection();
       if (selection && onTextSelected) {
-        onTextSelected(selection);
+        // Get the selection rectangle for icon positioning
+        const windowSelection = window.getSelection();
+        let selectionRect: DOMRect | undefined;
+
+        if (windowSelection && windowSelection.rangeCount > 0) {
+          selectionRect = windowSelection.getRangeAt(0).getBoundingClientRect();
+        }
+
+        onTextSelected(selection, selectionRect);
+      } else if (onClickOutsideSelection) {
+        // If no text was selected, treat this as a touch outside
+        onClickOutsideSelection();
       }
     }, 100); // Small delay to let the browser complete its selection
 
     setIsSelecting(false);
-  }, [highlightingEnabled, isTouchDevice, getSelection, onTextSelected]);
+  }, [highlightingEnabled, isTouchDevice, getSelection, onTextSelected, onClickOutsideSelection]);
 
   // Handle selection change event for better mobile support
   const handleSelectionChange = useCallback(() => {
@@ -145,7 +169,11 @@ export default function PDFDocument({
       if (textSelection) {
         // Delay to avoid conflicts with touch events
         setTimeout(() => {
-          onTextSelected(textSelection);
+          let selectionRect: DOMRect | undefined;
+          if (selection.rangeCount > 0) {
+            selectionRect = selection.getRangeAt(0).getBoundingClientRect();
+          }
+          onTextSelected(textSelection, selectionRect);
         }, 50);
       }
     }
