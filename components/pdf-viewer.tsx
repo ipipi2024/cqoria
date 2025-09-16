@@ -10,7 +10,9 @@ import {
   ZoomIn,
   ZoomOut,
   Highlighter,
-  MessageSquare
+  GitBranch,
+  PanelRightOpen,
+  PanelRightClose
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -19,6 +21,7 @@ import { TextSelection, Highlight } from '@/types/highlight';
 import HighlightPopover from './highlighting/HighlightPopover';
 import BranchingIcon from './highlighting/BranchingIcon';
 import QuickBranchAccess from './navigation/QuickBranchAccess';
+import BranchTree from './navigation/BranchTree';
 import { buildBranchTree, QueryBranchData } from '@/lib/utils/branch-tree';
 import { Button } from '@/components/ui/button';
 import { H1, BodyText, Caption } from '@/components/ui/typography';
@@ -65,6 +68,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   const [showBranchingIcon, setShowBranchingIcon] = useState<boolean>(false);
   const [iconPosition, setIconPosition] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isCreatingBranch, setIsCreatingBranch] = useState<boolean>(false);
+  const [sidebarVisible, setSidebarVisible] = useState<boolean>(true);
 
   // Refs for touch/swipe handling
   const touchStartX = useRef<number>(0);
@@ -210,6 +214,11 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
     if (highlightingEnabled) {
       handleClearSelection();
     }
+  };
+
+  // Toggle sidebar visibility
+  const toggleSidebar = () => {
+    setSidebarVisible(!sidebarVisible);
   };
 
   // Handle branch selection
@@ -468,20 +477,14 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
               <Highlighter className="w-4 h-4" />
             </Button>
 
-            {/* Branch access */}
-            <QuickBranchAccess
-              branches={buildBranchTree(branches)}
-              onBranchSelect={handleBranchSelect}
-            />
-
-            {/* Branch overview link */}
-            <Button variant="outline" size="icon-sm" asChild>
-              <Link
-                href={`/books/${book.id}/branches`}
-                title="View all branches"
-              >
-                <MessageSquare className="w-4 h-4" />
-              </Link>
+            {/* Sidebar toggle - show on all screen sizes */}
+            <Button
+              variant="outline"
+              size="icon-sm"
+              onClick={toggleSidebar}
+              title={sidebarVisible ? 'Hide branches sidebar' : 'Show branches sidebar'}
+            >
+              <GitBranch className="w-4 h-4" />
             </Button>
           </div>
         </div>
@@ -494,28 +497,147 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
         </div>
       </div>
 
-      {/* PDF Container */}
-      <div
-        ref={containerRef}
-        className="pdf-container h-[calc(100vh-120px)] sm:h-[calc(100vh-110px)] md:h-[calc(100vh-100px)] overflow-auto bg-learning-cream"
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
-        style={{ touchAction: 'pan-y' }}
-      >
-        <div className="flex justify-center p-2 sm:p-4 min-h-full">
-          <div className="w-full max-w-4xl">
-            <PDFDocument
-              fileUrl={`/api/pdf/${book.id}`}
-              currentPage={currentPage}
-              scale={scale}
-              onLoadSuccess={onDocumentLoadSuccess}
-              onLoadError={onDocumentLoadError}
-              highlights={highlights}
-              onTextSelected={handleTextSelected}
-              highlightingEnabled={highlightingEnabled}
-              onClickOutsideSelection={handleClearSelection}
-            />
+      {/* Main Content Area */}
+      <div className="flex flex-1 h-[calc(100vh-120px)] sm:h-[calc(100vh-110px)] md:h-[calc(100vh-100px)] relative">
+        {/* PDF Container */}
+        <div
+          ref={containerRef}
+          className={`pdf-container overflow-auto bg-learning-cream transition-all duration-300 ${
+            sidebarVisible
+              ? 'sm:w-[calc(100%-240px)] xl:w-[calc(100%-288px)]'
+              : 'w-full'
+          }`}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          style={{ touchAction: 'pan-y' }}
+        >
+          <div className="flex justify-center p-2 sm:p-4 min-h-full">
+            <div className={`w-full ${
+              sidebarVisible
+                ? 'sm:max-w-2xl xl:max-w-3xl'
+                : 'max-w-4xl'
+            }`}>
+              <PDFDocument
+                fileUrl={`/api/pdf/${book.id}`}
+                currentPage={currentPage}
+                scale={scale}
+                onLoadSuccess={onDocumentLoadSuccess}
+                onLoadError={onDocumentLoadError}
+                highlights={highlights}
+                onTextSelected={handleTextSelected}
+                highlightingEnabled={highlightingEnabled}
+                onClickOutsideSelection={handleClearSelection}
+              />
+            </div>
           </div>
+        </div>
+
+        {/* Mobile Overlay Sidebar */}
+        {sidebarVisible && (
+          <div className="sm:hidden fixed inset-0 z-50 flex">
+            {/* Backdrop */}
+            <div
+              className="flex-1 bg-black bg-opacity-50"
+              onClick={toggleSidebar}
+            />
+
+            {/* Sidebar Content */}
+            <div className="w-80 bg-white shadow-xl flex flex-col">
+              {/* Sidebar Header */}
+              <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-gray-50">
+                <div className="flex items-center space-x-2">
+                  <GitBranch className="w-5 h-5 text-gray-600" />
+                  <h3 className="font-medium text-gray-800">Knowledge Branches</h3>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={toggleSidebar}
+                  title="Hide branches sidebar"
+                >
+                  <PanelRightClose className="w-4 h-4" />
+                </Button>
+              </div>
+
+              {/* Sidebar Content */}
+              <div className="flex-1 overflow-hidden">
+                <div className="h-full overflow-y-auto p-4">
+                  <BranchTree
+                    branches={buildBranchTree(branches)}
+                    onBranchSelect={handleBranchSelect}
+                    className="h-full"
+                  />
+                </div>
+              </div>
+
+              {/* Sidebar Footer */}
+              <div className="p-4 border-t border-gray-200 bg-gray-50">
+                <Button
+                  size="sm"
+                  className="w-full"
+                  asChild
+                >
+                  <Link href={`/books/${book.id}/branches`}>
+                    View All Branches
+                  </Link>
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Tablet/Desktop Sidebar */}
+        <div
+          className={`hidden sm:flex flex-col bg-white border-l border-gray-200 transition-all duration-300 ${
+            sidebarVisible
+              ? 'w-60 xl:w-72'
+              : 'w-0 overflow-hidden'
+          }`}
+        >
+          {sidebarVisible && (
+            <>
+              {/* Sidebar Header */}
+              <div className="flex items-center justify-between p-3 xl:p-4 border-b border-gray-200 bg-gray-50">
+                <div className="flex items-center space-x-2">
+                  <GitBranch className="w-4 xl:w-5 h-4 xl:h-5 text-gray-600" />
+                  <h3 className="font-medium text-gray-800 text-sm xl:text-base">Branches</h3>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={toggleSidebar}
+                  title="Hide branches sidebar"
+                >
+                  <PanelRightClose className="w-4 h-4" />
+                </Button>
+              </div>
+
+              {/* Sidebar Content */}
+              <div className="flex-1 overflow-hidden">
+                <div className="h-full overflow-y-auto p-3 xl:p-4">
+                  <BranchTree
+                    branches={buildBranchTree(branches)}
+                    onBranchSelect={handleBranchSelect}
+                    className="h-full"
+                  />
+                </div>
+              </div>
+
+              {/* Sidebar Footer */}
+              <div className="p-3 xl:p-4 border-t border-gray-200 bg-gray-50">
+                <Button
+                  size="sm"
+                  className="w-full text-xs xl:text-sm"
+                  asChild
+                >
+                  <Link href={`/books/${book.id}/branches`}>
+                    <span className="hidden xl:inline">View All Branches</span>
+                    <span className="xl:hidden">All Branches</span>
+                  </Link>
+                </Button>
+              </div>
+            </>
+          )}
         </div>
       </div>
 
