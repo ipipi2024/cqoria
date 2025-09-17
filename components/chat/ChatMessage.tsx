@@ -10,8 +10,6 @@ import { Caption } from '@/components/ui/typography';
 interface ChatMessageProps {
   message: ChatMessage;
   index: number;
-  isSelected: boolean;
-  onToggleSelect: () => void;
   onCreateSubBranch?: (question: string, contextResponse?: string) => Promise<void>;
   onSaveMessage?: (index: number) => Promise<void>;
   isCreatingBranch?: boolean;
@@ -20,8 +18,6 @@ interface ChatMessageProps {
 export default function ChatMessageComponent({
   message,
   index,
-  isSelected,
-  onToggleSelect,
   onCreateSubBranch,
   onSaveMessage,
   isCreatingBranch = false,
@@ -102,10 +98,7 @@ export default function ChatMessageComponent({
               isUser
                 ? 'bg-primary-500 text-white rounded-xl sm:rounded-2xl rounded-tr-sm sm:rounded-tr-md'
                 : 'bg-white text-gray-900 rounded-xl sm:rounded-2xl rounded-tl-sm sm:rounded-tl-md border border-gray-100'
-            } px-3 sm:px-4 py-2.5 sm:py-3 shadow-sm transition-all duration-200 cursor-pointer hover:shadow-md ${
-              isSelected ? 'ring-2 ring-primary-300 ring-opacity-50' : ''
-            }`}
-            onClick={onToggleSelect}
+            } px-3 sm:px-4 py-2.5 sm:py-3 shadow-sm transition-all duration-200 hover:shadow-md`}
           >
             <div className={`text-sm sm:text-sm leading-relaxed whitespace-pre-wrap break-words ${
               isUser ? 'text-white' : 'text-gray-900'
@@ -132,14 +125,6 @@ export default function ChatMessageComponent({
                   }`}>
                     <Check className="w-3 h-3" />
                     <span className="hidden sm:inline">Saved</span>
-                  </div>
-                )}
-                {isSelected && (
-                  <div className={`flex items-center space-x-1 text-xs ${
-                    isUser ? 'text-primary-100' : 'text-gray-500'
-                  }`}>
-                    <Check className="w-3 h-3" />
-                    <span className="hidden sm:inline">Selected</span>
                   </div>
                 )}
               </div>

@@ -4,7 +4,6 @@ import { useState, useRef, useEffect } from 'react';
 import { Send, ArrowLeft } from 'lucide-react';
 import { ChatMessage } from '@/types/branch';
 import ChatMessageComponent from './ChatMessage';
-import SaveControls from './SaveControls';
 import BranchCreationSkeleton from '@/components/ui/BranchCreationSkeleton';
 
 interface BranchChatProps {
@@ -30,7 +29,6 @@ export default function BranchChat({
 }: BranchChatProps) {
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
   const [input, setInput] = useState('');
-  const [selectedMessages, setSelectedMessages] = useState<Set<number>>(new Set());
   const [isSending, setIsSending] = useState(false);
   const [isCreatingBranch, setIsCreatingBranch] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -93,34 +91,6 @@ export default function BranchChat({
     }
   };
 
-  const toggleMessageSelection = (index: number) => {
-    const newSelected = new Set(selectedMessages);
-    if (newSelected.has(index)) {
-      newSelected.delete(index);
-    } else {
-      newSelected.add(index);
-    }
-    setSelectedMessages(newSelected);
-  };
-
-  const handleSaveSelected = async () => {
-    if (selectedMessages.size === 0) return;
-
-    try {
-      await onSaveMessages(Array.from(selectedMessages));
-
-      // Update local state to mark messages as saved
-      setMessages(prev =>
-        prev.map((msg, index) =>
-          selectedMessages.has(index) ? { ...msg, saved: true } : msg
-        )
-      );
-
-      setSelectedMessages(new Set());
-    } catch (error) {
-      console.error('Error saving messages:', error);
-    }
-  };
 
   const handleSaveMessage = async (index: number) => {
     try {
@@ -138,9 +108,6 @@ export default function BranchChat({
     }
   };
 
-  const clearSelection = () => {
-    setSelectedMessages(new Set());
-  };
 
   const handleCreateSubBranchWithLoading = async (question: string, contextResponse?: string) => {
     if (!onCreateSubBranch) return;
@@ -186,15 +153,6 @@ export default function BranchChat({
               </div>
             </div>
 
-            {selectedMessages.size > 0 && (
-              <div className="ml-2 flex-shrink-0">
-                <SaveControls
-                  selectedCount={selectedMessages.size}
-                  onSave={handleSaveSelected}
-                  onClear={clearSelection}
-                />
-              </div>
-            )}
           </div>
         </div>
 
@@ -207,8 +165,6 @@ export default function BranchChat({
                   key={index}
                   message={message}
                   index={index}
-                  isSelected={selectedMessages.has(index)}
-                  onToggleSelect={() => toggleMessageSelection(index)}
                   onCreateSubBranch={handleCreateSubBranchWithLoading}
                   onSaveMessage={handleSaveMessage}
                   isCreatingBranch={isCreatingBranch}
