@@ -202,7 +202,7 @@ export default function Home() {
               Join the future of text-based learning today
             </Text>
             <Button variant="secondary" size="lg" className="bg-white text-primary-600 hover:bg-gray-100" asChild>
-              <Link href="/auth/signin">
+              <Link href={session ? "/books" : "/auth/signin"}>
                 Get Started Free
               </Link>
             </Button>
