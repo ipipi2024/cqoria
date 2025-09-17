@@ -35,7 +35,7 @@ export default function Home() {
             <nav className="flex items-center space-x-4">
               {session ? (
                 <div className="flex items-center space-x-4">
-                  <BodyText color="secondary">
+                  <BodyText color="secondary" className="hidden sm:block">
                     Welcome, {session.user?.email}
                   </BodyText>
                   <Button
