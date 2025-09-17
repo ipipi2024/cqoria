@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import BranchChat from '@/components/chat/BranchChat';
 import BranchBreadcrumb from '@/components/navigation/BranchBreadcrumb';
@@ -19,6 +19,87 @@ export default function BranchChatInterface({
 }: BranchChatInterfaceProps) {
   const router = useRouter();
   const [currentBranch, setCurrentBranch] = useState(branch);
+  const [branchPath, setBranchPath] = useState<QueryBranchData[]>([]);
+
+  // Build the complete branch path from root to current branch
+  const buildBranchPath = async (targetBranch: QueryBranch): Promise<QueryBranchData[]> => {
+    const path: QueryBranchData[] = [];
+    let currentBranchForPath = targetBranch;
+
+    // Build path by traversing up the parent chain
+    while (currentBranchForPath) {
+      const branchData: QueryBranchData = {
+        _id: currentBranchForPath._id,
+        userId: currentBranchForPath.userId,
+        bookId: currentBranchForPath.bookId,
+        parentBranchId: currentBranchForPath.parentBranchId,
+        highlightId: currentBranchForPath.highlightId,
+        title: currentBranchForPath.title,
+        question: currentBranchForPath.question,
+        chatHistory: currentBranchForPath.chatHistory.map(msg => ({
+          ...msg,
+          timestamp: new Date(msg.timestamp),
+        })),
+        status: currentBranchForPath.status,
+        createdAt: new Date(currentBranchForPath.createdAt),
+        updatedAt: new Date(currentBranchForPath.updatedAt),
+      };
+
+      path.unshift(branchData); // Add to beginning to build correct order
+
+      // If no parent, we've reached the root
+      if (!currentBranchForPath.parentBranchId) {
+        break;
+      }
+
+      // Fetch parent branch
+      try {
+        const response = await fetch(`/api/branches/${currentBranchForPath.parentBranchId}`);
+        if (!response.ok) {
+          console.error('Failed to fetch parent branch');
+          break;
+        }
+        const data = await response.json();
+        currentBranchForPath = data.branch;
+      } catch (error) {
+        console.error('Error fetching parent branch:', error);
+        break;
+      }
+    }
+
+    return path;
+  };
+
+  // Load branch path when component mounts or branch changes
+  useEffect(() => {
+    const loadBranchPath = async () => {
+      try {
+        const path = await buildBranchPath(currentBranch);
+        setBranchPath(path);
+      } catch (error) {
+        console.error('Error building branch path:', error);
+        // Fallback to showing just current branch
+        setBranchPath([{
+          _id: currentBranch._id,
+          userId: currentBranch.userId,
+          bookId: currentBranch.bookId,
+          parentBranchId: currentBranch.parentBranchId,
+          highlightId: currentBranch.highlightId,
+          title: currentBranch.title,
+          question: currentBranch.question,
+          chatHistory: currentBranch.chatHistory.map(msg => ({
+            ...msg,
+            timestamp: new Date(msg.timestamp),
+          })),
+          status: currentBranch.status,
+          createdAt: new Date(currentBranch.createdAt),
+          updatedAt: new Date(currentBranch.updatedAt),
+        }]);
+      }
+    };
+
+    loadBranchPath();
+  }, [currentBranch._id]);
 
   // Convert dates back to Date objects for the interface
   const branchWithDates = {
@@ -114,6 +195,7 @@ export default function BranchChatInterface({
       }
 
       const data = await response.json();
+      // Navigate to the new sub-branch - the new component will build its own breadcrumb path
       router.push(`/books/${book.id}/branch/${data.branch._id}`);
     } catch (error) {
       console.error('Error creating sub-branch:', error);
@@ -136,24 +218,6 @@ export default function BranchChatInterface({
     router.push(`/books/${book.id}`);
   };
 
-  // For breadcrumb, we'd need to fetch the full branch path
-  // For now, we'll just show the current branch
-  const branchPath: QueryBranchData[] = [
-    {
-      ...branchWithDates,
-      _id: branchWithDates._id,
-      userId: branchWithDates.userId,
-      bookId: branchWithDates.bookId,
-      parentBranchId: branchWithDates.parentBranchId,
-      highlightId: branchWithDates.highlightId,
-      title: branchWithDates.title,
-      question: branchWithDates.question,
-      chatHistory: branchWithDates.chatHistory,
-      status: branchWithDates.status,
-      createdAt: branchWithDates.createdAt,
-      updatedAt: branchWithDates.updatedAt,
-    }
-  ];
 
   return (
     <div className="min-h-screen bg-learning-cream">

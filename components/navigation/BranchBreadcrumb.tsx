@@ -23,6 +23,15 @@ export default function BranchBreadcrumb({
     return title.length > maxLength ? title.slice(0, maxLength) + '...' : title;
   };
 
+  // For very long paths, show only the last few levels on mobile
+  const getDisplayPath = () => {
+    if (typeof window !== 'undefined' && window.innerWidth < 640 && branchPath.length > 2) {
+      // On mobile, show only last 2 levels if path is long
+      return branchPath.slice(-2);
+    }
+    return branchPath;
+  };
+
   return (
     <nav className={`flex items-center space-x-1 text-sm text-gray-600 ${className}`}>
       {/* Home button */}
@@ -40,24 +49,36 @@ export default function BranchBreadcrumb({
       )}
 
       {/* Branch path */}
-      {branchPath.map((branch, index) => (
-        <div key={branch._id} className="flex items-center space-x-1">
-          <button
-            onClick={() => onNavigate(branch._id)}
-            className={`px-2 py-1 rounded hover:bg-gray-100 ${
-              index === branchPath.length - 1
-                ? 'text-gray-800 font-medium bg-gray-100'
-                : 'hover:text-gray-800'
-            }`}
-            title={branch.title}
-          >
-            {truncateTitle(branch.title)}
-          </button>
-          {index < branchPath.length - 1 && (
-            <ChevronRight className="w-4 h-4 text-gray-400" />
-          )}
-        </div>
-      ))}
+      {getDisplayPath().map((branch, index, displayArray) => {
+        const isLast = index === displayArray.length - 1;
+        const actualIndex = branchPath.indexOf(branch);
+        const showEllipsis = displayArray !== branchPath && index === 0 && branchPath.length > 2;
+
+        return (
+          <div key={branch._id} className="flex items-center space-x-1">
+            {showEllipsis && (
+              <>
+                <span className="text-gray-400 px-2">...</span>
+                <ChevronRight className="w-4 h-4 text-gray-400" />
+              </>
+            )}
+            <button
+              onClick={() => onNavigate(branch._id)}
+              className={`px-2 py-1 rounded hover:bg-gray-100 transition-colors ${
+                isLast
+                  ? 'text-gray-800 font-medium bg-gray-100'
+                  : 'hover:text-gray-800'
+              }`}
+              title={branch.title}
+            >
+              {truncateTitle(branch.title, window?.innerWidth < 640 ? 15 : 25)}
+            </button>
+            {!isLast && (
+              <ChevronRight className="w-4 h-4 text-gray-400" />
+            )}
+          </div>
+        );
+      })}
     </nav>
   );
 }
