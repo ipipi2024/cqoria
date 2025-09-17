@@ -11,4 +11,6 @@ Remove-Item -Recurse -Force .next
 # useing school powershell
 $env:PATH = "C:\Users\ipipi2022\Desktop\nodejs\node-v22.19.0-win-x64;$env:PATH"
 
+git reset --hard HEAD~1
+git push --force-with-lease origin main
 
