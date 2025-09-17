@@ -445,10 +445,10 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
             </Button>
 
             <div className="border-l border-gray-300 pl-2 md:pl-4 min-w-0 flex-1">
-              <H1 className="font-semibold text-gray-800 truncate max-w-[120px] sm:max-w-[200px] lg:max-w-md text-base lg:text-lg" title={book.title}>
+              <H1 className="portrait:hidden landscape:block sm:block font-semibold text-gray-800 truncate max-w-[120px] sm:max-w-[200px] lg:max-w-md text-base lg:text-lg" title={book.title}>
                 {book.title}
               </H1>
-              <Caption color="secondary" className="truncate max-w-[120px] sm:max-w-[200px] lg:max-w-md">{book.author}</Caption>
+              <Caption color="secondary" className="portrait:hidden landscape:block sm:block truncate max-w-[120px] sm:max-w-[200px] lg:max-w-md">{book.author}</Caption>
             </div>
           </div>
 
