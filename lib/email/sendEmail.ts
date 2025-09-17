@@ -1,13 +1,11 @@
 // lib/email/sendEmail.ts
-import { MailerSend, EmailParams, Sender, Recipient } from 'mailersend';
+import { Resend } from 'resend';
 
-if (!process.env.MAILERSEND_API_KEY) {
-  throw new Error('Missing MAILERSEND_API_KEY environment variable');
+if (!process.env.RESEND_API_KEY) {
+  throw new Error('Missing RESEND_API_KEY environment variable');
 }
 
-const mailerSend = new MailerSend({
-  apiKey: process.env.MAILERSEND_API_KEY,
-});
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 export async function sendEmail({
   to,
@@ -19,24 +17,19 @@ export async function sendEmail({
   html: string;
 }) {
   try {
-    const sentFrom = new Sender(
-      process.env.EMAIL_FROM || 'noreply@cqoria.com',
-      'Cqoria'
-    );
+    const response = await resend.emails.send({
+      from: process.env.EMAIL_FROM || 'noreply@cqoria.com',
+      to: [to],
+      subject,
+      html,
+    });
 
-    const recipients = [new Recipient(to)];
+    if (response.error) {
+      throw new Error(`Resend API error: ${response.error.message}`);
+    }
 
-    const emailParams = new EmailParams()
-      .setFrom(sentFrom)
-      .setTo(recipients)
-      .setReplyTo(sentFrom)
-      .setSubject(subject)
-      .setHtml(html);
-
-    const response = await mailerSend.email.send(emailParams);
-    
-    console.log('Email sent successfully:', response.body?.message_id || 'Unknown ID');
-    return { id: response.body?.message_id || 'sent' };
+    console.log('Email sent successfully:', response.data?.id || 'Unknown ID');
+    return { id: response.data?.id || 'sent' };
   } catch (error) {
     console.error('Failed to send email:', error);
     throw error;
