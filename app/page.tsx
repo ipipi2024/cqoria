@@ -66,11 +66,11 @@ export default function Home() {
               CQORIA
             </H1>
             <Text className="mt-4 text-2xl font-light" color="secondary">
-              Stop drowning in browser tabs
+              Your Personal Reading Campanion
             </Text>
-            <Text className="mt-2 text-xl" color="muted">
+            {/* <Text className="mt-2 text-xl" color="muted">
               Learn systematically with AI-powered branched conversations
-            </Text>
+            </Text> */}
           </div>
 
           {!session && (
