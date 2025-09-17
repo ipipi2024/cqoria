@@ -112,9 +112,9 @@ export default function BookLibrary() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-learning-cream">
       {/* Header */}
-      <header className="bg-white/95 backdrop-blur-sm shadow-learning border-b border-gray-200">
+      <header className="bg-learning-cream/95 backdrop-blur-sm shadow-learning border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16 items-center">
             <div>
@@ -130,9 +130,10 @@ export default function BookLibrary() {
                     {session.user?.email}
                   </BodyText>
                   <Button
-                    variant="destructive"
+                    variant="outline"
                     size="sm"
                     onClick={() => signOut({ callbackUrl: '/' })}
+                    className="border-red-300 text-red-700 hover:bg-red-50 hover:border-red-400"
                   >
                     Sign Out
                   </Button>
