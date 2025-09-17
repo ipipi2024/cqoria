@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { Plus, Search, BookOpen, RefreshCw } from 'lucide-react';
+import { useSession, signOut } from 'next-auth/react';
+import Link from 'next/link';
 import { BookResponse, BooksListResponse } from '@/types/book';
 import BookCard from './book-card';
 import BookUpload from './book-upload';
@@ -11,6 +13,7 @@ import { Card } from '@/components/ui/card';
 import { H1, H3, BodyText, Caption } from '@/components/ui/typography';
 
 export default function BookLibrary() {
+  const { data: session } = useSession();
   const [books, setBooks] = useState<BookResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -109,9 +112,40 @@ export default function BookLibrary() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-component">
+    <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <div className="flex items-center justify-between mb-component">
+      <header className="bg-white/95 backdrop-blur-sm shadow-learning border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between h-16 items-center">
+            <div>
+              <Link href="/" className="text-xl font-bold text-primary-600 hover:text-primary-700 transition-colors">
+                CQORIA
+              </Link>
+            </div>
+
+            <nav className="flex items-center space-x-4">
+              {session && (
+                <div className="flex items-center space-x-4">
+                  <BodyText color="secondary">
+                    {session.user?.email}
+                  </BodyText>
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => signOut({ callbackUrl: '/' })}
+                  >
+                    Sign Out
+                  </Button>
+                </div>
+              )}
+            </nav>
+          </div>
+        </div>
+      </header>
+
+        <div className="max-w-7xl mx-auto px-4 py-component">
+          {/* Library Header */}
+          <div className="flex items-center justify-between mb-component">
         <div>
           <H1 className="flex items-center">
             <BookOpen className="w-7 h-7 mr-2 text-primary-500" />
@@ -242,6 +276,7 @@ export default function BookLibrary() {
           </Card>
         </div>
       )}
-    </div>
-  );
-}
+        </div>
+      </div>
+    );
+  }

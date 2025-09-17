@@ -9,11 +9,7 @@ export default async function BooksPage() {
     redirect('/auth/signin');
   }
 
-  return (
-    <main className="min-h-screen bg-gray-50">
-      <BookLibrary />
-    </main>
-  );
+  return <BookLibrary />;
 }
 
 export const metadata = {

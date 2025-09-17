@@ -38,11 +38,6 @@ export default function Home() {
                   <BodyText color="secondary">
                     Welcome, {session.user?.email}
                   </BodyText>
-                  <Button variant="secondary" size="sm" asChild>
-                    <Link href="/dashboard">
-                      Dashboard
-                    </Link>
-                  </Button>
                   <Button
                     variant="destructive"
                     size="sm"
@@ -79,23 +74,7 @@ export default function Home() {
             </Text>
           </div>
 
-          {session ? (
-            <Card variant="learning" className="mt-8 animate-slide-up bg-primary-50 border-primary-200">
-              <H3 className="text-primary-800">
-                🎉 You&apos;re logged in!
-              </H3>
-              <BodyText className="mt-2 text-primary-700">
-                Email: {session.user?.email}
-              </BodyText>
-              <div className="mt-4">
-                <Button asChild>
-                  <Link href="/dashboard">
-                    Go to Dashboard
-                  </Link>
-                </Button>
-              </div>
-            </Card>
-          ) : (
+          {!session && (
             <div className="mt-12 space-y-16">
               {/* Problem Illustration */}
               <Card variant="learning" className="relative bg-gradient-to-br from-red-50 to-orange-50 animate-slide-up">
