@@ -1,14 +1,17 @@
 import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { H1, BodyText, Text } from '@/components/ui/typography';
 
 export default function VerifyRequestPage() {
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-learning-cream">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b">
+      <header className="bg-white/95 backdrop-blur-sm shadow-learning border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16 items-center">
             <div>
-              <Link href="/" className="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+              <Link href="/" className="text-xl font-bold text-primary-600 hover:text-primary-700 transition-colors">
                 CQORIA
               </Link>
             </div>
@@ -17,55 +20,53 @@ export default function VerifyRequestPage() {
       </header>
 
       {/* Main Content */}
-      <main className="flex items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-12">
+      <main className="flex items-center justify-center min-h-[calc(100vh-4rem)] px-4 py-section">
         <div className="w-full max-w-md">
-          <div className="bg-white shadow-2xl rounded-2xl border border-gray-100 p-8 animate-fade-in">
-            <div className="text-center">
-              <div className="w-20 h-20 bg-gradient-to-r from-green-500 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
+          <Card variant="learning" className="shadow-branch animate-fade-in">
+            <div className="text-center mb-component">
+              <div className="w-20 h-20 bg-primary-500 rounded-full flex items-center justify-center mx-auto mb-component shadow-learning">
                 <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 4.26c.3.16.67.16.97 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
               </div>
 
-              <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-4">
+              <H1 className="text-primary-700 mb-3">
                 Check your email
-              </h1>
+              </H1>
 
-              <div className="bg-green-50 border border-green-200 rounded-lg p-6 mb-6">
-                <p className="text-green-700 font-medium mb-2">
+              <Card variant="learning" className="bg-primary-50 border-primary-200 p-component mb-component">
+                <BodyText color="primary" className="font-medium mb-2">
                   📧 Magic link sent successfully!
-                </p>
-                <p className="text-green-600 text-sm">
+                </BodyText>
+                <Text variant="body-sm" color="secondary">
                   A sign in link has been sent to your email address.
-                </p>
-              </div>
+                </Text>
+              </Card>
 
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-                <p className="text-gray-600 text-sm leading-relaxed">
+              <Card variant="learning" className="bg-learning-sage-light border-primary-200 p-4 mb-component">
+                <Text variant="body-sm" color="secondary" className="leading-relaxed">
                   🔍 Click the link in your email to complete the sign in process.<br />
-                  <span className="font-medium text-blue-700">Don&apos;t see it? Check your spam folder.</span>
-                </p>
-              </div>
+                  <span className="font-medium text-primary-700">Don&apos;t see it? Check your spam folder.</span>
+                </Text>
+              </Card>
             </div>
 
             <div className="space-y-3 text-center">
-              <Link
-                href="/auth/signin"
-                className="inline-block bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-6 py-3 rounded-lg font-medium transition-all duration-200 hover:scale-105 shadow-lg"
-              >
-                Back to sign in
-              </Link>
+              <Button asChild className="w-full">
+                <Link href="/auth/signin">
+                  Back to sign in
+                </Link>
+              </Button>
 
               <div>
-                <Link
-                  href="/"
-                  className="text-gray-500 hover:text-blue-600 text-sm font-medium transition-colors duration-200"
-                >
-                  ← Back to Home
-                </Link>
+                <Button variant="ghost" asChild>
+                  <Link href="/">
+                    ← Back to Home
+                  </Link>
+                </Button>
               </div>
             </div>
-          </div>
+          </Card>
         </div>
       </main>
     </div>
