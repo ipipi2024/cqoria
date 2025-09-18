@@ -76,6 +76,8 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   const initialScale = useRef<number>(1);
   const isPinching = useRef<boolean>(false);
   const isTextSelecting = useRef<boolean>(false);
+  const longPressTimer = useRef<NodeJS.Timeout | null>(null);
+  const hasActiveSelection = useRef<boolean>(false);
 
   // Debug component initialization
   // Load branches for the book
@@ -109,46 +111,57 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
     });
     loadBranches();
 
-    // Listen for text selection changes to prevent swipe conflicts
+    // Listen for text selection changes - only track if selection exists
     const handleSelectionChange = () => {
       const selection = window.getSelection();
       if (selection && !selection.isCollapsed) {
-        // Text is being selected - disable swipe navigation
+        // Active text selection exists - disable all gesture handling
+        hasActiveSelection.current = true;
         isTextSelecting.current = true;
       } else {
-        // No text selected - allow swipe navigation after a short delay
+        // No text selected - re-enable gesture handling after delay
+        hasActiveSelection.current = false;
         setTimeout(() => {
           isTextSelecting.current = false;
-        }, 100);
+        }, 200); // Longer delay to ensure selection is truly complete
       }
     };
 
     document.addEventListener('selectionchange', handleSelectionChange);
     return () => {
       document.removeEventListener('selectionchange', handleSelectionChange);
+      // Clean up long press timer on unmount
+      if (longPressTimer.current) {
+        clearTimeout(longPressTimer.current);
+        longPressTimer.current = null;
+      }
     };
   }, [book.id, book.fileUrl, book.fileType, book.currentPage, loadBranches]);
 
   // Handle text selection
   const handleTextSelected = (selection: TextSelection, selectionRect?: DOMRect) => {
-    setSelectedText(selection);
+    // Only proceed if we're not in the middle of touch handling
+    // Wait a bit to ensure touch events have completed
+    setTimeout(() => {
+      setSelectedText(selection);
 
-    if (selectionRect) {
-      // Position the icon near the selection rectangle
-      setIconPosition({
-        x: selectionRect.right + 8,
-        y: selectionRect.top - 16
-      });
-    } else {
-      // Fallback to center of page if no selection rect
-      setIconPosition({
-        x: window.innerWidth / 2,
-        y: window.innerHeight / 2
-      });
-    }
+      if (selectionRect) {
+        // Position the icon near the selection rectangle
+        setIconPosition({
+          x: selectionRect.right + 8,
+          y: selectionRect.top - 16
+        });
+      } else {
+        // Fallback to center of page if no selection rect
+        setIconPosition({
+          x: window.innerWidth / 2,
+          y: window.innerHeight / 2
+        });
+      }
 
-    setShowBranchingIcon(true);
-    setShowHighlightPopover(false); // Ensure popover is hidden
+      setShowBranchingIcon(true);
+      setShowHighlightPopover(false); // Ensure popover is hidden
+    }, 150); // Small delay to ensure touch handling is complete
   };
 
   // Handle question selection from popover
@@ -303,6 +316,12 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
 
   // Touch/Swipe handlers with pinch zoom support
   const handleTouchStart = (e: React.TouchEvent) => {
+    // Clear any existing long press timer
+    if (longPressTimer.current) {
+      clearTimeout(longPressTimer.current);
+      longPressTimer.current = null;
+    }
+
     if (e.touches.length === 2) {
       // Two finger touch - prepare for pinch zoom
       const touch1 = e.touches[0];
@@ -315,21 +334,34 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
       // Prevent default zoom behavior
       e.preventDefault();
     } else if (e.touches.length === 1) {
-      // Single finger touch - prepare for swipe
+      // Single finger touch - only store coordinates, don't assume intent
       const touch = e.touches[0];
       touchStartX.current = touch.clientX;
       touchStartY.current = touch.clientY;
       isPinching.current = false;
 
-      // Check if touch is on text content (potential text selection)
+      // Don't immediately assume text selection - let browser handle it
+      // Only set up long press detection for potential text selection
       const target = e.target as HTMLElement;
       const isOnTextLayer = target.closest('.react-pdf__Page__textContent') ||
                            target.closest('[data-pdf-container]');
-      isTextSelecting.current = !!isOnTextLayer;
+
+      if (isOnTextLayer && !hasActiveSelection.current) {
+        // Start long press timer - genuine text selection usually involves long press
+        longPressTimer.current = setTimeout(() => {
+          isTextSelecting.current = true;
+        }, 300); // 300ms for long press detection
+      }
     }
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
+    // Clear long press timer on any movement - user is not long pressing
+    if (longPressTimer.current) {
+      clearTimeout(longPressTimer.current);
+      longPressTimer.current = null;
+    }
+
     if (e.touches.length === 2 && isPinching.current) {
       // Handle pinch zoom
       const touch1 = e.touches[0];
@@ -348,6 +380,12 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
+    // Clear long press timer
+    if (longPressTimer.current) {
+      clearTimeout(longPressTimer.current);
+      longPressTimer.current = null;
+    }
+
     if (isPinching.current) {
       // End of pinch gesture
       isPinching.current = false;
@@ -364,19 +402,20 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
       const deltaX = touchStartX.current - touchEndX;
       const deltaY = touchStartY.current - touchEndY;
 
-      // Check if this might be text selection behavior
+      // Check if text selection is active - if so, completely ignore swipe gestures
       const selection = window.getSelection();
       const hasTextSelection = selection && !selection.isCollapsed;
 
       // Only trigger swipe if:
-      // 1. Horizontal movement is greater than vertical
-      // 2. Movement is significant (> 50px)
-      // 3. Not currently selecting text
-      // 4. No active text selection exists
-      if (Math.abs(deltaX) > Math.abs(deltaY) &&
-          Math.abs(deltaX) > 50 &&
+      // 1. NO active text selection (most important check)
+      // 2. NOT in text selecting mode
+      // 3. Horizontal movement is greater than vertical
+      // 4. Movement is significant (> 50px)
+      if (!hasActiveSelection.current &&
+          !hasTextSelection &&
           !isTextSelecting.current &&
-          !hasTextSelection) {
+          Math.abs(deltaX) > Math.abs(deltaY) &&
+          Math.abs(deltaX) > 50) {
         if (deltaX > 0) {
           // Swipe left - next page
           goToNextPage();
@@ -385,6 +424,13 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
           goToPrevPage();
         }
       }
+    }
+
+    // Reset text selecting state after touch ends (unless selection is active)
+    if (!hasActiveSelection.current) {
+      setTimeout(() => {
+        isTextSelecting.current = false;
+      }, 100);
     }
   };
 
