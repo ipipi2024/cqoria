@@ -140,28 +140,24 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
 
   // Handle text selection
   const handleTextSelected = (selection: TextSelection, selectionRect?: DOMRect) => {
-    // Only proceed if we're not in the middle of touch handling
-    // Wait a bit to ensure touch events have completed
-    setTimeout(() => {
-      setSelectedText(selection);
+    setSelectedText(selection);
 
-      if (selectionRect) {
-        // Position the icon near the selection rectangle
-        setIconPosition({
-          x: selectionRect.right + 8,
-          y: selectionRect.top - 16
-        });
-      } else {
-        // Fallback to center of page if no selection rect
-        setIconPosition({
-          x: window.innerWidth / 2,
-          y: window.innerHeight / 2
-        });
-      }
+    if (selectionRect) {
+      // Position the icon near the selection rectangle
+      setIconPosition({
+        x: selectionRect.right + 8,
+        y: selectionRect.top - 16
+      });
+    } else {
+      // Fallback to center of page if no selection rect
+      setIconPosition({
+        x: window.innerWidth / 2,
+        y: window.innerHeight / 2
+      });
+    }
 
-      setShowBranchingIcon(true);
-      setShowHighlightPopover(false); // Ensure popover is hidden
-    }, 150); // Small delay to ensure touch handling is complete
+    setShowBranchingIcon(true);
+    setShowHighlightPopover(false); // Ensure popover is hidden
   };
 
   // Handle question selection from popover
@@ -432,6 +428,45 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
         isTextSelecting.current = false;
       }, 100);
     }
+
+    // Handle text selection detection after touch ends
+    // Use longer delay to ensure all touch processing is complete
+    setTimeout(() => {
+      // Check if we have a valid text selection
+      const selection = window.getSelection();
+      if (selection && !selection.isCollapsed && selection.rangeCount > 0) {
+        const selectedText = selection.toString().trim();
+        if (selectedText) {
+          // Get selection rectangle for positioning
+          const range = selection.getRangeAt(0);
+          const selectionRect = range.getBoundingClientRect();
+
+          // Find the PDF page element to calculate relative position
+          const pdfPageElement = document.querySelector('[data-pdf-container]');
+          if (pdfPageElement) {
+            const pageRect = pdfPageElement.getBoundingClientRect();
+
+            // Calculate position relative to PDF page (matching PDFDocument logic)
+            const position = {
+              x: (selectionRect.left - pageRect.left) / scale,
+              y: (selectionRect.top - pageRect.top) / scale,
+              width: selectionRect.width / scale,
+              height: selectionRect.height / scale,
+            };
+
+            // Create selection data
+            const textSelection = {
+              text: selectedText,
+              page: currentPage,
+              position,
+            };
+
+            // Call handleTextSelected directly
+            handleTextSelected(textSelection, selectionRect);
+          }
+        }
+      }
+    }, 200); // Longer delay to ensure touch processing is complete
   };
 
   // Keyboard navigation

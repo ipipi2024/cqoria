@@ -127,16 +127,13 @@ export default function PDFDocument({
 
   // Add event listeners for selection completion
   useEffect(() => {
-    // Listen for selection completion on mouseup and touchend
+    // Listen for selection completion on mouseup only (touchend handled by PDFViewer)
     const handleMouseUp = (event: MouseEvent) => handleSelectionComplete(event);
-    const handleTouchEnd = (event: TouchEvent) => handleSelectionComplete(event);
 
     document.addEventListener('mouseup', handleMouseUp);
-    document.addEventListener('touchend', handleTouchEnd);
 
     return () => {
       document.removeEventListener('mouseup', handleMouseUp);
-      document.removeEventListener('touchend', handleTouchEnd);
     };
   }, [handleSelectionComplete]);
 
