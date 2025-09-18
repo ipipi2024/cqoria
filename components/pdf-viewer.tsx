@@ -111,26 +111,8 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
     });
     loadBranches();
 
-    // Listen for text selection changes - only track if selection exists
-    const handleSelectionChange = () => {
-      const selection = window.getSelection();
-      if (selection && !selection.isCollapsed) {
-        // Active text selection exists - disable all gesture handling
-        hasActiveSelection.current = true;
-        isTextSelecting.current = true;
-      } else {
-        // No text selected - re-enable gesture handling after delay
-        hasActiveSelection.current = false;
-        setTimeout(() => {
-          isTextSelecting.current = false;
-        }, 200); // Longer delay to ensure selection is truly complete
-      }
-    };
-
-    document.addEventListener('selectionchange', handleSelectionChange);
+    // Clean up long press timer on unmount
     return () => {
-      document.removeEventListener('selectionchange', handleSelectionChange);
-      // Clean up long press timer on unmount
       if (longPressTimer.current) {
         clearTimeout(longPressTimer.current);
         longPressTimer.current = null;
@@ -235,6 +217,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
     setShowBranchingIcon(false);
     setShowHighlightPopover(false);
     setSelectedText(null);
+    hasActiveSelection.current = false;
   };
 
 
@@ -407,8 +390,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
       // 2. NOT in text selecting mode
       // 3. Horizontal movement is greater than vertical
       // 4. Movement is significant (> 50px)
-      if (!hasActiveSelection.current &&
-          !hasTextSelection &&
+      if (!hasTextSelection &&
           !isTextSelecting.current &&
           Math.abs(deltaX) > Math.abs(deltaY) &&
           Math.abs(deltaX) > 50) {
@@ -422,27 +404,23 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
       }
     }
 
-    // Reset text selecting state after touch ends (unless selection is active)
-    if (!hasActiveSelection.current) {
-      setTimeout(() => {
-        isTextSelecting.current = false;
-      }, 100);
-    }
-
     // Handle text selection detection after touch ends
-    // Use longer delay to ensure all touch processing is complete
+    // Single timeout that handles both selection detection and state cleanup
     setTimeout(() => {
       // Check if we have a valid text selection
       const selection = window.getSelection();
       if (selection && !selection.isCollapsed && selection.rangeCount > 0) {
         const selectedText = selection.toString().trim();
         if (selectedText) {
+          // Set active selection state
+          hasActiveSelection.current = true;
+
           // Get selection rectangle for positioning
           const range = selection.getRangeAt(0);
           const selectionRect = range.getBoundingClientRect();
 
-          // Find the PDF page element to calculate relative position
-          const pdfPageElement = document.querySelector('[data-pdf-container]');
+          // Use containerRef instead of querySelector for more reliable element access
+          const pdfPageElement = containerRef.current?.querySelector('[data-pdf-container]');
           if (pdfPageElement) {
             const pageRect = pdfPageElement.getBoundingClientRect();
 
@@ -465,8 +443,14 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
             handleTextSelected(textSelection, selectionRect);
           }
         }
+      } else {
+        // No selection found - clear selection state
+        hasActiveSelection.current = false;
       }
-    }, 200); // Longer delay to ensure touch processing is complete
+
+      // Always reset text selecting state after processing
+      isTextSelecting.current = false;
+    }, 300); // Increased delay to ensure all processing is complete
   };
 
   // Keyboard navigation
