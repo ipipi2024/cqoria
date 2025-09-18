@@ -75,6 +75,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   const initialDistance = useRef<number>(0);
   const initialScale = useRef<number>(1);
   const isPinching = useRef<boolean>(false);
+  const isTextSelecting = useRef<boolean>(false);
 
   // Debug component initialization
   // Load branches for the book
@@ -107,6 +108,25 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
       currentPage: book.currentPage
     });
     loadBranches();
+
+    // Listen for text selection changes to prevent swipe conflicts
+    const handleSelectionChange = () => {
+      const selection = window.getSelection();
+      if (selection && !selection.isCollapsed) {
+        // Text is being selected - disable swipe navigation
+        isTextSelecting.current = true;
+      } else {
+        // No text selected - allow swipe navigation after a short delay
+        setTimeout(() => {
+          isTextSelecting.current = false;
+        }, 100);
+      }
+    };
+
+    document.addEventListener('selectionchange', handleSelectionChange);
+    return () => {
+      document.removeEventListener('selectionchange', handleSelectionChange);
+    };
   }, [book.id, book.fileUrl, book.fileType, book.currentPage, loadBranches]);
 
   // Handle text selection
@@ -290,6 +310,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
       initialDistance.current = getDistance(touch1, touch2);
       initialScale.current = scale;
       isPinching.current = true;
+      isTextSelecting.current = false;
 
       // Prevent default zoom behavior
       e.preventDefault();
@@ -299,6 +320,12 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
       touchStartX.current = touch.clientX;
       touchStartY.current = touch.clientY;
       isPinching.current = false;
+
+      // Check if touch is on text content (potential text selection)
+      const target = e.target as HTMLElement;
+      const isOnTextLayer = target.closest('.react-pdf__Page__textContent') ||
+                           target.closest('[data-pdf-container]');
+      isTextSelecting.current = !!isOnTextLayer;
     }
   };
 
@@ -337,8 +364,19 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
       const deltaX = touchStartX.current - touchEndX;
       const deltaY = touchStartY.current - touchEndY;
 
-      // Only trigger swipe if horizontal movement is greater than vertical and not pinching
-      if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 50) {
+      // Check if this might be text selection behavior
+      const selection = window.getSelection();
+      const hasTextSelection = selection && !selection.isCollapsed;
+
+      // Only trigger swipe if:
+      // 1. Horizontal movement is greater than vertical
+      // 2. Movement is significant (> 50px)
+      // 3. Not currently selecting text
+      // 4. No active text selection exists
+      if (Math.abs(deltaX) > Math.abs(deltaY) &&
+          Math.abs(deltaX) > 50 &&
+          !isTextSelecting.current &&
+          !hasTextSelection) {
         if (deltaX > 0) {
           // Swipe left - next page
           goToNextPage();
