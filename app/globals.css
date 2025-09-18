@@ -183,17 +183,17 @@
   animation: slide-up 0.6s ease-out;
 }
 
+/* Text selection optimization for all devices */
+.react-pdf__Page__textContent {
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-touch-callout: default;
+}
+
 /* Mobile highlight optimization */
 @media (max-width: 768px) {
   .touch-manipulation {
     touch-action: manipulation;
-  }
-
-  /* Improve text selection on mobile */
-  .react-pdf__Page__textContent {
-    user-select: text;
-    -webkit-user-select: text;
-    -webkit-touch-callout: default;
   }
 
   /* Prevent zoom on input focus for iOS */

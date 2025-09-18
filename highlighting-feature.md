@@ -262,3 +262,342 @@ const branchResponse = await fetch(`/api/books/${book.id}/branches`, {
 5.  Verify minimum touch target sizes
 
 This implementation represents a sophisticated text selection system designed for robust cross-platform PDF highlighting with intelligent AI integration.
+
+## 🚨 IDENTIFIED MOBILE HIGHLIGHTING ISSUE: Branching Icon Disappears on Scroll
+
+### Problem Analysis
+
+After examining the complete highlighting system codebase, I have identified the root cause of the mobile highlighting issue where **the branching icon disappears when users scroll after text selection**.
+
+### Root Cause: Fixed Positioning with Scroll Offset Issues
+
+The core problem lies in the **BranchingIcon component's positioning logic** (`components/highlighting/BranchingIcon.tsx`):
+
+#### Current Problematic Implementation:
+```typescript
+// Lines 47-51 in BranchingIcon.tsx
+const scrollX = typeof window !== 'undefined' ? window.scrollX : 0;
+const scrollY = typeof window !== 'undefined' ? window.scrollY : 0;
+
+const adjustedX = Math.min(Math.max(position.x + scrollX, padding), viewportWidth - iconSize - padding);
+const adjustedY = Math.min(Math.max(position.y + scrollY, padding), viewportHeight - iconSize - padding);
+```
+
+#### Why This Causes the Issue:
+
+1. **Initial Position Calculation**: When text is selected, the position is calculated relative to the selection rectangle using `getBoundingClientRect()` (pdf-document.tsx:108-110)
+
+2. **Fixed Positioning**: The branching icon uses `position: fixed` and adds current scroll offset to the position
+
+3. **Scroll Event Problem**: When the user scrolls on mobile:
+   - The original selection position (`position.x`, `position.y`) becomes stale
+   - The scroll offset changes (`window.scrollX/Y`)
+   - The combined calculation moves the icon to an incorrect location
+   - Often this moves it outside the viewport bounds, making it "disappear"
+
+### Detailed Flow Breakdown:
+
+#### Text Selection Flow (`pdf-document.tsx`):
+1. User selects text on mobile device
+2. `handleSelectionComplete()` is triggered (line 86)
+3. `getSelection()` calculates position using `getBoundingClientRect()` (lines 67-68)
+4. Position is relative to viewport at time of selection
+5. `onTextSelected(selection, selectionRect)` is called (line 112)
+
+#### Icon Positioning Flow (`pdf-viewer.tsx`):
+1. `handleTextSelected()` receives the selection (line 115)
+2. If `selectionRect` exists, icon position is set to:
+   ```typescript
+   setIconPosition({
+     x: selectionRect.right + 8,  // 8px to the right of selection
+     y: selectionRect.top - 16    // 16px above selection
+   });
+   ```
+3. `setShowBranchingIcon(true)` displays the icon
+
+#### Icon Rendering Issue (`BranchingIcon.tsx`):
+1. Component receives position from selection time
+2. Adds current scroll offset (which may have changed)
+3. Uses `position: fixed` which is relative to viewport
+4. **BUG**: If user scrolls, the calculation becomes invalid:
+   - Original position: selection rect at scroll position A
+   - Current scroll: position B
+   - Result: icon appears at position A + (B - A) = incorrect location
+
+### Technical Details of the Issue:
+
+#### Mobile-Specific Factors:
+1. **Touch Scrolling**: Mobile users frequently scroll while reading
+2. **Selection Behavior**: Mobile text selection often triggers scrolling to show selection handles
+3. **Viewport Changes**: Mobile keyboards, orientation changes affect viewport calculations
+4. **Touch Events**: The 100ms delay in `handleSelectionComplete()` allows scroll to occur before icon positioning
+
+#### CSS Contributing Factors:
+```css
+/* From globals.css line 530 */
+style={{ touchAction: 'pan-y pinch-zoom' }}
+```
+This allows vertical scrolling during highlighting, which can trigger the position bug.
+
+### Affected Code Files:
+
+1. **`components/highlighting/BranchingIcon.tsx`** (Primary Issue):
+   - Lines 47-51: Faulty scroll offset calculation
+   - Line 54-62: Fixed positioning implementation
+
+2. **`components/pdf-viewer.tsx`** (Contributing Factor):
+   - Lines 118-130: Icon position calculation based on selection rect
+   - Line 530: Touch action CSS allowing scroll during highlighting
+
+3. **`components/pdf-document.tsx`** (Related):
+   - Lines 108-110: Selection rect calculation timing
+   - Line 119: 100ms delay allows scroll before icon positioning
+
+### Potential Solutions:
+
+#### Option 1: Dynamic Position Tracking
+- Use `position: absolute` relative to PDF container instead of `fixed`
+- Track scroll events and update icon position dynamically
+- Requires scroll event listeners and position recalculation
+
+#### Option 2: Prevent Scroll During Selection
+- Temporarily disable scrolling when highlighting is active
+- Show icon immediately on selection
+- Re-enable scroll after icon interaction
+
+#### Option 3: Viewport-Relative Positioning
+- Calculate position relative to visible viewport area
+- Don't add scroll offset for fixed positioning
+- Ensure icon stays within current viewport bounds
+
+#### Option 4: Selection State Management
+- Store selection relative to document, not viewport
+- Recalculate icon position on scroll events
+- Update position continuously until user interaction
+
+### Impact Assessment:
+
+**Critical Mobile UX Issue**:
+- Affects core highlighting functionality on mobile devices
+- Users lose access to branching feature after scrolling
+- Requires user to re-select text to access highlighting
+- Significantly impacts user experience and feature adoption
+
+**Device-Specific Severity**:
+- **High Impact**: iPhone/iPad Safari, Android Chrome
+- **Medium Impact**: Tablet devices with touch scrolling
+- **Low Impact**: Desktop devices (rare scrolling during text selection)
+
+### Debugging Steps for Developers:
+
+1. **Reproduce Issue**:
+   ```javascript
+   // In browser console on mobile device:
+   console.log('Before scroll:', { x: position.x, y: position.y, scrollX: window.scrollX, scrollY: window.scrollY });
+   // Scroll the page
+   console.log('After scroll:', { x: position.x, y: position.y, scrollX: window.scrollX, scrollY: window.scrollY });
+   ```
+
+2. **Monitor Icon Position**:
+   ```javascript
+   // Add to BranchingIcon.tsx for debugging
+   console.log('Icon positioned at:', { adjustedX, adjustedY, originalPos: position, scroll: { scrollX, scrollY } });
+   ```
+
+3. **Test Selection Timing**:
+   - Check if selection rect is captured before or after scroll
+   - Verify if 100ms delay in `handleSelectionComplete` allows unwanted scroll
+
+This detailed analysis identifies the exact technical cause and provides a roadmap for fixing the mobile highlighting issue.
+
+## 🔍 ADDITIONAL CRITICAL ISSUE: CSS Override Breaks Highlighting Mode Control
+
+### Problem: Unauthorized Text Selection on Mobile Devices
+
+You've identified another critical issue: **text selection works on mobile devices even when highlighting mode is disabled**, while iPads and desktops correctly require the highlight button to be pressed first.
+
+### Root Cause: CSS Media Query Override
+
+The issue is in **`app/globals.css` lines 193-197**:
+
+```css
+/* Mobile highlight optimization */
+@media (max-width: 768px) {
+  /* Improve text selection on mobile */
+  .react-pdf__Page__textContent {
+    user-select: text;
+    -webkit-user-select: text;
+    -webkit-touch-callout: default;
+  }
+}
+```
+
+### How This Breaks the Intended Behavior:
+
+#### Expected Behavior:
+```typescript
+// pdf-document.tsx lines 205-207
+style={{
+  cursor: highlightingEnabled ? 'text' : 'default',
+  userSelect: highlightingEnabled ? 'text' : 'none',      // Should control selection
+  WebkitUserSelect: highlightingEnabled ? 'text' : 'none', // Should control selection
+}}
+```
+
+#### What Actually Happens:
+1. **Desktop/iPad**: CSS respects the inline `userSelect: 'none'` when highlighting is disabled
+2. **Mobile (< 768px)**: CSS media query **overrides** inline styles with `user-select: text`
+3. **Result**: Mobile devices always allow text selection regardless of `highlightingEnabled` state
+
+### Why This Affects Different Devices Differently:
+
+#### Mobile Phones (Problem Devices):
+- **Width < 768px**: CSS media query applies
+- **Override**: `.react-pdf__Page__textContent { user-select: text }`
+- **Result**: Text selection always enabled
+- **CSS Specificity**: Class selector overrides inline style
+
+#### iPads:
+- **Width ≥ 768px**: CSS media query doesn't apply
+- **Behavior**: Inline `userSelect` style controls selection properly
+- **Result**: Highlighting mode works as intended
+
+#### Desktops:
+- **Width > 768px**: CSS media query doesn't apply
+- **Behavior**: Inline `userSelect` style controls selection properly
+- **Result**: Highlighting mode works as intended
+
+### Technical Details:
+
+#### CSS Specificity Issue:
+```css
+/* HIGH SPECIFICITY - Always wins on mobile */
+.react-pdf__Page__textContent { user-select: text; }
+
+/* vs */
+
+/* LOWER SPECIFICITY - Inline style, but overridden by class */
+style={{ userSelect: highlightingEnabled ? 'text' : 'none' }}
+```
+
+#### Device Detection Logic:
+```css
+@media (max-width: 768px) /* Affects mobile phones, not tablets */
+```
+
+### Why This is Problematic:
+
+1. **Inconsistent UX**: Different behavior across devices confuses users
+2. **Feature Control Lost**: Highlighting mode toggle becomes meaningless on mobile
+3. **Unintended Interactions**: Users can select text without enabling highlighting mode
+4. **Workflow Broken**: Selection events fire even when highlighting is "disabled"
+
+### The Fix Strategy:
+
+#### Option 1: Conditional CSS (Recommended)
+```css
+/* Only enable mobile text selection when highlighting is active */
+@media (max-width: 768px) {
+  .react-pdf__Page__textContent.highlighting-enabled {
+    user-select: text;
+    -webkit-user-select: text;
+    -webkit-touch-callout: default;
+  }
+
+  .react-pdf__Page__textContent.highlighting-disabled {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
+```
+
+#### Option 2: Remove Mobile Override
+```css
+/* Remove the problematic CSS override entirely */
+/* Let inline styles control selection on all devices */
+```
+
+#### Option 3: Use !important (Not Recommended)
+```typescript
+// Force inline styles to override CSS
+style={{
+  userSelect: highlightingEnabled ? 'text !important' : 'none !important',
+}}
+```
+
+### Implementation Requirements:
+
+1. **Add CSS Classes**: Apply `highlighting-enabled`/`highlighting-disabled` classes to PDF container
+2. **Update Component**: Modify `pdf-document.tsx` to add classes based on `highlightingEnabled` state
+3. **Remove Override**: Remove or modify the problematic CSS media query
+
+### Impact Assessment:
+
+**This explains your mobile highlighting issues**:
+- Users can select text without enabling highlighting mode
+- Selection events fire unexpectedly
+- Branching icon appears when it shouldn't
+- Inconsistent user experience across devices
+
+This CSS override issue is actually **more critical** than the positioning bug, as it breaks the fundamental highlighting mode control system on mobile devices.
+
+## 🎯 CONNECTION: How CSS Override Causes "Icon Only Shows After Scrolling"
+
+### The Combined Effect of Both Issues
+
+The CSS override and positioning bugs **work together** to create the "branching icon only appears after scrolling" behavior you observed:
+
+#### What Happens on Mobile:
+
+1. **User Highlights Text** (CSS override allows this even when highlighting "disabled")
+2. **Selection Event Fires** but `highlightingEnabled = false`
+3. **Icon Positioning Calculated** using faulty scroll offset logic
+4. **Result**: Icon positioned **outside viewport** (invisible to user)
+5. **User Scrolls** (trying to find the missing icon)
+6. **Scroll Changes Offset** in positioning calculation
+7. **Icon "Accidentally" Moves Into View** due to scroll recalculation
+
+#### The Technical Flow:
+
+```typescript
+// Step 1: Text selected due to CSS override
+// Step 2: Position calculated with current scroll (let's say scrollY = 0)
+const adjustedY = position.y + 0; // Icon positioned at selection location
+
+// Step 3: If selection was near bottom of screen, icon might be positioned
+// outside viewport bottom edge, clamped to bottom
+const adjustedY = Math.min(position.y, viewportHeight - iconSize - padding);
+
+// Step 4: User scrolls down looking for icon (scrollY now = 100px)
+const adjustedY = position.y + 100; // Icon moves UP relative to viewport
+
+// Step 5: Icon now visible because scroll "accidentally" corrected position
+```
+
+#### Why This Only Affects Mobile:
+
+1. **CSS Override**: Only applies to mobile devices (< 768px width)
+2. **Touch Scrolling**: Mobile users scroll more frequently during text selection
+3. **Viewport Size**: Smaller mobile screens make positioning errors more likely to push icons outside viewport
+4. **Selection Behavior**: Mobile text selection often triggers automatic scrolling
+
+#### Evidence This is the Root Cause:
+
+- **iPad Works**: No CSS override (width ≥ 768px) + proper highlighting mode control
+- **Desktop Works**: No CSS override + proper highlighting mode control
+- **Mobile Broken**: CSS override + positioning bug + frequent scrolling
+
+### The Fix Will Solve Both Problems:
+
+1. **Remove CSS Override**: Restore proper highlighting mode control
+2. **Fix Positioning Logic**: Calculate icon position correctly
+3. **Result**: Consistent behavior across all devices
+
+#### Priority Fix Order:
+
+1. **First**: Fix CSS override (restores highlighting mode control)
+2. **Second**: Fix positioning logic (ensures icon appears in correct location)
+3. **Third**: Test on actual mobile devices to verify fix
+
+This explains why you see the "scroll to make icon appear" behavior - it's the positioning bug being "accidentally corrected" by scroll events, but only on devices where the CSS override allows unauthorized text selection.

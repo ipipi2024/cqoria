@@ -5,12 +5,11 @@ import { useState, useEffect } from 'react';
 
 interface BranchingIconProps {
   position: { x: number; y: number };
-  scale: number;
   onClick: () => void;
   onClickOutside: () => void;
 }
 
-export default function BranchingIcon({ position, scale, onClick, onClickOutside }: BranchingIconProps) {
+export default function BranchingIcon({ position, onClick, onClickOutside }: BranchingIconProps) {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -43,12 +42,10 @@ export default function BranchingIcon({ position, scale, onClick, onClickOutside
   const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : 1200;
   const viewportHeight = typeof window !== 'undefined' ? window.innerHeight : 800;
 
-  // Adjust position to account for any scroll offset and ensure it stays in bounds
-  const scrollX = typeof window !== 'undefined' ? window.scrollX : 0;
-  const scrollY = typeof window !== 'undefined' ? window.scrollY : 0;
-
-  const adjustedX = Math.min(Math.max(position.x + scrollX, padding), viewportWidth - iconSize - padding);
-  const adjustedY = Math.min(Math.max(position.y + scrollY, padding), viewportHeight - iconSize - padding);
+  // Position is already relative to viewport from getBoundingClientRect()
+  // Don't add scroll offset since we're using position: fixed
+  const adjustedX = Math.min(Math.max(position.x, padding), viewportWidth - iconSize - padding);
+  const adjustedY = Math.min(Math.max(position.y, padding), viewportHeight - iconSize - padding);
 
   return (
     <div

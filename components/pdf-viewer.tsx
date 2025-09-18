@@ -9,7 +9,6 @@ import {
   ChevronRight,
   ZoomIn,
   ZoomOut,
-  Highlighter,
   GitBranch,
   PanelRightOpen,
   PanelRightClose
@@ -54,7 +53,6 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   const [numPages, setNumPages] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [scale, setScale] = useState<number>(1.0);
-  const [highlightingEnabled, setHighlightingEnabled] = useState<boolean>(false);
   const [highlights, setHighlights] = useState<Highlight[]>(
     (book.highlights || []).map(h => ({
       ...h,
@@ -210,14 +208,6 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
     setSelectedText(null);
   };
 
-  // Toggle highlighting mode
-  const toggleHighlighting = () => {
-    setHighlightingEnabled(!highlightingEnabled);
-    // Clear any active selections when disabling highlighting
-    if (highlightingEnabled) {
-      handleClearSelection();
-    }
-  };
 
   // Toggle sidebar visibility
   const toggleSidebar = () => {
@@ -490,15 +480,6 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
               </Button>
             </div>
 
-            {/* Highlighting toggle */}
-            <Button
-              variant={highlightingEnabled ? "highlight" : "outline"}
-              size="icon-sm"
-              onClick={toggleHighlighting}
-              title={highlightingEnabled ? 'Disable highlighting' : 'Enable highlighting'}
-            >
-              <Highlighter className="w-4 h-4" />
-            </Button>
 
             {/* Sidebar toggle - show on all screen sizes */}
             <Button
@@ -543,7 +524,6 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
                 onLoadError={onDocumentLoadError}
                 highlights={highlights}
                 onTextSelected={handleTextSelected}
-                highlightingEnabled={highlightingEnabled}
                 onClickOutsideSelection={handleClearSelection}
               />
             </div>
@@ -663,7 +643,6 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
       {showBranchingIcon && selectedText && (
         <BranchingIcon
           position={iconPosition}
-          scale={scale}
           onClick={handleBranchingIconClick}
           onClickOutside={handleClearSelection}
         />

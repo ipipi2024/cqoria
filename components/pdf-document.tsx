@@ -18,7 +18,6 @@ interface PDFDocumentProps {
   onLoadError: (error: Error) => void;
   highlights?: Highlight[];
   onTextSelected?: (selection: TextSelection, selectionRect?: DOMRect) => void;
-  highlightingEnabled?: boolean;
   onClickOutsideSelection?: () => void;
 }
 
@@ -30,7 +29,6 @@ export default function PDFDocument({
   onLoadError,
   highlights = [],
   onTextSelected,
-  highlightingEnabled = false,
   onClickOutsideSelection,
 }: PDFDocumentProps) {
   const [pageWidth, setPageWidth] = useState<number | undefined>(undefined);
@@ -84,8 +82,6 @@ export default function PDFDocument({
 
   // Handle selection completion using native browser events
   const handleSelectionComplete = useCallback((event: Event) => {
-    if (!highlightingEnabled) return;
-
     // Check if the click was on our UI elements (branching icon, popover, etc.)
     const target = event.target as HTMLElement;
     if (target && (
@@ -117,24 +113,20 @@ export default function PDFDocument({
         }
       }
     }, 100); // Small delay to ensure selection is stable
-  }, [highlightingEnabled, getSelection, onTextSelected, onClickOutsideSelection]);
+  }, [getSelection, onTextSelected, onClickOutsideSelection]);
 
   // Handle clicks outside selection area
   const handleContainerClick = useCallback((event: React.MouseEvent) => {
-    if (!highlightingEnabled) return;
-
     // Let browser handle text selection naturally
     // Only clear selection if clicking on empty area
     const target = event.target as HTMLElement;
     if (target === event.currentTarget && onClickOutsideSelection) {
       onClickOutsideSelection();
     }
-  }, [highlightingEnabled, onClickOutsideSelection]);
+  }, [onClickOutsideSelection]);
 
   // Add event listeners for selection completion
   useEffect(() => {
-    if (!highlightingEnabled) return;
-
     // Listen for selection completion on mouseup and touchend
     const handleMouseUp = (event: MouseEvent) => handleSelectionComplete(event);
     const handleTouchEnd = (event: TouchEvent) => handleSelectionComplete(event);
@@ -146,7 +138,7 @@ export default function PDFDocument({
       document.removeEventListener('mouseup', handleMouseUp);
       document.removeEventListener('touchend', handleTouchEnd);
     };
-  }, [highlightingEnabled, handleSelectionComplete]);
+  }, [handleSelectionComplete]);
 
   // Render highlight overlays
   const renderHighlights = () => {
@@ -202,9 +194,9 @@ export default function PDFDocument({
             onClick={handleContainerClick}
             data-pdf-container
             style={{
-              cursor: highlightingEnabled ? 'text' : 'default',
-              userSelect: highlightingEnabled ? 'text' : 'none',
-              WebkitUserSelect: highlightingEnabled ? 'text' : 'none',
+              cursor: 'text',
+              userSelect: 'text',
+              WebkitUserSelect: 'text',
             }}
           >
             <Page
