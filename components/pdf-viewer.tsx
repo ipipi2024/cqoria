@@ -138,7 +138,10 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
     if (typeof window === 'undefined' || !containerRef.current) return;
 
     const stored = getStoredViewState();
-    if (stored.scrollTop > 0) {
+    // Only restore scroll position if we're on the same page
+    const currentPageFromUrl = book.currentPage || 1;
+
+    if (stored.scrollTop > 0 && currentPage === currentPageFromUrl) {
       // Wait for PDF to be fully rendered at the correct scale
       // Use multiple checks to ensure proper restoration
       let attempts = 0;
@@ -172,8 +175,13 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
 
       // Start restoration attempts with longer initial delay on mobile
       setTimeout(tryRestore, isMobile ? 400 : 200);
+    } else {
+      // If we're on a different page or coming from navigation, start from top
+      if (containerRef.current) {
+        containerRef.current.scrollTop = 0;
+      }
     }
-  }, []);
+  }, [currentPage, book.currentPage]);
 
   // Debug component initialization
   // Load branches for the book
@@ -413,6 +421,11 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
       setPageInputValue(page.toString());
       onPageChange?.(page);
       saveProgress(page);
+
+      // Scroll to top when changing pages
+      if (containerRef.current) {
+        containerRef.current.scrollTop = 0;
+      }
     }
   }, [numPages, onPageChange, saveProgress]);
 
