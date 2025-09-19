@@ -225,8 +225,8 @@ export default function BranchChat({
         </div>
 
         {/* Responsive Input Area */}
-        <div className="border-t border-gray-200 bg-learning-cream/95 backdrop-blur-sm">
-          <div className="max-w-4xl mx-auto px-3 sm:px-4 lg:px-6 py-3 sm:py-4 lg:py-6">
+        <div className="bg-learning-cream/95 backdrop-blur-sm">
+          <div className="max-w-4xl mx-auto px-3 sm:px-4 lg:px-6 py-2 sm:py-3">
             <div className="relative">
               <textarea
                 ref={inputRef}
@@ -234,7 +234,7 @@ export default function BranchChat({
                 onChange={(e) => setInput(e.target.value)}
                 onKeyPress={handleKeyPress}
                 placeholder="Ask a follow-up question..."
-                className="w-full px-3 sm:px-4 py-2.5 sm:py-3 pr-10 sm:pr-12 bg-white border border-gray-200 rounded-lg sm:rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 placeholder-gray-400 text-sm sm:text-base shadow-sm"
+                className="w-full px-3 sm:px-4 py-2.5 sm:py-3 pr-10 sm:pr-12 bg-learning-cream/50 border border-gray-200 rounded-lg sm:rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 placeholder-gray-400 text-sm sm:text-base shadow-sm"
                 rows={1}
                 style={{ minHeight: '44px', maxHeight: '120px' }}
                 disabled={isSending}
@@ -253,10 +253,10 @@ export default function BranchChat({
                 <Send className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </button>
             </div>
-            <p className="text-xs text-gray-400 mt-1.5 sm:mt-2 text-center hidden sm:block">
+            <p className="text-xs text-gray-400 mt-1 text-center hidden sm:block">
               Press Enter to send • Shift+Enter for new line
             </p>
-            <p className="text-xs text-gray-400 mt-1.5 text-center sm:hidden">
+            <p className="text-xs text-gray-400 mt-1 text-center sm:hidden">
               Tap to send
             </p>
           </div>
