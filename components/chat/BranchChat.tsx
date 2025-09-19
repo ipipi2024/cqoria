@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { Send, ArrowLeft } from 'lucide-react';
+import { Send } from 'lucide-react';
 import { ChatMessage } from '@/types/branch';
 import ChatMessageComponent from './ChatMessage';
 import BranchCreationSkeleton from '@/components/ui/BranchCreationSkeleton';
@@ -147,31 +147,6 @@ export default function BranchChat({
       )}
 
       <div className="flex flex-col h-full bg-learning-cream">
-        {/* Responsive Header */}
-        <div className="border-b border-gray-200 px-3 sm:px-4 lg:px-6 py-3 sm:py-4 bg-learning-cream/95 backdrop-blur-sm">
-          <div className="flex items-center justify-between max-w-4xl mx-auto">
-            <div className="flex items-center space-x-2 sm:space-x-4 min-w-0 flex-1">
-              {onBack && (
-                <button
-                  onClick={onBack}
-                  className="p-1.5 sm:p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-50 rounded-full transition-colors flex-shrink-0"
-                  title="Go back"
-                >
-                  <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-                </button>
-              )}
-              <div className="min-w-0 flex-1">
-                <h1 className="text-base sm:text-lg font-medium text-gray-900 truncate">
-                  {branchTitle}
-                </h1>
-                <p className="text-xs sm:text-sm text-gray-500 mt-0.5 hidden sm:block">
-                  {messages.length} {messages.length === 1 ? 'message' : 'messages'}
-                </p>
-              </div>
-            </div>
-
-          </div>
-        </div>
 
         {/* Responsive Messages Container */}
         <div className="flex-1 overflow-auto">
