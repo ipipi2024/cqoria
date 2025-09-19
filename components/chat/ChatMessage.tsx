@@ -102,7 +102,7 @@ export default function ChatMessageComponent({
                 : 'bg-learning-cream text-gray-900 rounded-xl sm:rounded-2xl rounded-tl-sm sm:rounded-tl-md'
             } px-3 sm:px-4 py-2.5 sm:py-3 ${isUser ? 'shadow-sm transition-all duration-200 hover:shadow-md' : ''}`}
           >
-            <div className={`text-sm sm:text-sm leading-relaxed whitespace-pre-wrap break-words ${
+            <div className={`text-base sm:text-base leading-relaxed whitespace-pre-wrap break-words ${
               isUser ? 'text-white' : 'text-gray-900'
             }`}>
               {message.content}
@@ -113,29 +113,21 @@ export default function ChatMessageComponent({
               )}
             </div>
 
-            {/* Responsive Message metadata */}
-            <div className={`flex items-center justify-between mt-2 pt-2 border-t ${
-              isUser
-                ? 'border-primary-400 border-opacity-30'
-                : 'border-gray-200'
-            }`}>
-              <div className={`text-xs ${
-                isUser ? 'text-primary-100' : 'text-gray-500'
+            {/* Message metadata - only show if saved */}
+            {message.saved && (
+              <div className={`flex items-center justify-end mt-2 pt-2 border-t ${
+                isUser
+                  ? 'border-primary-400 border-opacity-30'
+                  : 'border-gray-200'
               }`}>
-                {formatTimestamp(message.timestamp)}
+                <div className={`flex items-center space-x-1 text-xs ${
+                  isUser ? 'text-primary-100' : 'text-gray-500'
+                }`}>
+                  <Check className="w-3 h-3" />
+                  <span className="hidden sm:inline">Saved</span>
+                </div>
               </div>
-
-              <div className="flex items-center space-x-1 sm:space-x-2">
-                {message.saved && (
-                  <div className={`flex items-center space-x-1 text-xs ${
-                    isUser ? 'text-primary-100' : 'text-gray-500'
-                  }`}>
-                    <Check className="w-3 h-3" />
-                    <span className="hidden sm:inline">Saved</span>
-                  </div>
-                )}
-              </div>
-            </div>
+            )}
           </div>
 
           {/* Responsive Action buttons */}
