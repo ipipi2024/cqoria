@@ -139,7 +139,8 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
       // Wait for PDF to be fully rendered at the correct scale
       // Use multiple checks to ensure proper restoration
       let attempts = 0;
-      const maxAttempts = 10;
+      const maxAttempts = 15; // Increased for mobile
+      const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
 
       const tryRestore = () => {
         attempts++;
@@ -147,16 +148,27 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
           // Check if content is actually rendered by looking for PDF elements
           const pdfContent = containerRef.current.querySelector('[data-pdf-container]');
           if (pdfContent) {
-            containerRef.current.scrollTop = stored.scrollTop;
+            // For mobile, use requestAnimationFrame to ensure DOM is ready
+            if (isMobile) {
+              requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                  if (containerRef.current) {
+                    containerRef.current.scrollTop = stored.scrollTop;
+                  }
+                });
+              });
+            } else {
+              containerRef.current.scrollTop = stored.scrollTop;
+            }
           } else if (attempts < maxAttempts) {
-            // Content not ready yet, try again
-            setTimeout(tryRestore, 100);
+            // Content not ready yet, try again with longer delay on mobile
+            setTimeout(tryRestore, isMobile ? 150 : 100);
           }
         }
       };
 
-      // Start restoration attempts after initial delay
-      setTimeout(tryRestore, 200);
+      // Start restoration attempts with longer initial delay on mobile
+      setTimeout(tryRestore, isMobile ? 400 : 200);
     }
   }, []);
 
@@ -238,9 +250,10 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
     if (numPages && scale > 0 && !hasRestoredState.current) {
       hasRestoredState.current = true;
       // Add extra delay to ensure scale is fully applied to DOM
+      const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
       setTimeout(() => {
         restoreScrollPosition();
-      }, 500);
+      }, isMobile ? 800 : 500); // Longer delay for mobile
     }
   }, [numPages, scale, restoreScrollPosition]);
 
