@@ -94,9 +94,9 @@ export default function ChatMessageComponent({
         )}
 
         {/* Responsive Message Content */}
-        <div className={`flex-1 max-w-[85%] sm:max-w-lg lg:max-w-3xl ${isUser ? 'text-right' : ''}`}>
+        <div className={`flex-1 max-w-[85%] sm:max-w-lg lg:max-w-3xl ${isUser ? 'flex justify-end' : ''}`}>
           <div
-            className={`group/message ${
+            className={`group/message inline-block ${
               isUser
                 ? 'bg-primary-500 text-white rounded-xl sm:rounded-2xl rounded-tr-sm sm:rounded-tr-md'
                 : 'bg-learning-cream text-gray-900 rounded-xl sm:rounded-2xl rounded-tl-sm sm:rounded-tl-md'
