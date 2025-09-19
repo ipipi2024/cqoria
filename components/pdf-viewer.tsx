@@ -667,6 +667,13 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Handle Ctrl+B (Windows/Linux) or Cmd+B (Mac) to toggle sidebar
+      if ((e.ctrlKey || e.metaKey) && e.key === 'b') {
+        e.preventDefault();
+        toggleSidebar();
+        return;
+      }
+
       // Only handle navigation if no input element is focused
       if (document.activeElement?.tagName === 'INPUT' ||
           document.activeElement?.tagName === 'TEXTAREA' ||
@@ -709,7 +716,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [goToPrevPage, goToNextPage, goToPage, numPages, zoomIn, zoomOut, isEditingPage]);
+  }, [goToPrevPage, goToNextPage, goToPage, numPages, zoomIn, zoomOut, isEditingPage, toggleSidebar]);
 
   if (error) {
     return (
