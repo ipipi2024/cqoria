@@ -13,6 +13,7 @@ interface ChatMessageProps {
   onCreateSubBranch?: (question: string, contextResponse?: string) => Promise<void>;
   onSaveMessage?: (index: number) => Promise<void>;
   isCreatingBranch?: boolean;
+  isStreaming?: boolean;
 }
 
 export default function ChatMessageComponent({
@@ -21,6 +22,7 @@ export default function ChatMessageComponent({
   onCreateSubBranch,
   onSaveMessage,
   isCreatingBranch = false,
+  isStreaming = false,
 }: ChatMessageProps) {
   const [showActions, setShowActions] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -77,6 +79,12 @@ export default function ChatMessageComponent({
       onMouseLeave={() => setShowActions(false)}
       onTouchStart={() => setShowActions(true)}
     >
+      <style jsx>{`
+        @keyframes blink {
+          0%, 50% { opacity: 1; }
+          51%, 100% { opacity: 0; }
+        }
+      `}</style>
       <div className={`flex items-start space-x-2 sm:space-x-4 ${isUser ? 'flex-row-reverse space-x-reverse' : ''}`}>
         {/* Responsive Avatar */}
         <div className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1 ${
@@ -104,6 +112,11 @@ export default function ChatMessageComponent({
               isUser ? 'text-white' : 'text-gray-900'
             }`}>
               {message.content}
+              {isStreaming && !isUser && (
+                <span className="inline-block w-2 h-4 bg-gray-400 animate-pulse ml-1" style={{
+                  animation: 'blink 1s infinite'
+                }} />
+              )}
             </div>
 
             {/* Responsive Message metadata */}
@@ -132,7 +145,7 @@ export default function ChatMessageComponent({
           </div>
 
           {/* Responsive Action buttons */}
-          {showActions && (
+          {showActions && !isStreaming && (
             <div className={`flex items-center flex-wrap gap-1 sm:gap-1 mt-2 opacity-0 group-hover:opacity-100 group-active:opacity-100 transition-opacity duration-200 ${
               isUser ? 'justify-end' : 'justify-start'
             }`}>

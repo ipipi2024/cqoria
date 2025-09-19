@@ -10,7 +10,7 @@ interface BranchChatProps {
   branchId: string;
   branchTitle: string;
   initialMessages: ChatMessage[];
-  onSendMessage: (message: string) => Promise<string>;
+  onSendMessage: (message: string, onStreamingUpdate?: (partialContent: string) => void) => Promise<string>;
   onSaveMessages: (messageIndexes: number[]) => Promise<void>;
   onCreateSubBranch?: (question: string, contextResponse?: string) => Promise<void>;
   onBack?: () => void;
@@ -31,12 +31,13 @@ export default function BranchChat({
   const [input, setInput] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [isCreatingBranch, setIsCreatingBranch] = useState(false);
+  const [streamingMessage, setStreamingMessage] = useState<ChatMessage | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     scrollToBottom();
-  }, [messages]);
+  }, [messages, streamingMessage]);
 
   useEffect(() => {
     setMessages(initialMessages);
@@ -60,18 +61,34 @@ export default function BranchChat({
     setInput('');
     setIsSending(true);
 
-    try {
-      const response = await onSendMessage(input.trim());
-      const assistantMessage: ChatMessage = {
-        role: 'assistant',
-        content: response,
-        timestamp: new Date(),
-        saved: false,
-      };
+    // Initialize streaming message
+    const initialStreamingMessage: ChatMessage = {
+      role: 'assistant',
+      content: '',
+      timestamp: new Date(),
+      saved: false,
+    };
+    setStreamingMessage(initialStreamingMessage);
 
-      setMessages(prev => [...prev, assistantMessage]);
+    try {
+      const response = await onSendMessage(
+        input.trim(),
+        (partialContent: string) => {
+          // Update streaming message with partial content
+          setStreamingMessage(prev => prev ? {
+            ...prev,
+            content: partialContent
+          } : null);
+        }
+      );
+
+      // Final assistant message will be updated by the parent component
+      // Clear streaming state
+      setStreamingMessage(null);
     } catch (error) {
       console.error('Error sending message:', error);
+      setStreamingMessage(null);
+
       const errorMessage: ChatMessage = {
         role: 'assistant',
         content: 'I apologize, but I encountered an error. Please try again.',
@@ -171,8 +188,21 @@ export default function BranchChat({
                 />
               ))}
 
-              {/* Responsive Typing Indicator */}
-              {isSending && (
+              {/* Streaming Message */}
+              {streamingMessage && (
+                <ChatMessageComponent
+                  key="streaming"
+                  message={streamingMessage}
+                  index={messages.length}
+                  onCreateSubBranch={handleCreateSubBranchWithLoading}
+                  onSaveMessage={handleSaveMessage}
+                  isCreatingBranch={isCreatingBranch}
+                  isStreaming={true}
+                />
+              )}
+
+              {/* Responsive Typing Indicator - only show when not streaming */}
+              {isSending && !streamingMessage && (
                 <div className="flex items-start space-x-2 sm:space-x-4">
                   <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-primary-100 to-primary-200 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
                     <div className="w-2 h-2 sm:w-3 sm:h-3 bg-primary-600 rounded-full animate-pulse" />

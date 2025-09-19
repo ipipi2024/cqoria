@@ -112,7 +112,10 @@ export default function BranchChatInterface({
     })),
   };
 
-  const handleSendMessage = async (message: string): Promise<string> => {
+  const handleSendMessage = async (
+    message: string,
+    onStreamingUpdate?: (partialContent: string) => void
+  ): Promise<string> => {
     try {
       const response = await fetch(`/api/branches/${branch._id}/chat`, {
         method: 'POST',
@@ -126,18 +129,64 @@ export default function BranchChatInterface({
         throw new Error('Failed to send message');
       }
 
-      const data = await response.json();
+      if (!response.body) {
+        throw new Error('No response body');
+      }
 
-      // Update current branch with new chat history
-      setCurrentBranch(prev => ({
-        ...prev,
-        chatHistory: data.chatHistory.map((msg: { role: string; content: string; timestamp: string; savedToBook?: boolean }) => ({
-          ...msg,
-          timestamp: new Date(msg.timestamp),
-        })),
-      }));
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let fullResponse = '';
 
-      return data.assistantMessage.content;
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          const chunk = decoder.decode(value, { stream: true });
+          const lines = chunk.split('\n');
+
+          for (const line of lines) {
+            if (line.startsWith('data: ')) {
+              try {
+                const data = JSON.parse(line.slice(6));
+
+                switch (data.type) {
+                  case 'userMessage':
+                    // User message already handled in UI
+                    break;
+
+                  case 'chunk':
+                    fullResponse += data.chunk;
+                    if (onStreamingUpdate) {
+                      onStreamingUpdate(fullResponse);
+                    }
+                    break;
+
+                  case 'complete':
+                    // Update current branch with complete chat history
+                    setCurrentBranch(prev => ({
+                      ...prev,
+                      chatHistory: data.chatHistory.map((msg: { role: string; content: string; timestamp: string; savedToBook?: boolean }) => ({
+                        ...msg,
+                        timestamp: new Date(msg.timestamp),
+                      })),
+                    }));
+                    return fullResponse;
+
+                  case 'error':
+                    throw new Error(data.error || 'Stream error');
+                }
+              } catch (parseError) {
+                console.warn('Failed to parse SSE data:', parseError);
+              }
+            }
+          }
+        }
+      } finally {
+        reader.releaseLock();
+      }
+
+      return fullResponse;
     } catch (error) {
       console.error('Error sending message:', error);
       throw error;
