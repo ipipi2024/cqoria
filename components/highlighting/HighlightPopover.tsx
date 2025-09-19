@@ -70,6 +70,13 @@ export default function HighlightPopover({
     }
   };
 
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleCustomQuestionSubmit();
+    }
+  };
+
   if (!isVisible || !selection) return null;
 
   return (
@@ -132,11 +139,15 @@ export default function HighlightPopover({
             <textarea
               value={customQuestion}
               onChange={(e) => setCustomQuestion(e.target.value)}
+              onKeyPress={handleKeyPress}
               placeholder="Enter your question about this text..."
               className="w-full p-3 border border-gray-300 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent touch-manipulation"
               rows={3}
               style={{ fontSize: '16px' }} // Prevents zoom on iOS
             />
+            <p className="text-xs text-gray-500 mt-1">
+              Press Enter to ask question, Shift+Enter for new line
+            </p>
           </div>
 
           {/* Action buttons */}
