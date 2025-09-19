@@ -124,6 +124,10 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
             selection.removeAllRanges();
           }
         }
+
+        // Force re-render of highlights by updating state
+        // This ensures highlights recalculate their positions
+        setHighlights(prev => [...prev]);
       }, 200); // Delay to allow viewport to settle
     };
 
@@ -443,12 +447,12 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
           if (pdfPageElement) {
             const pageRect = pdfPageElement.getBoundingClientRect();
 
-            // Calculate position relative to PDF page (matching PDFDocument logic)
+            // Calculate position relative to PDF page as percentages for orientation independence
             const position = {
-              x: (selectionRect.left - pageRect.left) / scale,
-              y: (selectionRect.top - pageRect.top) / scale,
-              width: selectionRect.width / scale,
-              height: selectionRect.height / scale,
+              x: (selectionRect.left - pageRect.left) / pageRect.width * 100,
+              y: (selectionRect.top - pageRect.top) / pageRect.height * 100,
+              width: selectionRect.width / pageRect.width * 100,
+              height: selectionRect.height / pageRect.height * 100,
             };
 
             // Create selection data

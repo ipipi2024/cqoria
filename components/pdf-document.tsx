@@ -32,7 +32,10 @@ export default function PDFDocument({
   onClickOutsideSelection,
 }: PDFDocumentProps) {
   const [pageWidth, setPageWidth] = useState<number | undefined>(undefined);
+  const [adjustedHighlights, setAdjustedHighlights] = useState<Highlight[]>(highlights);
   const pageRef = useRef<HTMLDivElement>(null);
+  const previousScale = useRef<number>(scale);
+  const previousPageWidth = useRef<number | undefined>(pageWidth);
 
   useEffect(() => {
     const updatePageWidth = () => {
@@ -57,6 +60,47 @@ export default function PDFDocument({
     }
   }, []);
 
+  // Recalculate highlight positions when page layout changes
+  useEffect(() => {
+    if (highlights.length === 0) {
+      setAdjustedHighlights([]);
+      return;
+    }
+
+    // Force recalculation if page width changed (orientation change)
+    const pageWidthChanged = previousPageWidth.current !== pageWidth;
+
+    if (pageWidthChanged && pageRef.current) {
+      // Wait for page to stabilize after orientation change
+      const timer = setTimeout(() => {
+        const pageElement = pageRef.current?.querySelector('.react-pdf__Page');
+        if (pageElement) {
+
+          // Recalculate highlights based on new page dimensions
+          const recalculatedHighlights = highlights.map(highlight => {
+            // If we stored relative positions, we could recalculate here
+            // For now, just mark for re-render
+            return {
+              ...highlight,
+              // Force re-render by creating new object reference
+              position: { ...highlight.position }
+            };
+          });
+
+          setAdjustedHighlights(recalculatedHighlights);
+        }
+      }, 300);
+
+      return () => clearTimeout(timer);
+    } else {
+      setAdjustedHighlights(highlights);
+    }
+
+    previousScale.current = scale;
+    previousPageWidth.current = pageWidth;
+  }, [highlights, scale, pageWidth]);
+
+
   const handleLoadSuccess = ({ numPages }: { numPages: number }) => {
     onLoadSuccess({ numPages });
   };
@@ -71,14 +115,20 @@ export default function PDFDocument({
 
     const range = selection.getRangeAt(0);
     const rect = range.getBoundingClientRect();
-    const pageRect = pageRef.current.getBoundingClientRect();
 
-    // Calculate position relative to PDF page
+    // Find the actual PDF page element
+    const pageElement = pageRef.current.querySelector('.react-pdf__Page');
+    if (!pageElement) return null;
+
+    const pageRect = pageElement.getBoundingClientRect();
+
+    // Calculate position relative to the actual PDF page dimensions, not the container
+    // Store as percentages of page dimensions to maintain position across scale changes
     const position: HighlightPosition = {
-      x: (rect.left - pageRect.left) / scale,
-      y: (rect.top - pageRect.top) / scale,
-      width: rect.width / scale,
-      height: rect.height / scale,
+      x: (rect.left - pageRect.left) / pageRect.width * 100, // Store as percentage
+      y: (rect.top - pageRect.top) / pageRect.height * 100, // Store as percentage
+      width: rect.width / pageRect.width * 100, // Store as percentage
+      height: rect.height / pageRect.height * 100, // Store as percentage
     };
 
     return {
@@ -86,7 +136,7 @@ export default function PDFDocument({
       page: currentPage,
       position,
     };
-  }, [currentPage, scale]);
+  }, [currentPage]);
 
   // Handle selection completion using native browser events
   const handleSelectionComplete = useCallback((event: Event) => {
@@ -149,23 +199,52 @@ export default function PDFDocument({
   const renderHighlights = () => {
     if (!pageRef.current) return null;
 
-    return highlights
+    const pageElement = pageRef.current.querySelector('.react-pdf__Page');
+    if (!pageElement) return null;
+
+    const pageRect = pageElement.getBoundingClientRect();
+    const containerRect = pageRef.current.getBoundingClientRect();
+
+    return adjustedHighlights
       .filter(highlight => highlight.page === currentPage)
-      .map((highlight, index) => (
-        <div
-          key={highlight._id || index}
-          className="absolute pointer-events-none"
-          style={{
-            left: highlight.position.x * scale,
-            top: highlight.position.y * scale,
-            width: highlight.position.width * scale,
-            height: highlight.position.height * scale,
-            backgroundColor: highlight.color || '#ffff00',
-            opacity: 0.3,
-            borderRadius: '2px',
-          }}
-        />
-      ));
+      .map((highlight, index) => {
+        // Check if positions are stored as percentages (new format) or pixels (old format)
+        // Percentage-based positions will be between 0-100, pixel positions are usually much larger
+        const isPercentageBased = highlight.position.x <= 100 && highlight.position.y <= 100 &&
+                                  highlight.position.width <= 100 && highlight.position.height <= 100;
+
+        let left, top, width, height;
+
+        if (isPercentageBased) {
+          // Convert percentage-based positions to current pixel coordinates
+          left = (highlight.position.x / 100) * pageRect.width;
+          top = (highlight.position.y / 100) * pageRect.height;
+          width = (highlight.position.width / 100) * pageRect.width;
+          height = (highlight.position.height / 100) * pageRect.height;
+        } else {
+          // Legacy pixel-based positions (scaled by current scale)
+          left = highlight.position.x * scale;
+          top = highlight.position.y * scale;
+          width = highlight.position.width * scale;
+          height = highlight.position.height * scale;
+        }
+
+        return (
+          <div
+            key={highlight._id || index}
+            className="absolute pointer-events-none transition-all duration-300 ease-in-out"
+            style={{
+              left: left + (pageRect.left - containerRect.left),
+              top: top + (pageRect.top - containerRect.top),
+              width,
+              height,
+              backgroundColor: highlight.color || '#ffff00',
+              opacity: 0.3,
+              borderRadius: '2px',
+            }}
+          />
+        );
+      });
   };
 
   return (
