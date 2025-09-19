@@ -86,18 +86,12 @@ export default function ChatMessageComponent({
         }
       `}</style>
       <div className={`flex items-start space-x-2 sm:space-x-4 ${isUser ? 'flex-row-reverse space-x-reverse' : ''}`}>
-        {/* Responsive Avatar */}
-        <div className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1 ${
-          isUser
-            ? 'bg-gradient-to-br from-primary-500 to-primary-600 text-white'
-            : 'bg-gradient-to-br from-primary-100 to-primary-200'
-        }`}>
-          {isUser ? (
+        {/* Responsive Avatar - Only show for user messages */}
+        {isUser && (
+          <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1 bg-gradient-to-br from-primary-500 to-primary-600 text-white">
             <User className="w-3 h-3 sm:w-4 sm:h-4" />
-          ) : (
-            <Bot className="w-3 h-3 sm:w-4 sm:h-4 text-primary-600" />
-          )}
-        </div>
+          </div>
+        )}
 
         {/* Responsive Message Content */}
         <div className={`flex-1 max-w-[85%] sm:max-w-lg lg:max-w-3xl ${isUser ? 'text-right' : ''}`}>
@@ -105,8 +99,8 @@ export default function ChatMessageComponent({
             className={`group/message ${
               isUser
                 ? 'bg-primary-500 text-white rounded-xl sm:rounded-2xl rounded-tr-sm sm:rounded-tr-md'
-                : 'bg-white text-gray-900 rounded-xl sm:rounded-2xl rounded-tl-sm sm:rounded-tl-md border border-gray-100'
-            } px-3 sm:px-4 py-2.5 sm:py-3 shadow-sm transition-all duration-200 hover:shadow-md`}
+                : 'bg-learning-cream text-gray-900 rounded-xl sm:rounded-2xl rounded-tl-sm sm:rounded-tl-md'
+            } px-3 sm:px-4 py-2.5 sm:py-3 ${isUser ? 'shadow-sm transition-all duration-200 hover:shadow-md' : ''}`}
           >
             <div className={`text-sm sm:text-sm leading-relaxed whitespace-pre-wrap break-words ${
               isUser ? 'text-white' : 'text-gray-900'
@@ -154,7 +148,7 @@ export default function ChatMessageComponent({
                 size="sm"
                 onClick={handleCopy}
                 title="Copy message"
-                className="h-7 sm:h-8 px-1.5 sm:px-2 text-gray-500 hover:text-gray-700 hover:bg-white hover:shadow-sm text-xs border border-transparent hover:border-gray-200"
+                className="h-7 sm:h-8 px-1.5 sm:px-2 text-gray-500 hover:text-gray-700 hover:bg-learning-cream hover:shadow-sm text-xs border border-transparent hover:border-gray-200"
               >
                 {copied ? <Check className="w-3 h-3 sm:w-4 sm:h-4" /> : <Copy className="w-3 h-3 sm:w-4 sm:h-4" />}
                 <span className="ml-1 hidden sm:inline text-xs">{copied ? 'Copied' : 'Copy'}</span>
@@ -170,7 +164,7 @@ export default function ChatMessageComponent({
                   className={`h-7 sm:h-8 px-1.5 sm:px-2 text-xs border border-transparent ${
                     message.saved
                       ? 'text-green-600 cursor-not-allowed'
-                      : 'text-gray-500 hover:text-gray-700 hover:bg-white hover:shadow-sm hover:border-gray-200'
+                      : 'text-gray-500 hover:text-gray-700 hover:bg-learning-cream hover:shadow-sm hover:border-gray-200'
                   }`}
                 >
                   {saving ? (
@@ -192,7 +186,7 @@ export default function ChatMessageComponent({
                   size="sm"
                   onClick={handleCreateSubBranch}
                   title="Create sub-branch from this response"
-                  className="h-7 sm:h-8 px-1.5 sm:px-2 text-primary-600 hover:text-primary-700 hover:bg-white hover:shadow-sm text-xs border border-transparent hover:border-primary-200"
+                  className="h-7 sm:h-8 px-1.5 sm:px-2 text-primary-600 hover:text-primary-700 hover:bg-learning-cream hover:shadow-sm text-xs border border-transparent hover:border-primary-200"
                 >
                   <GitBranch className="w-3 h-3 sm:w-4 sm:h-4" />
                   <span className="ml-1 hidden sm:inline text-xs">Branch</span>
