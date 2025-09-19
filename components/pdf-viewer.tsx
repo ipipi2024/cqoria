@@ -89,6 +89,9 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   const [iconPosition, setIconPosition] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isCreatingBranch, setIsCreatingBranch] = useState<boolean>(false);
   const [sidebarVisible, setSidebarVisible] = useState<boolean>(true);
+  const [pageInputValue, setPageInputValue] = useState<string>(currentPage.toString());
+  const [isEditingPage, setIsEditingPage] = useState<boolean>(false);
+  const pageInputRef = useRef<HTMLInputElement>(null);
 
   // Refs for touch/swipe handling and pinch zoom
   const touchStartX = useRef<number>(0);
@@ -407,6 +410,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   const goToPage = useCallback((page: number) => {
     if (page >= 1 && page <= (numPages || 1)) {
       setCurrentPage(page);
+      setPageInputValue(page.toString());
       onPageChange?.(page);
       saveProgress(page);
     }
@@ -415,6 +419,44 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   // Navigation functions
   const goToPrevPage = useCallback(() => goToPage(currentPage - 1), [goToPage, currentPage]);
   const goToNextPage = useCallback(() => goToPage(currentPage + 1), [goToPage, currentPage]);
+
+  // Page input functions
+  const handlePageInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setPageInputValue(e.target.value);
+  };
+
+  const handlePageInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      handlePageInputSubmit();
+    } else if (e.key === 'Escape') {
+      setIsEditingPage(false);
+      setPageInputValue(currentPage.toString());
+    }
+  };
+
+  const handlePageInputSubmit = () => {
+    const pageNum = parseInt(pageInputValue);
+    if (!isNaN(pageNum) && pageNum >= 1 && pageNum <= (numPages || 1)) {
+      goToPage(pageNum);
+    } else {
+      setPageInputValue(currentPage.toString());
+    }
+    setIsEditingPage(false);
+  };
+
+  const handlePageInputBlur = () => {
+    handlePageInputSubmit();
+  };
+
+  const handlePageDisplayClick = () => {
+    setIsEditingPage(true);
+    setTimeout(() => {
+      if (pageInputRef.current) {
+        pageInputRef.current.focus();
+        pageInputRef.current.select();
+      }
+    }, 0);
+  };
 
   // Zoom functions with state saving
   const zoomIn = useCallback(() => {
@@ -614,7 +656,8 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Only handle navigation if no input element is focused
       if (document.activeElement?.tagName === 'INPUT' ||
-          document.activeElement?.tagName === 'TEXTAREA') {
+          document.activeElement?.tagName === 'TEXTAREA' ||
+          isEditingPage) {
         return;
       }
 
@@ -653,7 +696,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [goToPrevPage, goToNextPage, goToPage, numPages, zoomIn, zoomOut]);
+  }, [goToPrevPage, goToNextPage, goToPage, numPages, zoomIn, zoomOut, isEditingPage]);
 
   if (error) {
     return (
@@ -713,9 +756,29 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
             >
               <ChevronLeft className="w-4 h-4" />
             </Button>
-            <Caption className="text-gray-600 text-xs sm:text-sm min-w-[2.5rem] sm:min-w-[3rem] text-center">
-              {currentPage}/{numPages || '?'}
-            </Caption>
+            <div className="text-gray-600 text-xs sm:text-sm min-w-[2.5rem] sm:min-w-[3rem] text-center">
+              {isEditingPage ? (
+                <input
+                  ref={pageInputRef}
+                  type="text"
+                  value={pageInputValue}
+                  onChange={handlePageInputChange}
+                  onKeyDown={handlePageInputKeyDown}
+                  onBlur={handlePageInputBlur}
+                  className="bg-transparent border-b border-gray-400 text-center w-8 text-xs sm:text-sm focus:outline-none focus:border-blue-500"
+                  style={{ fontSize: 'inherit' }}
+                />
+              ) : (
+                <span
+                  onClick={handlePageDisplayClick}
+                  className="cursor-pointer hover:text-blue-600 hover:underline"
+                  title="Click to edit page number"
+                >
+                  {currentPage}
+                </span>
+              )}
+              <span className="text-gray-400">/{numPages || '?'}</span>
+            </div>
             <Button
               variant="ghost"
               size="icon-sm"
