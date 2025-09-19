@@ -49,10 +49,32 @@ interface PDFViewerProps {
 
 export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   const router = useRouter();
+
+  // Helper function to get stored view state
+  const getStoredViewState = () => {
+    if (typeof window === 'undefined') return { scale: 1.0, scrollTop: 0 };
+
+    try {
+      const stored = sessionStorage.getItem(`book-view-${book.id}`);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        return {
+          scale: parsed.scale || 1.0,
+          scrollTop: parsed.scrollTop || 0
+        };
+      }
+    } catch (error) {
+      console.warn('Error reading stored view state:', error);
+    }
+    return { scale: 1.0, scrollTop: 0 };
+  };
+
+  // Initialize state with stored values
+  const initialViewState = getStoredViewState();
   const [currentPage, setCurrentPage] = useState<number>(book.currentPage || 1);
   const [numPages, setNumPages] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [scale, setScale] = useState<number>(1.0);
+  const [scale, setScale] = useState<number>(initialViewState.scale);
   const [highlights, setHighlights] = useState<Highlight[]>(
     (book.highlights || []).map(h => ({
       ...h,
@@ -78,6 +100,49 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   const isTextSelecting = useRef<boolean>(false);
   const longPressTimer = useRef<NodeJS.Timeout | null>(null);
   const hasActiveSelection = useRef<boolean>(false);
+
+  // Helper function to save view state
+  const saveViewState = useCallback(() => {
+    if (typeof window === 'undefined' || !containerRef.current) return;
+
+    try {
+      const viewState = {
+        scale,
+        scrollTop: containerRef.current.scrollTop,
+        timestamp: Date.now()
+      };
+      sessionStorage.setItem(`book-view-${book.id}`, JSON.stringify(viewState));
+    } catch (error) {
+      console.warn('Error saving view state:', error);
+    }
+  }, [book.id, scale]);
+
+  // Throttled version for scroll events
+  const scrollSaveTimeout = useRef<NodeJS.Timeout | null>(null);
+  const saveViewStateThrottled = useCallback(() => {
+    // Use a timeout to throttle saves during scrolling
+    if (!containerRef.current) return;
+
+    if (scrollSaveTimeout.current) {
+      clearTimeout(scrollSaveTimeout.current);
+    }
+    scrollSaveTimeout.current = setTimeout(saveViewState, 200);
+  }, [saveViewState]);
+
+  // Helper function to restore scroll position
+  const restoreScrollPosition = useCallback(() => {
+    if (typeof window === 'undefined' || !containerRef.current) return;
+
+    const stored = getStoredViewState();
+    if (stored.scrollTop > 0) {
+      // Delay restoration to ensure PDF is rendered
+      setTimeout(() => {
+        if (containerRef.current) {
+          containerRef.current.scrollTop = stored.scrollTop;
+        }
+      }, 100);
+    }
+  }, []);
 
   // Debug component initialization
   // Load branches for the book
@@ -127,17 +192,37 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
       // No need to force re-render - percentage-based positioning handles it automatically
     };
 
-    window.addEventListener('orientationchange', handleOrientationChange);
+    // Save view state before leaving page
+    const handleBeforeUnload = () => {
+      saveViewState();
+    };
 
-    // Clean up long press timer on unmount
+    window.addEventListener('orientationchange', handleOrientationChange);
+    window.addEventListener('beforeunload', handleBeforeUnload);
+
+    // Clean up timers on unmount
     return () => {
       if (longPressTimer.current) {
         clearTimeout(longPressTimer.current);
         longPressTimer.current = null;
       }
+      if (scrollSaveTimeout.current) {
+        clearTimeout(scrollSaveTimeout.current);
+        scrollSaveTimeout.current = null;
+      }
+      // Save state when component unmounts (e.g., navigating to branch)
+      saveViewState();
       window.removeEventListener('orientationchange', handleOrientationChange);
+      window.removeEventListener('beforeunload', handleBeforeUnload);
     };
-  }, [book.id, book.fileUrl, book.fileType, book.currentPage, loadBranches]);
+  }, [book.id, book.fileUrl, book.fileType, book.currentPage, loadBranches, saveViewState]);
+
+  // Restore scroll position after PDF loads
+  useEffect(() => {
+    if (numPages) {
+      restoreScrollPosition();
+    }
+  }, [numPages, restoreScrollPosition]);
 
   // Handle text selection
   const handleTextSelected = (selection: TextSelection, selectionRect?: DOMRect) => {
@@ -298,12 +383,31 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   const goToPrevPage = useCallback(() => goToPage(currentPage - 1), [goToPage, currentPage]);
   const goToNextPage = useCallback(() => goToPage(currentPage + 1), [goToPage, currentPage]);
 
-  // Zoom functions
-  const zoomIn = useCallback(() => setScale(prev => Math.min(prev + 0.25, 3.0)), []);
-  const zoomOut = useCallback(() => setScale(prev => Math.max(prev - 0.25, 0.5)), []);
+  // Zoom functions with state saving
+  const zoomIn = useCallback(() => {
+    setScale(prev => {
+      const newScale = Math.min(prev + 0.25, 3.0);
+      // Save state after zoom change
+      setTimeout(saveViewState, 50);
+      return newScale;
+    });
+  }, [saveViewState]);
+
+  const zoomOut = useCallback(() => {
+    setScale(prev => {
+      const newScale = Math.max(prev - 0.25, 0.5);
+      // Save state after zoom change
+      setTimeout(saveViewState, 50);
+      return newScale;
+    });
+  }, [saveViewState]);
+
   const setZoomScale = useCallback((newScale: number) => {
-    setScale(Math.min(Math.max(newScale, 0.5), 3.0));
-  }, []);
+    const finalScale = Math.min(Math.max(newScale, 0.5), 3.0);
+    setScale(finalScale);
+    // Save state after zoom change
+    setTimeout(saveViewState, 50);
+  }, [saveViewState]);
 
   // Helper function to calculate distance between two touch points
   const getDistance = (touch1: React.Touch, touch2: React.Touch) => {
@@ -630,6 +734,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
+          onScroll={saveViewStateThrottled}
           style={{ touchAction: 'pan-y pinch-zoom' }}
         >
           <div className="flex justify-center p-2 sm:p-4 min-h-full">
