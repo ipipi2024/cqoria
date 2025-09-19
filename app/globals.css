@@ -212,4 +212,41 @@
     margin: 1rem;
     max-height: calc(100vh - 2rem);
   }
+
+  /* Smooth transitions for orientation changes */
+  .pdf-container {
+    transition: width 0.3s ease-in-out, height 0.3s ease-in-out;
+  }
+
+  /* Ensure PDF page scales properly on orientation change */
+  .react-pdf__Page {
+    transition: width 0.3s ease-in-out, height 0.3s ease-in-out;
+  }
+}
+
+/* Orientation-specific adjustments */
+@media screen and (orientation: landscape) and (max-width: 768px) {
+  /* Adjust highlight positioning for landscape mobile */
+  .branching-icon {
+    transition: all 0.3s ease-in-out;
+  }
+
+  /* Ensure popover stays within landscape viewport */
+  .highlight-popover {
+    max-width: calc(100vw - 2rem);
+    max-height: calc(100vh - 2rem);
+  }
+}
+
+@media screen and (orientation: portrait) and (max-width: 768px) {
+  /* Adjust highlight positioning for portrait mobile */
+  .branching-icon {
+    transition: all 0.3s ease-in-out;
+  }
+
+  /* Ensure popover stays within portrait viewport */
+  .highlight-popover {
+    max-width: calc(100vw - 2rem);
+    max-height: calc(100vh - 2rem);
+  }
 }

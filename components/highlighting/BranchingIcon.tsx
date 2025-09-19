@@ -11,11 +11,38 @@ interface BranchingIconProps {
 
 export default function BranchingIcon({ position, onClick, onClickOutside }: BranchingIconProps) {
   const [isVisible, setIsVisible] = useState(false);
+  const [viewportDimensions, setViewportDimensions] = useState({
+    width: typeof window !== 'undefined' ? window.innerWidth : 1200,
+    height: typeof window !== 'undefined' ? window.innerHeight : 800
+  });
 
   useEffect(() => {
     // Fade in animation
     const timer = setTimeout(() => setIsVisible(true), 50);
     return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    const updateViewportDimensions = () => {
+      if (typeof window !== 'undefined') {
+        setViewportDimensions({
+          width: window.innerWidth,
+          height: window.innerHeight
+        });
+      }
+    };
+
+    // Update viewport dimensions on resize and orientation change
+    window.addEventListener('resize', updateViewportDimensions);
+    window.addEventListener('orientationchange', () => {
+      // Delay to allow viewport to settle after orientation change
+      setTimeout(updateViewportDimensions, 150);
+    });
+
+    return () => {
+      window.removeEventListener('resize', updateViewportDimensions);
+      window.removeEventListener('orientationchange', updateViewportDimensions);
+    };
   }, []);
 
   useEffect(() => {
@@ -38,9 +65,8 @@ export default function BranchingIcon({ position, onClick, onClickOutside }: Bra
   const iconSize = 24; // Match LLM response button size (h-6 w-6)
   const padding = 8;
 
-  // Ensure icon stays within viewport
-  const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : 1200;
-  const viewportHeight = typeof window !== 'undefined' ? window.innerHeight : 800;
+  // Use dynamic viewport dimensions that update on orientation change
+  const { width: viewportWidth, height: viewportHeight } = viewportDimensions;
 
   // Position is already relative to viewport from getBoundingClientRect()
   // Don't add scroll offset since we're using position: fixed

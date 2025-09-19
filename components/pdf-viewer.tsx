@@ -111,12 +111,31 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
     });
     loadBranches();
 
+    // Handle orientation changes on mobile
+    const handleOrientationChange = () => {
+      // Clear any active text selections and UI elements on orientation change
+      // to prevent positioning issues
+      setTimeout(() => {
+        handleClearSelection();
+        // Clear any browser text selection
+        if (window.getSelection) {
+          const selection = window.getSelection();
+          if (selection) {
+            selection.removeAllRanges();
+          }
+        }
+      }, 200); // Delay to allow viewport to settle
+    };
+
+    window.addEventListener('orientationchange', handleOrientationChange);
+
     // Clean up long press timer on unmount
     return () => {
       if (longPressTimer.current) {
         clearTimeout(longPressTimer.current);
         longPressTimer.current = null;
       }
+      window.removeEventListener('orientationchange', handleOrientationChange);
     };
   }, [book.id, book.fileUrl, book.fileType, book.currentPage, loadBranches]);
 

@@ -45,7 +45,15 @@ export default function PDFDocument({
     updatePageWidth();
     if (typeof window !== 'undefined') {
       window.addEventListener('resize', updatePageWidth);
-      return () => window.removeEventListener('resize', updatePageWidth);
+      // Add orientation change listener for mobile devices
+      window.addEventListener('orientationchange', () => {
+        // Delay to allow viewport to settle after orientation change
+        setTimeout(updatePageWidth, 150);
+      });
+      return () => {
+        window.removeEventListener('resize', updatePageWidth);
+        window.removeEventListener('orientationchange', updatePageWidth);
+      };
     }
   }, []);
 
