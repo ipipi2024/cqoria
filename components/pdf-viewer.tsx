@@ -25,6 +25,7 @@ import { buildBranchTree, QueryBranchData } from '@/lib/utils/branch-tree';
 import { Button } from '@/components/ui/button';
 import { H1, BodyText, Caption } from '@/components/ui/typography';
 import BranchCreationSkeleton from '@/components/ui/BranchCreationSkeleton';
+import { shouldSidebarBeOpenByDefault } from '@/lib/utils/device-detection';
 
 // Dynamically import the entire PDF viewer component to avoid SSR issues
 const PDFDocument = dynamic(
@@ -88,7 +89,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   const [showBranchingIcon, setShowBranchingIcon] = useState<boolean>(false);
   const [iconPosition, setIconPosition] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isCreatingBranch, setIsCreatingBranch] = useState<boolean>(false);
-  const [sidebarVisible, setSidebarVisible] = useState<boolean>(true);
+  const [sidebarVisible, setSidebarVisible] = useState<boolean>(shouldSidebarBeOpenByDefault());
   const [pageInputValue, setPageInputValue] = useState<string>(currentPage.toString());
   const [isEditingPage, setIsEditingPage] = useState<boolean>(false);
   const pageInputRef = useRef<HTMLInputElement>(null);
