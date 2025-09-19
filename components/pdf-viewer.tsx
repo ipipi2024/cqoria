@@ -741,19 +741,17 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
       {/* Consolidated Header */}
       <div className="reading-header">
         <div className="flex items-center justify-between max-w-7xl mx-auto py-1">
-          {/* Left section: Back + Book info */}
-          <div className="flex items-center space-x-2 min-w-0 flex-1">
+          {/* Left section: Back button */}
+          <div className="flex items-center">
             <Button variant="ghost" size="icon-sm" asChild>
               <Link href="/books" title="Back to Library">
                 <ArrowLeft className="w-4 h-4" />
               </Link>
             </Button>
-
           </div>
 
-          {/* Right section: Navigation + Tools + Zoom */}
+          {/* Center section: Navigation controls */}
           <div className="flex items-center space-x-1 sm:space-x-2">
-            {/* Navigation controls */}
             <Button
               variant="ghost"
               size="icon-sm"
@@ -795,22 +793,22 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
             >
               <ChevronRight className="w-4 h-4" />
             </Button>
+          </div>
 
+          {/* Right section: Zoom controls and Sidebar toggle */}
+          <div className="flex items-center space-x-1 sm:space-x-2">
             {/* Zoom controls */}
-            <div className="flex items-center space-x-1">
-              <Button variant="ghost" size="icon-sm" onClick={zoomOut} title="Zoom out">
-                <ZoomOut className="w-4 h-4" />
-              </Button>
-              <Caption className="text-gray-600 min-w-[2.5rem] text-center text-xs sm:text-sm">
-                {Math.round(scale * 100)}%
-              </Caption>
-              <Button variant="ghost" size="icon-sm" onClick={zoomIn} title="Zoom in">
-                <ZoomIn className="w-4 h-4" />
-              </Button>
-            </div>
+            <Button variant="ghost" size="icon-sm" onClick={zoomOut} title="Zoom out">
+              <ZoomOut className="w-4 h-4" />
+            </Button>
+            <Caption className="text-gray-600 min-w-[2.5rem] text-center text-xs sm:text-sm">
+              {Math.round(scale * 100)}%
+            </Caption>
+            <Button variant="ghost" size="icon-sm" onClick={zoomIn} title="Zoom in">
+              <ZoomIn className="w-4 h-4" />
+            </Button>
 
-
-            {/* Sidebar toggle - show on all screen sizes */}
+            {/* Sidebar toggle */}
             <Button
               variant="outline"
               size="icon-sm"
