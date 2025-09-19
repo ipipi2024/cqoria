@@ -27,7 +27,7 @@ export default function BookUpload({ onUploadSuccess }: BookUploadProps) {
     author: '',
   });
 
-  const handleFileSelection = useCallback((file: File) => {
+  const handleFileSelection = useCallback(async (file: File) => {
     setError(null);
     setSuccess(false);
 
@@ -42,13 +42,31 @@ export default function BookUpload({ onUploadSuccess }: BookUploadProps) {
     }
 
     setSelectedFile(file);
-    
-    // Auto-fill title from filename if empty
-    if (!formData.title) {
-      const fileName = file.name.replace(/\.pdf$/i, '');
-      setFormData(prev => ({ ...prev, title: fileName }));
+
+    // Extract PDF metadata for auto-filling title and author
+    try {
+      const metadata = await FirebaseChunkedUploader.extractPDFMetadata(file);
+
+      // Auto-fill title if empty and we have metadata or filename
+      if (!formData.title) {
+        const titleToUse = metadata.title !== 'Unknown Author' ? metadata.title : file.name.replace(/\.pdf$/i, '');
+        setFormData(prev => ({ ...prev, title: titleToUse }));
+      }
+
+      // Auto-fill author if empty and we have metadata author (not the default "Unknown Author")
+      if (!formData.author && metadata.author && metadata.author !== 'Unknown Author') {
+        setFormData(prev => ({ ...prev, author: metadata.author }));
+      }
+    } catch (error) {
+      console.warn('Could not extract PDF metadata, using filename for title:', error);
+
+      // Fallback: auto-fill title from filename if empty
+      if (!formData.title) {
+        const fileName = file.name.replace(/\.pdf$/i, '');
+        setFormData(prev => ({ ...prev, title: fileName }));
+      }
     }
-  }, [formData.title]);
+  }, [formData.title, formData.author]);
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();

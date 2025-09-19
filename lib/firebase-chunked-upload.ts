@@ -41,6 +41,32 @@ export class FirebaseChunkedUploader {
   private isPaused = false;
   private isCompleted = false;
 
+  // Static method for extracting metadata without upload
+  static async extractPDFMetadata(file: File, providedTitle?: string, providedAuthor?: string) {
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdfDoc = await PDFDocument.load(arrayBuffer);
+
+      const totalPages = pdfDoc.getPageCount();
+
+      // Try to extract metadata
+      const metadata = {
+        title: pdfDoc.getTitle() || providedTitle || file.name.replace(/\.pdf$/i, ''),
+        author: pdfDoc.getAuthor() || providedAuthor || 'Unknown Author',
+      };
+
+      return {
+        totalPages,
+        title: metadata.title,
+        author: metadata.author,
+        isValid: true
+      };
+    } catch (error) {
+      console.error('Error extracting PDF metadata:', error);
+      throw new Error('Invalid PDF file or corrupted');
+    }
+  }
+
   async extractPDFMetadata(file: File, providedTitle?: string, providedAuthor?: string) {
     try {
       const arrayBuffer = await file.arrayBuffer();
