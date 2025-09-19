@@ -740,9 +740,9 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
       <div className="min-h-screen bg-learning-cream">
       {/* Consolidated Header */}
       <div className="reading-header">
-        <div className="flex items-center justify-between max-w-7xl mx-auto py-1">
-          {/* Left section: Back button */}
-          <div className="flex items-center">
+        <div className="grid grid-cols-4 items-center max-w-7xl mx-auto py-1 gap-4">
+          {/* Section 1: Back button */}
+          <div className="flex justify-start">
             <Button variant="ghost" size="icon-sm" asChild>
               <Link href="/books" title="Back to Library">
                 <ArrowLeft className="w-4 h-4" />
@@ -750,8 +750,8 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
             </Button>
           </div>
 
-          {/* Center section: Navigation controls */}
-          <div className="flex items-center space-x-1 sm:space-x-2">
+          {/* Section 2: Navigation controls */}
+          <div className="flex items-center justify-center space-x-1 sm:space-x-2">
             <Button
               variant="ghost"
               size="icon-sm"
@@ -795,9 +795,8 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
             </Button>
           </div>
 
-          {/* Right section: Zoom controls and Sidebar toggle */}
-          <div className="flex items-center space-x-1 sm:space-x-2">
-            {/* Zoom controls */}
+          {/* Section 3: Zoom controls */}
+          <div className="flex items-center justify-center space-x-1 sm:space-x-2">
             <Button variant="ghost" size="icon-sm" onClick={zoomOut} title="Zoom out">
               <ZoomOut className="w-4 h-4" />
             </Button>
@@ -807,8 +806,10 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
             <Button variant="ghost" size="icon-sm" onClick={zoomIn} title="Zoom in">
               <ZoomIn className="w-4 h-4" />
             </Button>
+          </div>
 
-            {/* Sidebar toggle */}
+          {/* Section 4: Sidebar toggle */}
+          <div className="flex justify-end">
             <Button
               variant="outline"
               size="icon-sm"
