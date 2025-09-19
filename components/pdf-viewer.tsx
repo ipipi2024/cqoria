@@ -100,6 +100,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   const isTextSelecting = useRef<boolean>(false);
   const longPressTimer = useRef<NodeJS.Timeout | null>(null);
   const hasActiveSelection = useRef<boolean>(false);
+  const hasRestoredState = useRef<boolean>(false);
 
   // Helper function to save view state
   const saveViewState = useCallback(() => {
@@ -135,12 +136,27 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
 
     const stored = getStoredViewState();
     if (stored.scrollTop > 0) {
-      // Delay restoration to ensure PDF is rendered
-      setTimeout(() => {
-        if (containerRef.current) {
-          containerRef.current.scrollTop = stored.scrollTop;
+      // Wait for PDF to be fully rendered at the correct scale
+      // Use multiple checks to ensure proper restoration
+      let attempts = 0;
+      const maxAttempts = 10;
+
+      const tryRestore = () => {
+        attempts++;
+        if (containerRef.current && attempts <= maxAttempts) {
+          // Check if content is actually rendered by looking for PDF elements
+          const pdfContent = containerRef.current.querySelector('[data-pdf-container]');
+          if (pdfContent) {
+            containerRef.current.scrollTop = stored.scrollTop;
+          } else if (attempts < maxAttempts) {
+            // Content not ready yet, try again
+            setTimeout(tryRestore, 100);
+          }
         }
-      }, 100);
+      };
+
+      // Start restoration attempts after initial delay
+      setTimeout(tryRestore, 200);
     }
   }, []);
 
@@ -217,12 +233,16 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
     };
   }, [book.id, book.fileUrl, book.fileType, book.currentPage, loadBranches, saveViewState]);
 
-  // Restore scroll position after PDF loads
+  // Restore scroll position after PDF loads and scale is applied (only once)
   useEffect(() => {
-    if (numPages) {
-      restoreScrollPosition();
+    if (numPages && scale > 0 && !hasRestoredState.current) {
+      hasRestoredState.current = true;
+      // Add extra delay to ensure scale is fully applied to DOM
+      setTimeout(() => {
+        restoreScrollPosition();
+      }, 500);
     }
-  }, [numPages, restoreScrollPosition]);
+  }, [numPages, scale, restoreScrollPosition]);
 
   // Handle text selection
   const handleTextSelected = (selection: TextSelection, selectionRect?: DOMRect) => {
