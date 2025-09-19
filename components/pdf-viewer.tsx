@@ -740,7 +740,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
       <div className="min-h-screen bg-learning-cream">
       {/* Consolidated Header */}
       <div className="reading-header">
-        <div className="flex items-center justify-between max-w-7xl mx-auto py-3">
+        <div className="flex items-center justify-between max-w-7xl mx-auto py-1">
           {/* Left section: Back + Book info */}
           <div className="flex items-center space-x-2 min-w-0 flex-1">
             <Button variant="ghost" size="icon-sm" asChild>
@@ -749,12 +749,6 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
               </Link>
             </Button>
 
-            <div className="border-l border-gray-300 pl-2 md:pl-4 min-w-0 flex-1">
-              <H1 className="portrait:hidden landscape:block sm:block font-semibold text-gray-800 truncate max-w-[120px] sm:max-w-[200px] lg:max-w-md text-base lg:text-lg" title={book.title}>
-                {book.title}
-              </H1>
-              <Caption color="secondary" className="portrait:hidden landscape:block sm:block truncate max-w-[120px] sm:max-w-[200px] lg:max-w-md">{book.author}</Caption>
-            </div>
           </div>
 
           {/* Right section: Navigation + Tools + Zoom */}
@@ -831,7 +825,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
       </div>
 
       {/* Main Content Area */}
-      <div className="flex flex-1 h-[calc(100vh-100px)] relative">
+      <div className="flex flex-1 h-[calc(100vh-60px)] relative">
         {/* PDF Container */}
         <div
           ref={containerRef}
