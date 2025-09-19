@@ -111,24 +111,20 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
     });
     loadBranches();
 
-    // Handle orientation changes on mobile
+    // Handle orientation changes on mobile - optimized for speed
     const handleOrientationChange = () => {
-      // Clear any active text selections and UI elements on orientation change
-      // to prevent positioning issues
-      setTimeout(() => {
-        handleClearSelection();
-        // Clear any browser text selection
-        if (window.getSelection) {
-          const selection = window.getSelection();
-          if (selection) {
-            selection.removeAllRanges();
-          }
-        }
+      // Immediately clear active selections without delay
+      handleClearSelection();
 
-        // Force re-render of highlights by updating state
-        // This ensures highlights recalculate their positions
-        setHighlights(prev => [...prev]);
-      }, 200); // Delay to allow viewport to settle
+      // Clear browser text selection immediately
+      if (window.getSelection) {
+        const selection = window.getSelection();
+        if (selection) {
+          selection.removeAllRanges();
+        }
+      }
+
+      // No need to force re-render - percentage-based positioning handles it automatically
     };
 
     window.addEventListener('orientationchange', handleOrientationChange);

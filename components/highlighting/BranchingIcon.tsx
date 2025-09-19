@@ -35,8 +35,8 @@ export default function BranchingIcon({ position, onClick, onClickOutside }: Bra
     // Update viewport dimensions on resize and orientation change
     window.addEventListener('resize', updateViewportDimensions);
     window.addEventListener('orientationchange', () => {
-      // Delay to allow viewport to settle after orientation change
-      setTimeout(updateViewportDimensions, 150);
+      // Use requestAnimationFrame for immediate, smooth updates
+      requestAnimationFrame(updateViewportDimensions);
     });
 
     return () => {

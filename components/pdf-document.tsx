@@ -36,6 +36,8 @@ export default function PDFDocument({
   const pageRef = useRef<HTMLDivElement>(null);
   const previousScale = useRef<number>(scale);
   const previousPageWidth = useRef<number | undefined>(pageWidth);
+  const orientationChanging = useRef<boolean>(false);
+  const rafId = useRef<number | null>(null);
 
   useEffect(() => {
     const updatePageWidth = () => {
@@ -45,17 +47,30 @@ export default function PDFDocument({
       }
     };
 
+    const handleOrientationChange = () => {
+      orientationChanging.current = true;
+
+      // Use requestAnimationFrame for immediate, smooth updates
+      if (rafId.current) cancelAnimationFrame(rafId.current);
+
+      rafId.current = requestAnimationFrame(() => {
+        updatePageWidth();
+        // Reset flag after a short delay
+        setTimeout(() => {
+          orientationChanging.current = false;
+        }, 100);
+      });
+    };
+
     updatePageWidth();
     if (typeof window !== 'undefined') {
       window.addEventListener('resize', updatePageWidth);
-      // Add orientation change listener for mobile devices
-      window.addEventListener('orientationchange', () => {
-        // Delay to allow viewport to settle after orientation change
-        setTimeout(updatePageWidth, 150);
-      });
+      window.addEventListener('orientationchange', handleOrientationChange);
+
       return () => {
         window.removeEventListener('resize', updatePageWidth);
-        window.removeEventListener('orientationchange', updatePageWidth);
+        window.removeEventListener('orientationchange', handleOrientationChange);
+        if (rafId.current) cancelAnimationFrame(rafId.current);
       };
     }
   }, []);
@@ -67,35 +82,9 @@ export default function PDFDocument({
       return;
     }
 
-    // Force recalculation if page width changed (orientation change)
-    const pageWidthChanged = previousPageWidth.current !== pageWidth;
-
-    if (pageWidthChanged && pageRef.current) {
-      // Wait for page to stabilize after orientation change
-      const timer = setTimeout(() => {
-        const pageElement = pageRef.current?.querySelector('.react-pdf__Page');
-        if (pageElement) {
-
-          // Recalculate highlights based on new page dimensions
-          const recalculatedHighlights = highlights.map(highlight => {
-            // If we stored relative positions, we could recalculate here
-            // For now, just mark for re-render
-            return {
-              ...highlight,
-              // Force re-render by creating new object reference
-              position: { ...highlight.position }
-            };
-          });
-
-          setAdjustedHighlights(recalculatedHighlights);
-        }
-      }, 300);
-
-      return () => clearTimeout(timer);
-    } else {
-      setAdjustedHighlights(highlights);
-    }
-
+    // Always use highlights as-is since we're using percentage-based positioning
+    // The percentage calculations will handle orientation changes automatically
+    setAdjustedHighlights(highlights);
     previousScale.current = scale;
     previousPageWidth.current = pageWidth;
   }, [highlights, scale, pageWidth]);
@@ -195,8 +184,8 @@ export default function PDFDocument({
     };
   }, [handleSelectionComplete]);
 
-  // Render highlight overlays
-  const renderHighlights = () => {
+  // Render highlight overlays with optimized positioning
+  const renderHighlights = useCallback(() => {
     if (!pageRef.current) return null;
 
     const pageElement = pageRef.current.querySelector('.react-pdf__Page');
@@ -209,43 +198,50 @@ export default function PDFDocument({
       .filter(highlight => highlight.page === currentPage)
       .map((highlight, index) => {
         // Check if positions are stored as percentages (new format) or pixels (old format)
-        // Percentage-based positions will be between 0-100, pixel positions are usually much larger
         const isPercentageBased = highlight.position.x <= 100 && highlight.position.y <= 100 &&
                                   highlight.position.width <= 100 && highlight.position.height <= 100;
 
-        let left, top, width, height;
+        let style: React.CSSProperties;
 
         if (isPercentageBased) {
-          // Convert percentage-based positions to current pixel coordinates
-          left = (highlight.position.x / 100) * pageRect.width;
-          top = (highlight.position.y / 100) * pageRect.height;
-          width = (highlight.position.width / 100) * pageRect.width;
-          height = (highlight.position.height / 100) * pageRect.height;
+          // Use CSS percentage positioning for smooth, hardware-accelerated transitions
+          style = {
+            left: `${highlight.position.x}%`,
+            top: `${highlight.position.y}%`,
+            width: `${highlight.position.width}%`,
+            height: `${highlight.position.height}%`,
+            transform: `translate(${pageRect.left - containerRect.left}px, ${pageRect.top - containerRect.top}px)`,
+            backgroundColor: highlight.color || '#ffff00',
+            opacity: 0.3,
+            borderRadius: '2px',
+          };
         } else {
-          // Legacy pixel-based positions (scaled by current scale)
-          left = highlight.position.x * scale;
-          top = highlight.position.y * scale;
-          width = highlight.position.width * scale;
-          height = highlight.position.height * scale;
+          // Legacy pixel-based positions
+          const left = highlight.position.x * scale;
+          const top = highlight.position.y * scale;
+          const width = highlight.position.width * scale;
+          const height = highlight.position.height * scale;
+
+          style = {
+            left: left + (pageRect.left - containerRect.left),
+            top: top + (pageRect.top - containerRect.top),
+            width,
+            height,
+            backgroundColor: highlight.color || '#ffff00',
+            opacity: 0.3,
+            borderRadius: '2px',
+          };
         }
 
         return (
           <div
             key={highlight._id || index}
-            className="absolute pointer-events-none transition-all duration-300 ease-in-out"
-            style={{
-              left: left + (pageRect.left - containerRect.left),
-              top: top + (pageRect.top - containerRect.top),
-              width,
-              height,
-              backgroundColor: highlight.color || '#ffff00',
-              opacity: 0.3,
-              borderRadius: '2px',
-            }}
+            className="absolute pointer-events-none highlight-overlay orientation-transition"
+            style={style}
           />
         );
       });
-  };
+  }, [adjustedHighlights, currentPage, scale]);
 
   return (
     <Document
