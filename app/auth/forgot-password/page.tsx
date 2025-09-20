@@ -83,7 +83,7 @@ export default function ForgotPasswordPage() {
                     📧 Password reset link sent!
                   </BodyText>
                   <Text variant="body-sm" color="secondary">
-                    If an account with that email exists, we've sent you a password reset link.
+                    If an account with that email exists, we&apos;ve sent you a password reset link.
                   </Text>
                 </Card>
 

@@ -1,5 +1,6 @@
 // models/User.ts
 import mongoose from 'mongoose';
+import { IUser } from '@/types/user';
 
 const UserSchema = new mongoose.Schema({
   name: {
@@ -41,4 +42,4 @@ const UserSchema = new mongoose.Schema({
   timestamps: true,
 });
 
-export const User = mongoose.models.User || mongoose.model('User', UserSchema);
+export const User = mongoose.models.User || mongoose.model<IUser>('User', UserSchema);

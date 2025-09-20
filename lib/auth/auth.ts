@@ -5,6 +5,7 @@ import { MongoDBAdapter } from '@auth/mongodb-adapter';
 import clientPromise from './mongodb-client';
 import dbConnect from '../db/mongoose';
 import { User } from '@/models/User';
+import { IUser } from '@/types/user';
 import bcrypt from 'bcrypt';
 
 export const authOptions: NextAuthOptions = {
@@ -24,7 +25,7 @@ export const authOptions: NextAuthOptions = {
         try {
           await dbConnect();
 
-          const user = await User.findOne({ email: credentials.email }).lean();
+          const user = await User.findOne({ email: credentials.email }).lean() as IUser | null;
 
           if (!user || !user.password) {
             return null;
@@ -82,7 +83,6 @@ export const authOptions: NextAuthOptions = {
   },
   pages: {
     signIn: '/auth/signin',
-    signUp: '/auth/signup',
     error: '/auth/error',
   },
   session: {
