@@ -132,6 +132,14 @@ function SignInForm() {
 
             <div className="mt-component text-center">
               <BodyText color="secondary" className="text-sm">
+                <Link href="/auth/forgot-password" className="text-primary-600 hover:text-primary-700 font-medium">
+                  Forgot your password?
+                </Link>
+              </BodyText>
+            </div>
+
+            <div className="mt-component text-center">
+              <BodyText color="secondary" className="text-sm">
                 Don&apos;t have an account?{' '}
                 <Link href="/auth/signup" className="text-primary-600 hover:text-primary-700 font-medium">
                   Sign up
