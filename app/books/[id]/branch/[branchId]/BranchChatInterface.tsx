@@ -35,7 +35,7 @@ export default function BranchChatInterface({
         parentBranchId: currentBranchForPath.parentBranchId,
         highlightId: currentBranchForPath.highlightId,
         title: currentBranchForPath.title,
-        question: currentBranchForPath.question,
+        prompt: currentBranchForPath.prompt,
         chatHistory: currentBranchForPath.chatHistory.map(msg => ({
           ...msg,
           timestamp: new Date(msg.timestamp),
@@ -86,7 +86,7 @@ export default function BranchChatInterface({
           parentBranchId: currentBranch.parentBranchId,
           highlightId: currentBranch.highlightId,
           title: currentBranch.title,
-          question: currentBranch.question,
+          prompt: currentBranch.prompt,
           chatHistory: currentBranch.chatHistory.map(msg => ({
             ...msg,
             timestamp: new Date(msg.timestamp),

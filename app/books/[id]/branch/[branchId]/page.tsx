@@ -14,7 +14,7 @@ interface BranchWithIds {
   parentBranchId?: { toString(): string };
   highlightId?: { toString(): string };
   title: string;
-  question: string;
+  prompt: string;
   status: string;
   chatHistory: Array<ChatMessage & { id?: string }>;
   createdAt: Date;

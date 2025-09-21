@@ -81,7 +81,7 @@ export default async function BranchOverviewPage({
       parentBranchId?: { toString(): string };
       highlightId?: { toString(): string };
       title: string;
-      question: string;
+      prompt: string;
       status: string;
       chatHistory: Array<{ role: string; content: string; timestamp: Date; saved: boolean }>;
       createdAt: Date;

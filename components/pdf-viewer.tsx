@@ -10,7 +10,6 @@ import {
   ZoomIn,
   ZoomOut,
   GitBranch,
-  PanelRightOpen,
   PanelRightClose
 } from 'lucide-react';
 import Link from 'next/link';
@@ -19,11 +18,10 @@ import { BookResponse } from '@/types/book';
 import { TextSelection, Highlight } from '@/types/highlight';
 import HighlightPopover from './highlighting/HighlightPopover';
 import BranchingIcon from './highlighting/BranchingIcon';
-import QuickBranchAccess from './navigation/QuickBranchAccess';
 import BranchTree from './navigation/BranchTree';
 import { buildBranchTree, QueryBranchData } from '@/lib/utils/branch-tree';
 import { Button } from '@/components/ui/button';
-import { H1, BodyText, Caption } from '@/components/ui/typography';
+import { BodyText, Caption } from '@/components/ui/typography';
 import BranchCreationSkeleton from '@/components/ui/BranchCreationSkeleton';
 import { shouldSidebarBeOpenByDefault } from '@/lib/utils/device-detection';
 
@@ -182,7 +180,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
         containerRef.current.scrollTop = 0;
       }
     }
-  }, [currentPage, book.currentPage]);
+  }, [currentPage, book.currentPage, getStoredViewState]);
 
   // Debug component initialization
   // Load branches for the book
@@ -371,9 +369,9 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
 
 
   // Toggle sidebar visibility
-  const toggleSidebar = () => {
+  const toggleSidebar = useCallback(() => {
     setSidebarVisible(!sidebarVisible);
-  };
+  }, [sidebarVisible]);
 
   // Handle branch selection
   const handleBranchSelect = (branchId: string) => {
