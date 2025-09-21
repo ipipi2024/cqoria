@@ -96,7 +96,7 @@ export default async function BranchOverviewPage({
     parentBranchId: branch.parentBranchId?.toString() || null,
     highlightId: branch.highlightId?.toString(),
     title: branch.title,
-    question: branch.question,
+    prompt: branch.prompt,
     status: branch.status as 'active' | 'resolved' | 'archived',
     chatHistory: branch.chatHistory.map((msg) => ({
       role: msg.role as 'user' | 'assistant',

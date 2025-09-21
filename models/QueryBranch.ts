@@ -54,9 +54,18 @@ const QueryBranchSchema = new mongoose.Schema({
     required: true,
     trim: true,
   },
+  prompt: {
+    type: String,
+    required: function() {
+      return !this.question; // Only required if question doesn't exist
+    },
+    trim: true,
+  },
   question: {
     type: String,
-    required: true,
+    required: function() {
+      return !this.prompt; // Only required if prompt doesn't exist
+    },
     trim: true,
   },
   chatHistory: [ChatMessageSchema],

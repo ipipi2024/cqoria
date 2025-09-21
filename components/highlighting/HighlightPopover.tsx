@@ -1,42 +1,43 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { MessageSquare, X } from 'lucide-react';
 import { TextSelection } from '@/types/highlight';
 
 interface HighlightPopoverProps {
   selection: TextSelection | null;
-  onQuestionSelect: (question: string) => void;
+  onPromptSubmit: (prompt: string) => void;
   onClose: () => void;
   isVisible: boolean;
 }
 
 export default function HighlightPopover({
   selection,
-  onQuestionSelect,
+  onPromptSubmit,
   onClose,
   isVisible,
 }: HighlightPopoverProps) {
-  const [customQuestion, setCustomQuestion] = useState('');
+  const [promptContent, setPromptContent] = useState('');
 
-  const handleQuestionClick = (question: string) => {
-    onQuestionSelect(question);
-    onClose();
-    setCustomQuestion('');
-  };
+  // Initialize prompt with highlighted text when popover becomes visible
+  useEffect(() => {
+    if (isVisible && selection) {
+      setPromptContent(selection.text);
+    }
+  }, [isVisible, selection]);
 
-  const handleCustomQuestionSubmit = () => {
-    if (customQuestion.trim()) {
-      onQuestionSelect(customQuestion.trim());
+  const handlePromptSubmit = () => {
+    if (promptContent.trim()) {
+      onPromptSubmit(promptContent.trim());
       onClose();
-      setCustomQuestion('');
+      setPromptContent('');
     }
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      handleCustomQuestionSubmit();
+      handlePromptSubmit();
     }
   };
 
@@ -48,7 +49,7 @@ export default function HighlightPopover({
         <div className="p-4 border-b border-gray-200 flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <MessageSquare className="w-5 h-5 text-blue-500" />
-            <h3 className="font-semibold text-gray-800">Ask a Question</h3>
+            <h3 className="font-semibold text-gray-800">Create Branch</h3>
           </div>
           <button
             onClick={onClose}
@@ -59,42 +60,34 @@ export default function HighlightPopover({
         </div>
 
         <div className="p-4">
-          {/* Selected text preview */}
-          <div className="mb-4 p-3 bg-yellow-50 border-l-4 border-yellow-400 rounded">
-            <p className="text-sm text-gray-700 italic">
-              &quot;{selection.text.length > 150 ? `${selection.text.slice(0, 150)}...` : selection.text}&quot;
-            </p>
-          </div>
-
-
-          {/* Custom question input */}
+          {/* Prompt input with highlighted text */}
           <div className="mb-4">
             <h4 className="text-sm font-medium text-gray-700 mb-2">
-              Ask a question:
+              Content for discussion:
             </h4>
             <textarea
-              value={customQuestion}
-              onChange={(e) => setCustomQuestion(e.target.value)}
+              value={promptContent}
+              onChange={(e) => setPromptContent(e.target.value)}
               onKeyPress={handleKeyPress}
-              placeholder="Enter your question about this text..."
+              placeholder="This highlighted text will be sent to the AI. You can add your own question or instruction below it..."
               className="w-full p-3 border border-gray-300 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent touch-manipulation"
-              rows={3}
+              rows={6}
               style={{ fontSize: '16px' }} // Prevents zoom on iOS
             />
             <p className="text-xs text-gray-500 mt-1">
-              Press Enter to ask question, Shift+Enter for new line
+              The highlighted text is already included. Add your question or instruction, or submit as-is. Press Enter to create branch, Shift+Enter for new line.
             </p>
           </div>
 
           {/* Action buttons */}
           <div className="flex space-x-2">
             <button
-              onClick={handleCustomQuestionSubmit}
-              disabled={!customQuestion.trim()}
+              onClick={handlePromptSubmit}
+              disabled={!promptContent.trim()}
               className="flex-1 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 active:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors touch-manipulation"
               style={{ minHeight: '44px' }}
             >
-              Ask Question
+              Create Branch
             </button>
             <button
               onClick={onClose}

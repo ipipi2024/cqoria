@@ -97,7 +97,7 @@ function BranchNode({
                 {branch.title}
               </p>
               <p className="text-xs text-gray-500 truncate">
-                {branch.question}
+                {branch.prompt}
               </p>
             </div>
           </div>

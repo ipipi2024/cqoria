@@ -328,7 +328,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
         body: JSON.stringify({
           bookId: book.id,
           highlightId: highlightData.highlight._id,
-          question,
+          prompt: question,
           title: question.slice(0, 50) + (question.length > 50 ? '...' : ''),
         }),
       });
@@ -988,7 +988,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
       {/* Highlight Popover */}
       <HighlightPopover
         selection={selectedText}
-        onQuestionSelect={handleQuestionSelect}
+        onPromptSubmit={handleQuestionSelect}
         onClose={handleClearSelection}
         isVisible={showHighlightPopover}
       />

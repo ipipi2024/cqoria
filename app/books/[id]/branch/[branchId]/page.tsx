@@ -122,7 +122,7 @@ export default async function BranchChatPage({
     parentBranchId: branch.parentBranchId?.toString() || null,
     highlightId: branch.highlightId?.toString(),
     title: branch.title,
-    question: branch.question,
+    prompt: branch.prompt,
     status: branch.status as 'active' | 'resolved' | 'archived',
     chatHistory: branch.chatHistory.map((msg: ChatMessage & { id?: string }) => ({
       role: msg.role,

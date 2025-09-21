@@ -12,7 +12,7 @@ export interface QueryBranch {
   parentBranchId: string | null;
   highlightId?: string;
   title: string;
-  question: string;
+  prompt: string;
   chatHistory: ChatMessage[];
   status: 'active' | 'resolved' | 'archived';
   createdAt: Date;
@@ -23,7 +23,7 @@ export interface BranchCreationData {
   bookId: string;
   parentBranchId?: string;
   highlightId?: string;
-  question: string;
+  prompt: string;
   title?: string;
   contextResponse?: string; // Original response that user is branching from
 }

@@ -37,7 +37,7 @@ export default function BranchOverviewInterface({
   const filteredBranches = branchData.filter(branch => {
     const matchesSearch =
       branch.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      branch.question.toLowerCase().includes(searchTerm.toLowerCase());
+      branch.prompt.toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesStatus = statusFilter === 'all' || branch.status === statusFilter;
 

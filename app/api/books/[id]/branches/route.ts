@@ -56,7 +56,7 @@ export async function POST(
 
     const body: BranchCreationData = await request.json();
 
-    if (!body.question || !body.bookId) {
+    if (!body.prompt || !body.bookId) {
       return NextResponse.json(
         { error: 'Missing required fields' },
         { status: 400 }
@@ -66,8 +66,8 @@ export async function POST(
     await dbConnect();
     const resolvedParams = await params;
 
-    // Generate title from question if not provided
-    const title = body.title || body.question.slice(0, 50) + (body.question.length > 50 ? '...' : '');
+    // Generate title from prompt if not provided
+    const title = body.title || body.prompt.slice(0, 50) + (body.prompt.length > 50 ? '...' : '');
 
     // Get book details for context
     const book = await Book.findOne({
@@ -99,7 +99,7 @@ export async function POST(
       systemContent += ` The user is asking a follow-up question about this previous response: "${body.contextResponse}".`;
     }
 
-    systemContent += ` Please provide helpful, accurate information related to the user's question.`;
+    systemContent += ` Please provide helpful, accurate information related to the user's prompt.`;
 
     const contextMessages = [
       {
@@ -108,18 +108,18 @@ export async function POST(
       },
       {
         role: 'user' as const,
-        content: body.question
+        content: body.prompt
       }
     ];
 
     // Generate initial LLM response
     const llmResponse = await chatWithLLM(contextMessages);
 
-    // Create initial chat history with user question and assistant response
+    // Create initial chat history with user prompt and assistant response
     const initialChatHistory = [
       {
         role: 'user' as const,
-        content: body.question,
+        content: body.prompt,
         timestamp: new Date(),
         saved: false,
       },
@@ -137,7 +137,7 @@ export async function POST(
       parentBranchId: body.parentBranchId || null,
       highlightId: body.highlightId || null,
       title,
-      question: body.question,
+      prompt: body.prompt,
       chatHistory: initialChatHistory,
       status: 'active',
     });

@@ -21,7 +21,7 @@ export default function QuickBranchAccess({
   const flatBranches = flattenBranchTree(branches);
   const filteredBranches = flatBranches.filter(branch =>
     branch.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    branch.question.toLowerCase().includes(searchTerm.toLowerCase())
+    branch.prompt.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const handleBranchSelect = (branchId: string) => {
@@ -111,7 +111,7 @@ export default function QuickBranchAccess({
                                 {branch.title}
                               </p>
                               <p className="text-xs text-gray-500 truncate">
-                                {branch.question}
+                                {branch.prompt}
                               </p>
                             </div>
                           </div>
