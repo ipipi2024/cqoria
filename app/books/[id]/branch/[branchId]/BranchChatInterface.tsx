@@ -267,6 +267,44 @@ export default function BranchChatInterface({
     router.push(`/books/${book.id}`);
   };
 
+  const handleTitleUpdate = async (branchId: string, newTitle: string): Promise<boolean> => {
+    try {
+      const response = await fetch(`/api/branches/${branchId}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ title: newTitle }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to update branch title');
+      }
+
+      const data = await response.json();
+
+      // Update the current branch if it's the one being edited
+      if (branchId === currentBranch._id) {
+        setCurrentBranch(prev => ({
+          ...prev,
+          title: newTitle,
+        }));
+      }
+
+      // Update the branch path to reflect the new title
+      setBranchPath(prev => prev.map(branch =>
+        branch._id === branchId
+          ? { ...branch, title: newTitle }
+          : branch
+      ));
+
+      return true;
+    } catch (error) {
+      console.error('Error updating branch title:', error);
+      return false;
+    }
+  };
+
 
   return (
     <div className="min-h-screen bg-learning-cream">
@@ -277,6 +315,7 @@ export default function BranchChatInterface({
             branchPath={branchPath}
             onNavigate={handleNavigateToBranch}
             onHome={handleNavigateHome}
+            onTitleUpdate={handleTitleUpdate}
           />
         </div>
       </div>

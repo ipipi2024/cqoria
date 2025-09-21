@@ -1,12 +1,14 @@
 'use client';
 
-import { ChevronRight, Home } from 'lucide-react';
+import { ChevronRight, Home, Check, X } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
 import { QueryBranchData } from '@/lib/utils/branch-tree';
 
 interface BranchBreadcrumbProps {
   branchPath: QueryBranchData[];
   onNavigate: (branchId: string) => void;
   onHome?: () => void;
+  onTitleUpdate?: (branchId: string, newTitle: string) => Promise<boolean>;
   className?: string;
 }
 
@@ -14,13 +16,95 @@ export default function BranchBreadcrumb({
   branchPath,
   onNavigate,
   onHome,
+  onTitleUpdate,
   className = '',
 }: BranchBreadcrumbProps) {
+  const [editingBranchId, setEditingBranchId] = useState<string | null>(null);
+  const [editingTitle, setEditingTitle] = useState('');
+  const [isUpdating, setIsUpdating] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const lastTapTime = useRef<number>(0);
+  const tapCount = useRef<number>(0);
+
+  useEffect(() => {
+    if (editingBranchId && inputRef.current) {
+      inputRef.current.focus();
+      inputRef.current.select();
+    }
+  }, [editingBranchId]);
+
   if (branchPath.length === 0) return null;
 
   const truncateTitle = (title: string | undefined, maxLength: number = 25) => {
     if (!title) return 'Untitled Branch';
     return title.length > maxLength ? title.slice(0, maxLength) + '...' : title;
+  };
+
+  const handleTitleEdit = (branch: QueryBranchData) => {
+    if (!onTitleUpdate) return;
+    setEditingBranchId(branch._id);
+    setEditingTitle(branch.title || '');
+  };
+
+  const handleSaveTitle = async () => {
+    if (!editingBranchId || !onTitleUpdate || !editingTitle.trim()) {
+      cancelEdit();
+      return;
+    }
+
+    setIsUpdating(true);
+    try {
+      const success = await onTitleUpdate(editingBranchId, editingTitle.trim());
+      if (success) {
+        setEditingBranchId(null);
+        setEditingTitle('');
+      }
+    } catch (error) {
+      console.error('Failed to update title:', error);
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  const cancelEdit = () => {
+    setEditingBranchId(null);
+    setEditingTitle('');
+    setIsUpdating(false);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      handleSaveTitle();
+    } else if (e.key === 'Escape') {
+      cancelEdit();
+    }
+  };
+
+  const handleDoubleClick = (branch: QueryBranchData) => {
+    handleTitleEdit(branch);
+  };
+
+  const handleTouchEnd = (branch: QueryBranchData) => {
+    const now = Date.now();
+    const timeDiff = now - lastTapTime.current;
+
+    if (timeDiff < 300) {
+      tapCount.current++;
+      if (tapCount.current === 2) {
+        handleTitleEdit(branch);
+        tapCount.current = 0;
+      }
+    } else {
+      tapCount.current = 1;
+    }
+
+    lastTapTime.current = now;
+
+    setTimeout(() => {
+      if (tapCount.current === 1) {
+        tapCount.current = 0;
+      }
+    }, 300);
   };
 
   // For very long paths, show only the last few levels on mobile
@@ -51,7 +135,6 @@ export default function BranchBreadcrumb({
       {/* Branch path */}
       {getDisplayPath().map((branch, index, displayArray) => {
         const isLast = index === displayArray.length - 1;
-        const actualIndex = branchPath.indexOf(branch);
         const showEllipsis = displayArray !== branchPath && index === 0 && branchPath.length > 2;
 
         return (
@@ -62,17 +145,50 @@ export default function BranchBreadcrumb({
                 <ChevronRight className="w-4 h-4 text-gray-400" />
               </>
             )}
-            <button
-              onClick={() => onNavigate(branch._id)}
-              className={`px-2 py-1 rounded hover:bg-gray-100 transition-colors ${
-                isLast
-                  ? 'text-gray-800 font-medium bg-gray-100'
-                  : 'hover:text-gray-800'
-              }`}
-              title={branch.title}
-            >
-              {truncateTitle(branch.title, window?.innerWidth < 640 ? 15 : 25)}
-            </button>
+            {editingBranchId === branch._id ? (
+              <div className="flex items-center space-x-1">
+                <input
+                  ref={inputRef}
+                  type="text"
+                  value={editingTitle}
+                  onChange={(e) => setEditingTitle(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  onBlur={handleSaveTitle}
+                  className="px-2 py-1 text-sm border border-blue-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white min-w-0 max-w-48"
+                  disabled={isUpdating}
+                />
+                <button
+                  onClick={handleSaveTitle}
+                  disabled={isUpdating}
+                  className="p-1 text-green-600 hover:text-green-800 hover:bg-green-50 rounded"
+                  title="Save"
+                >
+                  <Check className="w-3 h-3" />
+                </button>
+                <button
+                  onClick={cancelEdit}
+                  disabled={isUpdating}
+                  className="p-1 text-red-600 hover:text-red-800 hover:bg-red-50 rounded"
+                  title="Cancel"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => onNavigate(branch._id)}
+                onDoubleClick={() => handleDoubleClick(branch)}
+                onTouchEnd={() => handleTouchEnd(branch)}
+                className={`px-2 py-1 rounded hover:bg-gray-100 transition-colors ${
+                  isLast
+                    ? 'text-gray-800 font-medium bg-gray-100'
+                    : 'hover:text-gray-800'
+                } ${onTitleUpdate ? 'cursor-pointer select-none' : ''}`}
+                title={onTitleUpdate ? `${branch.title} (double-click to edit)` : branch.title}
+              >
+                {truncateTitle(branch.title, window?.innerWidth < 640 ? 15 : 25)}
+              </button>
+            )}
             {!isLast && (
               <ChevronRight className="w-4 h-4 text-gray-400" />
             )}
