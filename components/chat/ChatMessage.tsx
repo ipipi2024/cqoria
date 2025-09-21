@@ -94,7 +94,7 @@ export default function ChatMessageComponent({
         )}
 
         {/* Responsive Message Content */}
-        <div className={`flex-1 max-w-[85%] sm:max-w-lg lg:max-w-3xl ${isUser ? 'flex justify-end' : ''}`}>
+        <div className={`flex-1 max-w-[85%] sm:max-w-lg lg:max-w-3xl ${isUser ? 'flex flex-col items-end' : 'flex flex-col items-start'}`}>
           <div
             className={`group/message inline-block ${
               isUser
@@ -132,9 +132,7 @@ export default function ChatMessageComponent({
 
           {/* Responsive Action buttons */}
           {showActions && !isStreaming && (
-            <div className={`flex items-center flex-wrap gap-1 sm:gap-1 mt-2 opacity-0 group-hover:opacity-100 group-active:opacity-100 transition-opacity duration-200 ${
-              isUser ? 'justify-end' : 'justify-start'
-            }`}>
+            <div className="flex items-center flex-wrap gap-1 sm:gap-1 mt-2 opacity-0 group-hover:opacity-100 group-active:opacity-100 transition-opacity duration-200">
               <Button
                 variant="ghost"
                 size="sm"
