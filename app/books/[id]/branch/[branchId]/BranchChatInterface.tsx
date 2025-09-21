@@ -233,7 +233,7 @@ export default function BranchChatInterface({
         body: JSON.stringify({
           bookId: book.id,
           parentBranchId: branch._id,
-          question,
+          prompt: question,
           title: question.slice(0, 50) + (question.length > 50 ? '...' : ''),
           contextResponse,
         }),
