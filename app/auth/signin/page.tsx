@@ -12,6 +12,7 @@ function SignInForm() {
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get('callbackUrl') || '/books';
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -24,11 +25,17 @@ function SignInForm() {
       return;
     }
 
+    if (!password) {
+      setError('Please enter your password');
+      return;
+    }
+
     setLoading(true);
 
     try {
-      const result = await signIn('email', {
+      const result = await signIn('credentials', {
         email,
+        password,
         callbackUrl,
         redirect: false,
       });
@@ -37,9 +44,9 @@ function SignInForm() {
 
       if (result?.error) {
         console.error('SignIn error:', result.error);
-        setError(`Failed to send login email: ${result.error}`);
-      } else {
-        window.location.href = '/auth/verify-request';
+        setError('Invalid email or password');
+      } else if (result?.ok) {
+        window.location.href = callbackUrl;
       }
     } catch (error) {
       console.error('SignIn exception:', error);
@@ -70,10 +77,10 @@ function SignInForm() {
           <Card variant="learning" className="shadow-branch animate-fade-in">
             <div className="text-center mb-component">
               <H1 className="bg-gradient-to-r from-primary-500 to-primary-700 bg-clip-text text-transparent mb-3">
-                Welcome to CQORIA
+                Welcome Back
               </H1>
               <Text className="text-lg" color="secondary">
-                Enter your email to receive a magic link
+                Sign in to your CQORIA account
               </Text>
             </div>
 
@@ -93,6 +100,21 @@ function SignInForm() {
                 />
               </div>
 
+              <div>
+                <label htmlFor="password" className="block text-ui-sm font-medium text-text-primary mb-2">
+                  Password
+                </label>
+                <input
+                  id="password"
+                  type="password"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-learning shadow-learning focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-200 text-text-primary"
+                  required
+                />
+              </div>
+
               {error && (
                 <div className="bg-red-50 border border-red-200 text-red-600 p-4 rounded-learning text-ui-sm">
                   {error}
@@ -104,17 +126,25 @@ function SignInForm() {
                 className="w-full"
                 disabled={loading}
               >
-                {loading ? 'Sending Magic Link...' : 'Send Magic Link'}
+                {loading ? 'Signing In...' : 'Sign In'}
               </Button>
             </form>
 
             <div className="mt-component text-center">
-              <Card variant="learning" className="bg-primary-50 border-primary-200 p-4">
-                <BodyText color="secondary" className="text-sm">
-                  🪄 We&apos;ll send you a magic link to sign in.<br />
-                  <span className="font-medium text-primary-700">No password required!</span>
-                </BodyText>
-              </Card>
+              <BodyText color="secondary" className="text-sm">
+                <Link href="/auth/forgot-password" className="text-primary-600 hover:text-primary-700 font-medium">
+                  Forgot your password?
+                </Link>
+              </BodyText>
+            </div>
+
+            <div className="mt-component text-center">
+              <BodyText color="secondary" className="text-sm">
+                Don&apos;t have an account?{' '}
+                <Link href="/auth/signup" className="text-primary-600 hover:text-primary-700 font-medium">
+                  Sign up
+                </Link>
+              </BodyText>
             </div>
 
             <div className="mt-component text-center">
