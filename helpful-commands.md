@@ -11,6 +11,13 @@ Remove-Item -Recurse -Force .next
 # useing school powershell
 $env:PATH = "C:\Users\ipipi2022\Desktop\nodejs\node-v22.19.0-win-x64;$env:PATH"
 
+# evans computer powershell
+$env:PATH = "C:\Users\ipipi2022\Desktop\node-v22.19.0-win-x64\node-v22.19.0-win-x64;$env:PATH"
+
+# Git's global configuration commands
+git config --global user.name "Ipule Pipi"
+git config --global user.email "ipulepipi60@gmail.com"
+
 git reset --hard HEAD~1
 git push --force-with-lease origin main
 
