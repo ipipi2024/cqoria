@@ -3,7 +3,7 @@
 import { useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import SessionChat from '@/components/chat/SessionChat';
-import ChatLayout from '@/components/layout/ChatLayout';
+import CollapsibleSidebar from '@/components/navigation/CollapsibleSidebar';
 import { ChatMessage } from '@/types/branch';
 
 interface ChatSession {
@@ -152,7 +152,7 @@ export default function SessionChatInterface({
   }, [session.id, router]);
 
   return (
-    <ChatLayout>
+    <CollapsibleSidebar>
       <SessionChat
         sessionId={session.id}
         sessionTitle={session.title}
@@ -161,6 +161,6 @@ export default function SessionChatInterface({
         onSaveMessages={handleSaveMessages}
         onCreateBranch={handleCreateBranch}
       />
-    </ChatLayout>
+    </CollapsibleSidebar>
   );
 }
