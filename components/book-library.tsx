@@ -124,6 +124,18 @@ export default function BookLibrary() {
             </div>
 
             <nav className="flex items-center space-x-4">
+              <Link
+                href="/books"
+                className="text-sm text-primary-600 font-medium transition-colors"
+              >
+                Books
+              </Link>
+              <Link
+                href="/chat"
+                className="text-sm text-gray-600 hover:text-gray-900 transition-colors"
+              >
+                Chat
+              </Link>
               {session && (
                 <div className="flex items-center space-x-4">
                   <BodyText color="secondary" className="hidden sm:block">

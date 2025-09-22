@@ -3,21 +3,26 @@
 import { useState } from 'react';
 import { ChevronRight, ChevronDown, MessageSquare, Eye } from 'lucide-react';
 import { BranchWithChildren } from '@/lib/utils/branch-tree';
+import { ChatBranchWithChildren } from '@/lib/utils/chat-branch-tree';
+
+type GenericBranchWithChildren = BranchWithChildren | ChatBranchWithChildren;
 
 interface BranchTreeProps {
-  branches: BranchWithChildren[];
+  branches: GenericBranchWithChildren[];
   onBranchSelect: (branchId: string) => void;
   onViewHighlight?: (branchId: string) => void;
   selectedBranchId?: string;
   className?: string;
+  showHighlightButton?: boolean;
 }
 
 interface BranchNodeProps {
-  branch: BranchWithChildren;
+  branch: GenericBranchWithChildren;
   level: number;
   onBranchSelect: (branchId: string) => void;
   onViewHighlight?: (branchId: string) => void;
   selectedBranchId?: string;
+  showHighlightButton?: boolean;
 }
 
 function BranchNode({
@@ -26,6 +31,7 @@ function BranchNode({
   onBranchSelect,
   onViewHighlight,
   selectedBranchId,
+  showHighlightButton = true,
 }: BranchNodeProps) {
   const [isExpanded, setIsExpanded] = useState(level === 0 || branch._id === selectedBranchId);
   const hasChildren = branch.children.length > 0;
@@ -111,7 +117,7 @@ function BranchNode({
             )}
 
             {/* View highlight button */}
-            {branch.highlightId && onViewHighlight && (
+            {'highlightId' in branch && branch.highlightId && onViewHighlight && showHighlightButton && (
               <button
                 onClick={handleViewHighlight}
                 className="p-1 text-gray-400 hover:text-gray-600 rounded"
@@ -142,6 +148,7 @@ function BranchNode({
               onBranchSelect={onBranchSelect}
               onViewHighlight={onViewHighlight}
               selectedBranchId={selectedBranchId}
+              showHighlightButton={showHighlightButton}
             />
           ))}
         </div>
@@ -156,6 +163,7 @@ export default function BranchTree({
   onViewHighlight,
   selectedBranchId,
   className = '',
+  showHighlightButton = true,
 }: BranchTreeProps) {
   if (branches.length === 0) {
     return (
@@ -177,6 +185,7 @@ export default function BranchTree({
           onBranchSelect={onBranchSelect}
           onViewHighlight={onViewHighlight}
           selectedBranchId={selectedBranchId}
+          showHighlightButton={showHighlightButton}
         />
       ))}
     </div>

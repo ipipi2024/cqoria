@@ -38,6 +38,11 @@ export default function Home() {
                       Books
                     </Link>
                   </Button>
+                  <Button variant="ghost" asChild>
+                    <Link href="/chat">
+                      Chat
+                    </Link>
+                  </Button>
                   <Button
                     variant="outline"
                     size="sm"
