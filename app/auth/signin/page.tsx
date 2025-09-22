@@ -10,7 +10,7 @@ import { H1, BodyText, Text } from '@/components/ui/typography';
 
 function SignInForm() {
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get('callbackUrl') || '/books';
+  const callbackUrl = searchParams.get('callbackUrl') || '/chat';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);

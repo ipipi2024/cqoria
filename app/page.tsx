@@ -1,21 +1,15 @@
-'use client';
-
-import { useSession, signOut } from 'next-auth/react';
+import { getServerSession } from 'next-auth';
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { H1, H2, H3, Text, BodyText, Caption } from '@/components/ui/typography';
-import TreeLoading from '@/components/tree-loading';
 
-export default function Home() {
-  const { data: session, status } = useSession();
+export default async function Home() {
+  const session = await getServerSession();
 
-  if (status === 'loading') {
-    return (
-      <div className="min-h-screen bg-learning-cream flex items-center justify-center">
-        <TreeLoading />
-      </div>
-    );
+  if (session?.user?.email) {
+    redirect('/chat');
   }
 
   return (
@@ -31,34 +25,11 @@ export default function Home() {
             </div>
             
             <nav className="flex items-center space-x-4">
-              {session ? (
-                <div className="flex items-center space-x-4">
-                  <Button variant="ghost" asChild>
-                    <Link href="/books">
-                      Books
-                    </Link>
-                  </Button>
-                  <Button variant="ghost" asChild>
-                    <Link href="/chat">
-                      Chat
-                    </Link>
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => signOut({ callbackUrl: '/' })}
-                    className="border-red-300 text-red-700 hover:bg-red-50 hover:border-red-400"
-                  >
-                    Sign Out
-                  </Button>
-                </div>
-              ) : (
-                <Button asChild>
-                  <Link href="/auth/signin">
-                    Sign In
-                  </Link>
-                </Button>
-              )}
+              <Button asChild>
+                <Link href="/auth/signin">
+                  Sign In
+                </Link>
+              </Button>
             </nav>
           </div>
         </div>
@@ -80,8 +51,7 @@ export default function Home() {
             </Text> */}
           </div>
 
-          {!session && (
-            <div className="mt-12 space-y-16">
+          <div className="mt-12 space-y-16">
               {/* Problem Illustration */}
               <Card variant="learning" className="relative bg-gradient-to-br from-red-50 to-orange-50 animate-slide-up">
                 <div className="absolute top-4 right-4 text-4xl animate-bounce">😵‍💫</div>
@@ -163,7 +133,6 @@ export default function Home() {
                 </BodyText>
               </Card>
             </div>
-          )}
 
           {/* Features Grid */}
           <div className="mt-section grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -207,7 +176,7 @@ export default function Home() {
               Join the future of text-based learning today
             </Text>
             <Button variant="secondary" size="lg" className="bg-white text-primary-600 hover:bg-gray-100" asChild>
-              <Link href={session ? "/books" : "/auth/signin"}>
+              <Link href="/auth/signin">
                 Get Started Free
               </Link>
             </Button>
