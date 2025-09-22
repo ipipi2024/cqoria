@@ -172,9 +172,15 @@ export default function ChatLibrary() {
               </Link>
               <Link
                 href="/chat"
+                className="text-sm text-gray-600 hover:text-gray-900 transition-colors"
+              >
+                New Chat
+              </Link>
+              <Link
+                href="/chat/sessions"
                 className="text-sm text-primary-600 font-medium transition-colors"
               >
-                Chat
+                Chat History
               </Link>
               {session && (
                 <div className="flex items-center space-x-4">
@@ -209,10 +215,12 @@ export default function ChatLibrary() {
             </Caption>
           </div>
 
-          <Button onClick={handleCreateSession}>
-            <Plus className="w-4 h-4 mr-2" />
-            New Chat
-          </Button>
+          <Link href="/chat">
+            <Button>
+              <Plus className="w-4 h-4 mr-2" />
+              New Chat
+            </Button>
+          </Link>
         </div>
 
         {/* Search Bar */}
@@ -250,10 +258,12 @@ export default function ChatLibrary() {
             <MessageCircle className="w-16 h-16 text-gray-300 mx-auto mb-4" />
             <H3 className="mb-2">No chat sessions yet</H3>
             <BodyText color="secondary" className="mb-4">Start a conversation with AI to begin exploring ideas and getting answers.</BodyText>
-            <Button onClick={handleCreateSession}>
-              <Plus className="w-4 h-4 mr-2" />
-              Start Your First Chat
-            </Button>
+            <Link href="/chat">
+              <Button>
+                <Plus className="w-4 h-4 mr-2" />
+                Start Your First Chat
+              </Button>
+            </Link>
           </div>
         )}
 

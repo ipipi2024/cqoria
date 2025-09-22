@@ -2,8 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/auth';
 import { ChatSession } from '@/models/ChatSession';
+import { ChatBranch } from '@/models/ChatBranch';
 import { User } from '@/models/User';
 import dbConnect from '@/lib/db/mongoose';
+import { chatWithLLM } from '@/lib/llm/groq-client';
 
 export async function GET(req: NextRequest) {
   try {
@@ -97,32 +99,111 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json();
 
-    const { title, description } = body;
+    const { title, description, initialPrompt } = body;
 
-    // Create new chat session
-    const newSession = new ChatSession({
-      userId: user._id,
-      title: title || 'New Chat Session',
-      description: description || '',
-      status: 'active',
-      lastActivity: new Date(),
-    });
+    // If initialPrompt is provided, create session + branch + LLM response
+    if (initialPrompt) {
+      // Create new chat session
+      const newSession = new ChatSession({
+        userId: user._id,
+        title: title || initialPrompt.slice(0, 50) + (initialPrompt.length > 50 ? '...' : ''),
+        description: description || '',
+        status: 'active',
+        lastActivity: new Date(),
+      });
 
-    const savedSession = await newSession.save();
+      const savedSession = await newSession.save();
 
-    return NextResponse.json({
-      success: true,
-      data: {
-        id: savedSession._id.toString(),
-        userId: savedSession.userId.toString(),
-        title: savedSession.title,
-        description: savedSession.description,
-        status: savedSession.status,
-        lastActivity: savedSession.lastActivity.toISOString(),
-        createdAt: savedSession.createdAt.toISOString(),
-        updatedAt: savedSession.updatedAt.toISOString(),
-      }
-    });
+      // Create context for the LLM
+      const systemContent = `You are a helpful AI assistant. Please provide helpful, accurate information related to the user's prompt.`;
+
+      const contextMessages = [
+        {
+          role: 'system' as const,
+          content: systemContent
+        },
+        {
+          role: 'user' as const,
+          content: initialPrompt
+        }
+      ];
+
+      // Generate initial LLM response
+      const llmResponse = await chatWithLLM(contextMessages);
+
+      // Create initial chat history with user prompt and assistant response
+      const initialChatHistory = [
+        {
+          role: 'user' as const,
+          content: initialPrompt,
+          timestamp: new Date(),
+          saved: false,
+        },
+        {
+          role: 'assistant' as const,
+          content: llmResponse,
+          timestamp: new Date(),
+          saved: false,
+        }
+      ];
+
+      // Create initial branch
+      const initialBranch = new ChatBranch({
+        userId: user._id,
+        sessionId: savedSession._id,
+        parentBranchId: null,
+        title: initialPrompt.slice(0, 50) + (initialPrompt.length > 50 ? '...' : ''),
+        prompt: initialPrompt,
+        chatHistory: initialChatHistory,
+        status: 'active',
+      });
+
+      const savedBranch = await initialBranch.save();
+
+      return NextResponse.json({
+        success: true,
+        data: {
+          sessionId: savedSession._id.toString(),
+          branchId: savedBranch._id.toString(),
+          session: {
+            id: savedSession._id.toString(),
+            userId: savedSession.userId.toString(),
+            title: savedSession.title,
+            description: savedSession.description,
+            status: savedSession.status,
+            lastActivity: savedSession.lastActivity.toISOString(),
+            createdAt: savedSession.createdAt.toISOString(),
+            updatedAt: savedSession.updatedAt.toISOString(),
+          },
+          branch: savedBranch
+        }
+      });
+    } else {
+      // Legacy behavior: create empty session only
+      const newSession = new ChatSession({
+        userId: user._id,
+        title: title || 'New Chat Session',
+        description: description || '',
+        status: 'active',
+        lastActivity: new Date(),
+      });
+
+      const savedSession = await newSession.save();
+
+      return NextResponse.json({
+        success: true,
+        data: {
+          id: savedSession._id.toString(),
+          userId: savedSession.userId.toString(),
+          title: savedSession.title,
+          description: savedSession.description,
+          status: savedSession.status,
+          lastActivity: savedSession.lastActivity.toISOString(),
+          createdAt: savedSession.createdAt.toISOString(),
+          updatedAt: savedSession.updatedAt.toISOString(),
+        }
+      });
+    }
 
   } catch (error) {
     console.error('Error creating chat session:', error);

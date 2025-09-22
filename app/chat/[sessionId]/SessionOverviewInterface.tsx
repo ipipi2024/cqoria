@@ -133,7 +133,7 @@ export default function SessionOverviewInterface({
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
               <Link
-                href="/chat"
+                href="/chat/sessions"
                 className="flex items-center text-gray-600 hover:text-gray-800"
               >
                 <ArrowLeft className="w-5 h-5 mr-2" />

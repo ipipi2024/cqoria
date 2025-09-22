@@ -1,6 +1,6 @@
 import { getServerSession } from 'next-auth';
 import { redirect } from 'next/navigation';
-import ChatLibrary from '@/components/chat-library';
+import NewChatLanding from '@/components/chat/NewChatLanding';
 
 export default async function ChatPage() {
   const session = await getServerSession();
@@ -9,10 +9,10 @@ export default async function ChatPage() {
     redirect('/auth/signin');
   }
 
-  return <ChatLibrary />;
+  return <NewChatLanding />;
 }
 
 export const metadata = {
-  title: 'Chat Sessions - CQORIA',
-  description: 'Manage your AI chat sessions and conversations.',
+  title: 'New Chat - CQORIA',
+  description: 'Start a new conversation with AI.',
 };
