@@ -119,11 +119,11 @@ export default function CollapsibleSidebarWithChatBranches({
       {/* Collapsible Sidebar */}
       <div
         className={`fixed left-0 top-0 h-full bg-learning-cream/95 backdrop-blur-sm border-r border-gray-200 transition-all duration-300 z-50 ${
-          // Desktop behavior
-          isCollapsed ? 'hidden lg:block lg:w-12' : 'hidden lg:block lg:w-80'
+          // Mobile behavior - show/hide based on isMobileOpen
+          isMobileOpen ? 'block w-80' : 'hidden'
         } ${
-          // Mobile behavior
-          isMobileOpen ? 'block w-80' : ''
+          // Desktop behavior - always show, width based on isCollapsed
+          isCollapsed ? 'lg:block lg:w-12' : 'lg:block lg:w-80'
         }`}
       >
         {/* Collapse/Expand Button - Desktop only */}
