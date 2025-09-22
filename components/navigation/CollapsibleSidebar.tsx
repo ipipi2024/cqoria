@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { ChevronLeft, ChevronRight, Menu } from 'lucide-react';
+import { useState, useEffect, useCallback } from 'react';
+import { ChevronLeft, ChevronRight, Menu, ChevronDown, ChevronUp, MessageCircle } from 'lucide-react';
 import { useSession, signOut } from 'next-auth/react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -11,10 +11,48 @@ interface CollapsibleSidebarProps {
   children: React.ReactNode;
 }
 
+interface ChatSession {
+  id: string;
+  title: string;
+  lastActivity: string;
+}
+
 export default function CollapsibleSidebar({ children }: CollapsibleSidebarProps) {
   const { data: session } = useSession();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [chatHistoryExpanded, setChatHistoryExpanded] = useState(false);
+  const [chatSessions, setChatSessions] = useState<ChatSession[]>([]);
+  const [loadingSessions, setLoadingSessions] = useState(false);
+
+  const fetchChatSessions = useCallback(async () => {
+    if (!session?.user?.email || loadingSessions) return;
+
+    setLoadingSessions(true);
+    try {
+      const response = await fetch('/api/sessions?limit=10');
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success) {
+          setChatSessions(data.data.sessions.map((s: any) => ({
+            id: s.id,
+            title: s.title,
+            lastActivity: s.lastActivity
+          })));
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching chat sessions:', error);
+    } finally {
+      setLoadingSessions(false);
+    }
+  }, [session?.user?.email, loadingSessions]);
+
+  useEffect(() => {
+    if (chatHistoryExpanded && chatSessions.length === 0) {
+      fetchChatSessions();
+    }
+  }, [chatHistoryExpanded, chatSessions.length, fetchChatSessions]);
 
   return (
     <div className="flex min-h-screen bg-learning-cream">
@@ -72,17 +110,55 @@ export default function CollapsibleSidebar({ children }: CollapsibleSidebarProps
                 Books
               </Link>
               <Link
-                href="/chat/sessions"
-                className="text-sm text-gray-600 hover:text-gray-900 transition-colors py-2 px-3 rounded-lg hover:bg-gray-100"
-              >
-                Chat History
-              </Link>
-              <Link
                 href="/chat"
                 className="text-sm text-primary-600 font-medium transition-colors py-2 px-3 rounded-lg bg-primary-50"
               >
                 New Chat
               </Link>
+              <div>
+                <button
+                  onClick={() => setChatHistoryExpanded(!chatHistoryExpanded)}
+                  className="w-full text-left text-sm text-gray-600 hover:text-gray-900 transition-colors py-2 px-3 rounded-lg hover:bg-gray-100 flex items-center justify-between"
+                >
+                  <span>Chat History</span>
+                  {chatHistoryExpanded ? (
+                    <ChevronUp className="w-3 h-3" />
+                  ) : (
+                    <ChevronDown className="w-3 h-3" />
+                  )}
+                </button>
+                {chatHistoryExpanded && (
+                  <div className="ml-3 mt-2 space-y-1 max-h-48 overflow-y-auto">
+                    {loadingSessions ? (
+                      <div className="text-xs text-gray-500 px-3 py-1">Loading...</div>
+                    ) : chatSessions.length > 0 ? (
+                      <>
+                        {chatSessions.map((chatSession) => (
+                          <Link
+                            key={chatSession.id}
+                            href={`/chat/${chatSession.id}`}
+                            className="block text-xs text-gray-600 hover:text-gray-900 transition-colors py-1 px-3 rounded hover:bg-gray-50 truncate"
+                            title={chatSession.title}
+                          >
+                            <div className="flex items-center">
+                              <MessageCircle className="w-3 h-3 mr-2 flex-shrink-0" />
+                              <span className="truncate">{chatSession.title}</span>
+                            </div>
+                          </Link>
+                        ))}
+                        <Link
+                          href="/chat/sessions"
+                          className="block text-xs text-primary-600 hover:text-primary-700 transition-colors py-1 px-3 rounded hover:bg-primary-50 font-medium"
+                        >
+                          View all sessions →
+                        </Link>
+                      </>
+                    ) : (
+                      <div className="text-xs text-gray-500 px-3 py-1">No chat sessions yet</div>
+                    )}
+                  </div>
+                )}
+              </div>
             </nav>
 
             {/* User Section */}
