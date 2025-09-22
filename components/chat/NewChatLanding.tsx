@@ -41,8 +41,8 @@ export default function NewChatLanding() {
       const data = await response.json();
 
       if (data.success) {
-        // Navigate to the new session's active chat
-        router.push(`/chat/${data.data.sessionId}/branch/${data.data.branchId}`);
+        // Navigate to the new session's main chat
+        router.push(`/chat/${data.data.sessionId}`);
       }
     } catch (error) {
       console.error('Error creating chat session:', error);

@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/auth';
 import { ChatSession } from '@/models/ChatSession';
-import { ChatBranch } from '@/models/ChatBranch';
 import { User } from '@/models/User';
 import dbConnect from '@/lib/db/mongoose';
 import { chatWithLLM } from '@/lib/llm/groq-client';
@@ -101,19 +100,8 @@ export async function POST(req: NextRequest) {
 
     const { title, description, initialPrompt } = body;
 
-    // If initialPrompt is provided, create session + branch + LLM response
+    // If initialPrompt is provided, create session with initial chat history
     if (initialPrompt) {
-      // Create new chat session
-      const newSession = new ChatSession({
-        userId: user._id,
-        title: title || initialPrompt.slice(0, 50) + (initialPrompt.length > 50 ? '...' : ''),
-        description: description || '',
-        status: 'active',
-        lastActivity: new Date(),
-      });
-
-      const savedSession = await newSession.save();
-
       // Create context for the LLM
       const systemContent = `You are a helpful AI assistant. Please provide helpful, accurate information related to the user's prompt.`;
 
@@ -147,24 +135,22 @@ export async function POST(req: NextRequest) {
         }
       ];
 
-      // Create initial branch
-      const initialBranch = new ChatBranch({
+      // Create new chat session with chat history
+      const newSession = new ChatSession({
         userId: user._id,
-        sessionId: savedSession._id,
-        parentBranchId: null,
-        title: initialPrompt.slice(0, 50) + (initialPrompt.length > 50 ? '...' : ''),
-        prompt: initialPrompt,
-        chatHistory: initialChatHistory,
+        title: title || initialPrompt.slice(0, 50) + (initialPrompt.length > 50 ? '...' : ''),
+        description: description || '',
         status: 'active',
+        lastActivity: new Date(),
+        chatHistory: initialChatHistory,
       });
 
-      const savedBranch = await initialBranch.save();
+      const savedSession = await newSession.save();
 
       return NextResponse.json({
         success: true,
         data: {
           sessionId: savedSession._id.toString(),
-          branchId: savedBranch._id.toString(),
           session: {
             id: savedSession._id.toString(),
             userId: savedSession.userId.toString(),
@@ -174,8 +160,8 @@ export async function POST(req: NextRequest) {
             lastActivity: savedSession.lastActivity.toISOString(),
             createdAt: savedSession.createdAt.toISOString(),
             updatedAt: savedSession.updatedAt.toISOString(),
-          },
-          branch: savedBranch
+            chatHistory: savedSession.chatHistory,
+          }
         }
       });
     } else {

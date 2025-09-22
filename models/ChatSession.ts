@@ -1,5 +1,32 @@
 import mongoose from 'mongoose';
 
+export interface ChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp: Date;
+  saved: boolean;
+}
+
+const ChatMessageSchema = new mongoose.Schema({
+  role: {
+    type: String,
+    enum: ['user', 'assistant'],
+    required: true,
+  },
+  content: {
+    type: String,
+    required: true,
+  },
+  timestamp: {
+    type: Date,
+    default: Date.now,
+  },
+  saved: {
+    type: Boolean,
+    default: false,
+  },
+}, { _id: false });
+
 const ChatSessionSchema = new mongoose.Schema({
   userId: {
     type: mongoose.Schema.Types.ObjectId,
@@ -26,6 +53,7 @@ const ChatSessionSchema = new mongoose.Schema({
     type: Date,
     default: Date.now,
   },
+  chatHistory: [ChatMessageSchema],
 }, {
   timestamps: true,
 });
