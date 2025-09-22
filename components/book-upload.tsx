@@ -3,6 +3,7 @@
 import { useState, useCallback } from 'react';
 import { Upload, FileText, X, CheckCircle, AlertCircle, Pause, Play, Square } from 'lucide-react';
 import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
 import { FirebaseChunkedUploader, UploadMetadata } from '@/lib/firebase-chunked-upload';
 import { BookResponse } from '@/types/book';
 
@@ -12,6 +13,7 @@ interface BookUploadProps {
 
 export default function BookUpload({ onUploadSuccess }: BookUploadProps) {
   const { data: session } = useSession();
+  const router = useRouter();
   const [isDragOver, setIsDragOver] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -204,19 +206,14 @@ export default function BookUpload({ onUploadSuccess }: BookUploadProps) {
             setUploadProgress(100);
             setSuccess(true);
             setUploadState('completed');
-            
-            // Reset form
+
+            // Call the callback if provided
+            onUploadSuccess?.(bookData);
+
+            // Redirect to book reading page after short delay
             setTimeout(() => {
-              setSelectedFile(null);
-              setFormData({ title: '', author: '' });
-              setUploadProgress(0);
-              setBytesTransferred(0);
-              setTotalBytes(0);
-              setSuccess(false);
-              setUploadState('idle');
-              setUploader(null);
-              onUploadSuccess?.(bookData);
-            }, 2000);
+              router.push(`/books/${bookData.data.id}`);
+            }, 1500);
 
           } catch (error) {
             console.error('Metadata processing error:', error);
@@ -261,18 +258,16 @@ export default function BookUpload({ onUploadSuccess }: BookUploadProps) {
   };
 
   return (
-    <div className="w-full max-w-md mx-auto p-6 bg-white border border-gray-200 rounded-lg shadow-sm">
-      <h2 className="text-xl font-semibold mb-4 text-gray-800">Upload PDF Book</h2>
-      
-      <form onSubmit={handleSubmit} className="space-y-4">
+    <div className="w-full max-w-xl mx-auto">
+      <form onSubmit={handleSubmit} className="space-y-6">
         {/* File Upload Area */}
         <div
-          className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${
+          className={`relative border-2 border-dashed rounded-2xl p-8 transition-all duration-200 cursor-pointer ${
             isDragOver
-              ? 'border-blue-400 bg-blue-50'
+              ? 'border-primary-500 bg-primary-25'
               : selectedFile
               ? 'border-green-400 bg-green-50'
-              : 'border-gray-300 bg-gray-50 hover:border-gray-400'
+              : 'border-gray-300 hover:border-primary-400 hover:bg-primary-25/50'
           }`}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
@@ -287,14 +282,14 @@ export default function BookUpload({ onUploadSuccess }: BookUploadProps) {
             className="hidden"
             disabled={uploading}
           />
-          
+
           {selectedFile ? (
-            <div className="flex items-center justify-center space-x-2">
-              <FileText className="w-8 h-8 text-green-500" />
-              <div>
-                <p className="text-sm font-medium text-green-700">{selectedFile.name}</p>
-                <p className="text-xs text-gray-500">
-                  {(selectedFile.size / (1024 * 1024)).toFixed(1)} MB
+            <div className="text-center">
+              <FileText className="w-12 h-12 text-green-500 mx-auto mb-4" />
+              <div className="mb-4">
+                <p className="font-medium text-green-700">{selectedFile.name}</p>
+                <p className="text-sm text-gray-500">
+                  {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB
                 </p>
               </div>
               <button
@@ -303,90 +298,95 @@ export default function BookUpload({ onUploadSuccess }: BookUploadProps) {
                   e.stopPropagation();
                   removeFile();
                 }}
-                className="ml-2 text-gray-400 hover:text-red-500"
+                className="text-gray-400 hover:text-red-500 transition-colors"
                 disabled={uploading}
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
           ) : (
-            <div>
-              <Upload className="w-12 h-12 text-gray-400 mx-auto mb-2" />
-              <p className="text-gray-600">
-                Drag & drop your PDF here, or <span className="text-blue-500">browse</span>
+            <div className="text-center">
+              <Upload className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+              <p className="mb-2">
+                Drop your PDF here or{' '}
+                <span className="text-primary-600 hover:text-primary-700 font-medium">browse files</span>
               </p>
-              <p className="text-xs text-gray-400 mt-1">Maximum file size: 100MB</p>
+              <p className="text-sm text-gray-500">
+                PDF files up to 100MB
+              </p>
             </div>
           )}
         </div>
 
         {/* Form Fields */}
-        <div className="space-y-3">
-          <div>
-            <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-1">
-              Title *
-            </label>
-            <input
-              type="text"
-              id="title"
-              value={formData.title}
-              onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 placeholder-gray-500"
-              placeholder="Enter book title"
-              disabled={uploading}
-              required
-            />
-          </div>
+        {selectedFile && (
+          <div className="space-y-4">
+            <div>
+              <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-2">
+                Title *
+              </label>
+              <input
+                type="text"
+                id="title"
+                value={formData.title}
+                onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
+                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200"
+                placeholder="Enter book title"
+                disabled={uploading}
+                required
+              />
+            </div>
 
-          <div>
-            <label htmlFor="author" className="block text-sm font-medium text-gray-700 mb-1">
-              Author *
-            </label>
-            <input
-              type="text"
-              id="author"
-              value={formData.author}
-              onChange={(e) => setFormData(prev => ({ ...prev, author: e.target.value }))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 placeholder-gray-500"
-              placeholder="Enter author name"
-              disabled={uploading}
-              required
-            />
+            <div>
+              <label htmlFor="author" className="block text-sm font-medium text-gray-700 mb-2">
+                Author *
+              </label>
+              <input
+                type="text"
+                id="author"
+                value={formData.author}
+                onChange={(e) => setFormData(prev => ({ ...prev, author: e.target.value }))}
+                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200"
+                placeholder="Enter author name"
+                disabled={uploading}
+                required
+              />
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Progress Bar */}
         {uploading && (
-          <div className="w-full">
-            <div className="flex justify-between text-sm text-gray-600 mb-1">
+          <div className="w-full p-4 bg-learning-cream/50 border border-gray-200 rounded-xl">
+            <div className="flex justify-between text-sm text-gray-600 mb-2">
               <span>
-                {uploadState === 'uploading' ? 'Uploading...' : 
+                {uploadState === 'uploading' ? 'Uploading...' :
                  uploadState === 'paused' ? 'Upload Paused' : 'Processing...'}
               </span>
               <span>{uploadProgress}%</span>
             </div>
-            <div className="w-full bg-gray-200 rounded-full h-2">
+            <div className="w-full bg-gray-200 rounded-full h-3">
               <div
-                className={`h-2 rounded-full transition-all duration-300 ${
-                  uploadState === 'paused' ? 'bg-yellow-500' : 'bg-blue-500'
+                className={`h-3 rounded-full transition-all duration-300 ${
+                  uploadState === 'paused' ? 'bg-yellow-500' : 'bg-primary-500'
                 }`}
                 style={{ width: `${uploadProgress}%` }}
               />
             </div>
             {totalBytes > 0 && (
-              <div className="flex justify-between text-xs text-gray-500 mt-1">
+              <div className="flex justify-between text-xs text-gray-500 mt-2">
                 <span>{(bytesTransferred / (1024 * 1024)).toFixed(1)} MB</span>
                 <span>{(totalBytes / (1024 * 1024)).toFixed(1)} MB</span>
               </div>
             )}
-            
+
             {/* Upload Controls */}
             {(uploadState === 'uploading' || uploadState === 'paused') && (
-              <div className="flex gap-2 mt-2">
+              <div className="flex gap-2 mt-3">
                 <button
                   type="button"
                   onClick={handlePauseResume}
-                  className="flex items-center gap-1 px-3 py-1 text-sm bg-yellow-500 text-white rounded hover:bg-yellow-600 transition-colors"
+                  className="flex items-center gap-1 px-3 py-2 text-sm bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition-colors"
                 >
                   {uploadState === 'paused' ? (
                     <><Play className="w-3 h-3" /> Resume</>
@@ -397,7 +397,7 @@ export default function BookUpload({ onUploadSuccess }: BookUploadProps) {
                 <button
                   type="button"
                   onClick={handleCancel}
-                  className="flex items-center gap-1 px-3 py-1 text-sm bg-red-500 text-white rounded hover:bg-red-600 transition-colors"
+                  className="flex items-center gap-1 px-3 py-2 text-sm bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"
                 >
                   <Square className="w-3 h-3" /> Cancel
                 </button>
@@ -408,32 +408,32 @@ export default function BookUpload({ onUploadSuccess }: BookUploadProps) {
 
         {/* Error Message */}
         {error && (
-          <div className="flex items-center space-x-2 text-red-600 text-sm">
-            <AlertCircle className="w-4 h-4" />
-            <span>{error}</span>
+          <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+            {error}
           </div>
         )}
 
         {/* Success Message */}
         {success && (
-          <div className="flex items-center space-x-2 text-green-600 text-sm">
-            <CheckCircle className="w-4 h-4" />
-            <span>Book uploaded successfully!</span>
+          <div className="p-3 bg-green-50 border border-green-200 rounded-lg text-green-700 text-sm">
+            Book uploaded successfully!
           </div>
         )}
 
         {/* Submit Button */}
-        <button
-          type="submit"
-          disabled={!selectedFile || uploading || !formData.title.trim() || !formData.author.trim() || !session?.user?.email}
-          className="w-full px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-        >
-          {uploading ? (
-            uploadState === 'uploading' ? 'Uploading...' :
-            uploadState === 'paused' ? 'Paused' : 'Processing...'
-          ) : 'Upload Book'}
-        </button>
-        
+        {selectedFile && (
+          <button
+            type="submit"
+            disabled={uploading || !formData.title.trim() || !formData.author.trim() || !session?.user?.email}
+            className="w-full px-6 py-3 bg-primary-500 text-white rounded-xl hover:bg-primary-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 font-medium"
+          >
+            {uploading ? (
+              uploadState === 'uploading' ? 'Uploading...' :
+              uploadState === 'paused' ? 'Paused' : 'Processing...'
+            ) : 'Upload Book'}
+          </button>
+        )}
+
         {!session?.user?.email && (
           <p className="text-sm text-red-600 text-center">Please sign in to upload files</p>
         )}

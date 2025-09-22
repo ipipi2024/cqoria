@@ -1,15 +1,15 @@
 import { getServerSession } from 'next-auth';
 import { redirect } from 'next/navigation';
-import BookLibrary from '@/components/book-library';
+import BookLibraryWithSidebar from '@/components/books/BookLibraryWithSidebar';
 
 export default async function BooksPage() {
   const session = await getServerSession();
-  
+
   if (!session?.user?.email) {
     redirect('/auth/signin');
   }
 
-  return <BookLibrary />;
+  return <BookLibraryWithSidebar />;
 }
 
 export const metadata = {
