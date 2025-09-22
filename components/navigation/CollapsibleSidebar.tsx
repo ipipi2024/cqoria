@@ -32,7 +32,7 @@ export default function CollapsibleSidebar({ children }: CollapsibleSidebarProps
   const { data: session } = useSession();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const [chatHistoryExpanded, setChatHistoryExpanded] = useState(false);
+  const [chatHistoryExpanded, setChatHistoryExpanded] = useState(true);
   const [chatSessions, setChatSessions] = useState<ChatSession[]>([]);
   const [loadingSessions, setLoadingSessions] = useState(false);
 
