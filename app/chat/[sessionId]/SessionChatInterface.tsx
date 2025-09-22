@@ -3,7 +3,7 @@
 import { useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import SessionChat from '@/components/chat/SessionChat';
-import CollapsibleSidebar from '@/components/navigation/CollapsibleSidebar';
+import CollapsibleSidebarWithChatBranches from '@/components/navigation/CollapsibleSidebarWithChatBranches';
 import { ChatMessage } from '@/types/branch';
 
 interface ChatSession {
@@ -18,12 +18,32 @@ interface ChatSession {
   chatHistory: ChatMessage[];
 }
 
+interface ChatBranch {
+  _id: string;
+  userId: string;
+  sessionId: string;
+  parentBranchId?: string | null;
+  title: string;
+  prompt: string;
+  status: 'active' | 'resolved' | 'archived';
+  chatHistory: Array<{
+    role: 'user' | 'assistant';
+    content: string;
+    timestamp: Date;
+    saved: boolean;
+  }>;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 interface SessionChatInterfaceProps {
   session: ChatSession;
+  branches?: ChatBranch[];
 }
 
 export default function SessionChatInterface({
   session,
+  branches = [],
 }: SessionChatInterfaceProps) {
   const router = useRouter();
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>(session.chatHistory || []);
@@ -152,7 +172,7 @@ export default function SessionChatInterface({
   }, [session.id, router]);
 
   return (
-    <CollapsibleSidebar>
+    <CollapsibleSidebarWithChatBranches sessionId={session.id} branches={branches}>
       <SessionChat
         sessionId={session.id}
         sessionTitle={session.title}
@@ -161,6 +181,6 @@ export default function SessionChatInterface({
         onSaveMessages={handleSaveMessages}
         onCreateBranch={handleCreateBranch}
       />
-    </CollapsibleSidebar>
+    </CollapsibleSidebarWithChatBranches>
   );
 }
