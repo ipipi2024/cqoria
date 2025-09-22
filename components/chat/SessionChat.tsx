@@ -1,15 +1,10 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { Send, MessageCircle, TreePine } from 'lucide-react';
-import { useSession, signOut } from 'next-auth/react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { Send } from 'lucide-react';
 import { ChatMessage } from '@/types/branch';
 import ChatMessageComponent from './ChatMessage';
 import BranchCreationSkeleton from '@/components/ui/BranchCreationSkeleton';
-import { Button } from '@/components/ui/button';
-import { BodyText } from '@/components/ui/typography';
 
 interface SessionChatProps {
   sessionId: string;
@@ -29,8 +24,6 @@ export default function SessionChat({
   onSaveMessages,
   onCreateBranch,
 }: SessionChatProps) {
-  const { data: session } = useSession();
-  const router = useRouter();
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
   const [input, setInput] = useState('');
   const [isSending, setIsSending] = useState(false);
@@ -149,55 +142,8 @@ export default function SessionChat({
       )}
 
       <div className="min-h-screen bg-learning-cream">
-        {/* Header */}
-        <header className="bg-learning-cream/95 backdrop-blur-sm shadow-learning border-b border-gray-200">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between h-16 items-center">
-              <div>
-                <h1 className="text-xl font-semibold text-gray-800 flex items-center">
-                  <MessageCircle className="w-6 h-6 mr-2 text-primary-500" />
-                  {sessionTitle}
-                </h1>
-              </div>
-
-              <div className="flex items-center space-x-4">
-                <Link href="/books" className="text-sm text-gray-600 hover:text-gray-900 transition-colors">
-                  Books
-                </Link>
-                <Link href="/chat" className="text-sm text-gray-600 hover:text-gray-900 transition-colors">
-                  New Chat
-                </Link>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => router.push(`/chat/${sessionId}/branches`)}
-                  className="text-primary-600 border-primary-300 hover:bg-primary-50"
-                >
-                  <TreePine className="w-4 h-4 mr-2" />
-                  View Branches
-                </Button>
-                {session && (
-                  <div className="flex items-center space-x-4">
-                    <BodyText color="secondary" className="hidden sm:block">
-                      {session.user?.email}
-                    </BodyText>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => signOut({ callbackUrl: '/' })}
-                      className="border-red-300 text-red-700 hover:bg-red-50 hover:border-red-400"
-                    >
-                      Sign Out
-                    </Button>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </header>
-
         {/* Chat Interface */}
-        <div className="flex flex-col h-[calc(100vh-4rem)] bg-learning-cream">
+        <div className="flex flex-col h-screen bg-learning-cream">
           {/* Responsive Messages Container */}
           <div className="flex-1 overflow-auto">
             <div className="max-w-4xl mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6 lg:py-8">
