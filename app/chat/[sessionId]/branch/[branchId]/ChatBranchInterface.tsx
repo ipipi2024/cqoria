@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import BranchChat from '@/components/chat/BranchChat';
+import ChatLayout from '@/components/layout/ChatLayout';
 import SessionBranchBreadcrumb from '@/components/navigation/SessionBranchBreadcrumb';
 
 interface ChatBranch {
@@ -242,32 +243,34 @@ export default function ChatBranchInterface({
   };
 
   return (
-    <div className="min-h-screen bg-learning-cream">
-      {/* Responsive Header with breadcrumb */}
-      <div className="bg-learning-cream/95 backdrop-blur-sm border-b border-gray-200 px-3 sm:px-4 py-2 sm:py-3">
-        <div className="max-w-7xl mx-auto">
-          <SessionBranchBreadcrumb
-            session={session}
-            branchPath={branchPath}
-            onNavigate={handleNavigateToBranch}
-            onHome={handleNavigateHome}
-            onTitleUpdate={handleTitleUpdate}
+    <ChatLayout>
+      <div className="min-h-screen bg-learning-cream">
+        {/* Responsive Header with breadcrumb */}
+        <div className="bg-learning-cream/95 backdrop-blur-sm border-b border-gray-200 px-3 sm:px-4 py-2 sm:py-3">
+          <div className="max-w-7xl mx-auto">
+            <SessionBranchBreadcrumb
+              session={session}
+              branchPath={branchPath}
+              onNavigate={handleNavigateToBranch}
+              onHome={handleNavigateHome}
+              onTitleUpdate={handleTitleUpdate}
+            />
+          </div>
+        </div>
+
+        {/* Responsive Chat interface */}
+        <div className="max-w-7xl mx-auto h-[calc(100vh-60px)] sm:h-[calc(100vh-80px)]">
+          <BranchChat
+            branchId={branch._id}
+            branchTitle={branch.title}
+            initialMessages={branchWithDates.chatHistory}
+            onSendMessage={handleSendMessage}
+            onSaveMessages={handleSaveMessages}
+            onCreateSubBranch={handleCreateSubBranch}
+            onBack={handleBack}
           />
         </div>
       </div>
-
-      {/* Responsive Chat interface */}
-      <div className="max-w-7xl mx-auto h-[calc(100vh-60px)] sm:h-[calc(100vh-80px)]">
-        <BranchChat
-          branchId={branch._id}
-          branchTitle={branch.title}
-          initialMessages={branchWithDates.chatHistory}
-          onSendMessage={handleSendMessage}
-          onSaveMessages={handleSaveMessages}
-          onCreateSubBranch={handleCreateSubBranch}
-          onBack={handleBack}
-        />
-      </div>
-    </div>
+    </ChatLayout>
   );
 }

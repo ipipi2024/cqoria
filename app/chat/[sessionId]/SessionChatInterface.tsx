@@ -3,6 +3,7 @@
 import { useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import SessionChat from '@/components/chat/SessionChat';
+import ChatLayout from '@/components/layout/ChatLayout';
 import { ChatMessage } from '@/types/branch';
 
 interface ChatSession {
@@ -151,13 +152,15 @@ export default function SessionChatInterface({
   }, [session.id, router]);
 
   return (
-    <SessionChat
-      sessionId={session.id}
-      sessionTitle={session.title}
-      initialMessages={chatHistory}
-      onSendMessage={handleSendMessage}
-      onSaveMessages={handleSaveMessages}
-      onCreateBranch={handleCreateBranch}
-    />
+    <ChatLayout>
+      <SessionChat
+        sessionId={session.id}
+        sessionTitle={session.title}
+        initialMessages={chatHistory}
+        onSendMessage={handleSendMessage}
+        onSaveMessages={handleSaveMessages}
+        onCreateBranch={handleCreateBranch}
+      />
+    </ChatLayout>
   );
 }

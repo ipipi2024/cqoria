@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { Send, ArrowLeft, MessageCircle, TreePine } from 'lucide-react';
+import { Send, MessageCircle, TreePine } from 'lucide-react';
 import { useSession, signOut } from 'next-auth/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -153,20 +153,11 @@ export default function SessionChat({
         <header className="bg-learning-cream/95 backdrop-blur-sm shadow-learning border-b border-gray-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between h-16 items-center">
-              <div className="flex items-center space-x-4">
-                <Link
-                  href="/chat/sessions"
-                  className="flex items-center text-gray-600 hover:text-gray-800"
-                >
-                  <ArrowLeft className="w-5 h-5 mr-2" />
-                  <span>Back to Chat Sessions</span>
-                </Link>
-                <div className="border-l border-gray-300 pl-4">
-                  <h1 className="text-xl font-semibold text-gray-800 flex items-center">
-                    <MessageCircle className="w-6 h-6 mr-2 text-primary-500" />
-                    {sessionTitle}
-                  </h1>
-                </div>
+              <div>
+                <h1 className="text-xl font-semibold text-gray-800 flex items-center">
+                  <MessageCircle className="w-6 h-6 mr-2 text-primary-500" />
+                  {sessionTitle}
+                </h1>
               </div>
 
               <div className="flex items-center space-x-4">
