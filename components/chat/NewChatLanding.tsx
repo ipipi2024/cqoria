@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef } from 'react';
-import { Send, MessageCircle, Loader2 } from 'lucide-react';
+import { Send, Loader2 } from 'lucide-react';
 import { useSession, signOut } from 'next-auth/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -114,10 +114,8 @@ export default function NewChatLanding() {
         {/* Welcome Section */}
         <div className="flex-1 flex flex-col items-center justify-center px-4 py-8">
           <div className="max-w-3xl w-full text-center">
-            <div className="mb-8">
-              <MessageCircle className="w-16 h-16 text-primary-500 mx-auto mb-4" />
-              <H1 className="mb-4">Start a conversation</H1>
-              <BodyText color="secondary" className="text-lg mb-8">
+            <div className="mb-12">
+              <BodyText color="secondary" className="text-xl mb-8">
                 Ask anything, explore ideas, or get help with your questions.
               </BodyText>
             </div>
@@ -131,7 +129,7 @@ export default function NewChatLanding() {
                   onChange={(e) => setInput(e.target.value)}
                   onKeyPress={handleKeyPress}
                   placeholder="Start a conversation..."
-                  className="w-full px-6 py-4 pr-16 bg-white border border-gray-200 rounded-2xl resize-none focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 placeholder-gray-400 text-base shadow-sm"
+                  className="w-full px-6 py-4 pr-16 bg-learning-cream/50 border border-gray-200 rounded-2xl resize-none focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 placeholder-gray-400 text-base shadow-sm"
                   rows={1}
                   style={{ minHeight: '64px', maxHeight: '200px' }}
                   disabled={isCreating}
@@ -162,12 +160,6 @@ export default function NewChatLanding() {
                 </div>
               )}
 
-              {/* Hints */}
-              <div className="mt-6 text-sm text-gray-500">
-                <BodyText color="secondary" className="text-sm">
-                  Press Enter to send, Shift+Enter for new line
-                </BodyText>
-              </div>
             </div>
 
             {/* Example Prompts */}
@@ -186,7 +178,7 @@ export default function NewChatLanding() {
                     key={index}
                     onClick={() => setInput(example)}
                     disabled={isCreating}
-                    className="p-3 text-left bg-white border border-gray-200 rounded-lg hover:border-primary-300 hover:bg-primary-25 transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="p-3 text-left bg-learning-cream/50 border border-gray-200 rounded-lg hover:border-primary-300 hover:bg-primary-25 transition-all duration-200 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {example}
                   </button>
