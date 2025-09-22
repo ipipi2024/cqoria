@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import BranchChat from '@/components/chat/BranchChat';
-import ChatLayout from '@/components/layout/ChatLayout';
+import CollapsibleSidebar from '@/components/navigation/CollapsibleSidebar';
 import SessionBranchBreadcrumb from '@/components/navigation/SessionBranchBreadcrumb';
 
 interface ChatBranch {
@@ -243,7 +243,7 @@ export default function ChatBranchInterface({
   };
 
   return (
-    <ChatLayout>
+    <CollapsibleSidebar>
       <div className="min-h-screen bg-learning-cream">
         {/* Responsive Header with breadcrumb */}
         <div className="bg-learning-cream/95 backdrop-blur-sm border-b border-gray-200 px-3 sm:px-4 py-2 sm:py-3">
@@ -271,6 +271,6 @@ export default function ChatBranchInterface({
           />
         </div>
       </div>
-    </ChatLayout>
+    </CollapsibleSidebar>
   );
 }
