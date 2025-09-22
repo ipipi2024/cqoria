@@ -157,14 +157,14 @@ export default function ChatSessionsSidebar({
 
       {/* Sidebar */}
       <div className={`
-        fixed top-0 left-0 h-full bg-white border-r border-gray-200 z-50
+        fixed top-0 left-0 h-full bg-learning-cream/95 border-r border-gray-200 z-50
         transition-transform duration-300 ease-in-out
         ${isOpen ? 'translate-x-0' : '-translate-x-full'}
         w-80 lg:w-72 xl:w-80
         ${className}
       `}>
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-200">
+        <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-learning-cream/80">
           <div className="flex items-center space-x-2">
             <MessageCircle className="w-5 h-5 text-primary-500" />
             <h2 className="font-semibold text-gray-800">Chat Sessions</h2>
@@ -179,7 +179,7 @@ export default function ChatSessionsSidebar({
         </div>
 
         {/* New Chat Button */}
-        <div className="p-4 border-b border-gray-200">
+        <div className="p-4 border-b border-gray-200 bg-learning-cream/70">
           <Button
             onClick={handleCreateSession}
             className="w-full justify-start"
@@ -191,7 +191,7 @@ export default function ChatSessionsSidebar({
         </div>
 
         {/* Search */}
-        <div className="p-4 border-b border-gray-200">
+        <div className="p-4 border-b border-gray-200 bg-learning-cream/70">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
@@ -199,7 +199,7 @@ export default function ChatSessionsSidebar({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search sessions..."
-              className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-learning-cream/50"
             />
           </div>
         </div>
@@ -250,7 +250,7 @@ export default function ChatSessionsSidebar({
                   key={session.id}
                   href={`/chat/${session.id}`}
                   className={`
-                    block p-3 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer
+                    block p-3 rounded-lg hover:bg-learning-cream/60 transition-colors cursor-pointer
                     ${currentSessionId === session.id ? 'bg-primary-50 border border-primary-200' : ''}
                   `}
                   onClick={() => {
@@ -297,10 +297,10 @@ export default function ChatSessionsSidebar({
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-gray-200">
+        <div className="p-4 border-t border-gray-200 bg-learning-cream/70">
           <Link
             href="/chat/sessions"
-            className="flex items-center justify-center w-full p-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-50 rounded-md transition-colors"
+            className="flex items-center justify-center w-full p-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-learning-cream/60 rounded-md transition-colors"
           >
             View All Sessions
           </Link>
@@ -311,7 +311,7 @@ export default function ChatSessionsSidebar({
       {!isOpen && (
         <button
           onClick={onToggle}
-          className="fixed top-4 left-4 z-40 p-2 bg-white border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 hover:bg-gray-50"
+          className="fixed top-4 left-4 z-40 p-2 bg-learning-cream/95 border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 hover:bg-learning-cream/80"
           aria-label="Open chat sessions"
         >
           <ChevronRight className="w-5 h-5 text-gray-600" />
