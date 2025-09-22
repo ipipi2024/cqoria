@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/auth';
-import { ChatBranch } from '@/models/ChatBranch';
+import { ChatBranch, ChatMessage } from '@/models/ChatBranch';
 import { ChatSession } from '@/models/ChatSession';
 import { User } from '@/models/User';
 import dbConnect from '@/lib/db/mongoose';
@@ -47,7 +47,7 @@ export async function POST(
     }
 
     // Prepare messages for LLM including chat history
-    const messages = [
+    const messages: Array<{role: 'system' | 'user' | 'assistant', content: string}> = [
       {
         role: 'system' as const,
         content: 'You are a helpful AI assistant. Please provide helpful, accurate information related to the user\'s prompt.'
@@ -55,7 +55,7 @@ export async function POST(
     ];
 
     // Add chat history
-    branch.chatHistory.forEach((msg) => {
+    branch.chatHistory.forEach((msg: ChatMessage) => {
       messages.push({
         role: msg.role,
         content: msg.content

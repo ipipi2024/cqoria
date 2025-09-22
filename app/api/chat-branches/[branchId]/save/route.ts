@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/auth';
-import { ChatBranch } from '@/models/ChatBranch';
+import { ChatBranch, ChatMessage } from '@/models/ChatBranch';
 import { ChatSession } from '@/models/ChatSession';
 import { User } from '@/models/User';
 import dbConnect from '@/lib/db/mongoose';
@@ -36,7 +36,7 @@ export async function POST(
     }
 
     // Mark all messages as saved
-    branch.chatHistory.forEach((message) => {
+    branch.chatHistory.forEach((message: ChatMessage) => {
       message.saved = true;
     });
 

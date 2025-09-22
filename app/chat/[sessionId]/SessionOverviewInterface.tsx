@@ -56,6 +56,7 @@ export default function SessionOverviewInterface({
   // Convert serialized branches to the format expected by buildChatBranchTree
   const branchData: ChatBranchData[] = branches.map(branch => ({
     ...branch,
+    parentBranchId: branch.parentBranchId ?? null,
     createdAt: new Date(branch.createdAt),
     updatedAt: new Date(branch.updatedAt),
     chatHistory: branch.chatHistory.map(msg => ({

@@ -44,8 +44,8 @@ export async function GET(req: NextRequest) {
     ]);
 
     const formattedSessions = sessions.map((session) => ({
-      id: session._id.toString(),
-      userId: session.userId.toString(),
+      id: (session._id as { toString(): string }).toString(),
+      userId: (session.userId as { toString(): string }).toString(),
       title: session.title,
       description: session.description,
       status: session.status,
