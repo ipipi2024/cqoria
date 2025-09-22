@@ -7,10 +7,9 @@ import BranchQuestionModal from './BranchQuestionModal';
 import { Button } from '@/components/ui/button';
 import { Caption } from '@/components/ui/typography';
 import ReactMarkdown from 'react-markdown';
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import remarkGfm from 'remark-gfm';
 import type { Components } from 'react-markdown';
+import CodeBlock from './CodeBlock';
 
 interface ChatMessageProps {
   message: ChatMessage;
@@ -116,30 +115,15 @@ export default function ChatMessageComponent({
                 <ReactMarkdown
                   remarkPlugins={[remarkGfm]}
                   components={{
-                    code: ({ inline, className, children, ...props }) => {
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    code: ({ inline, className, children, ...props }: any) => {
                       const match = /language-(\w+)/.exec(className || '');
                       const language = match ? match[1] : '';
 
                       return !inline && language ? (
-                        <div className="my-3">
-                          <SyntaxHighlighter
-                            {...props}
-                            style={oneDark}
-                            language={language}
-                            PreTag="div"
-                            className="rounded-lg !bg-gray-900 !text-sm"
-                            showLineNumbers={true}
-                            wrapLines={true}
-                            customStyle={{
-                              margin: 0,
-                              padding: '1rem',
-                              fontSize: '0.875rem',
-                              lineHeight: '1.5',
-                            }}
-                          >
-                            {String(children).replace(/\n$/, '')}
-                          </SyntaxHighlighter>
-                        </div>
+                        <CodeBlock language={language}>
+                          {String(children).replace(/\n$/, '')}
+                        </CodeBlock>
                       ) : (
                         <code
                           className="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono"
