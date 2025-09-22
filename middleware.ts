@@ -5,7 +5,7 @@ import { getToken } from 'next-auth/jwt';
 
 export async function middleware(request: NextRequest) {
   // Protected routes - add more as needed
-  const protectedPaths = ['/books'];
+  const protectedPaths = ['/books', '/chat'];
   const isProtectedPath = protectedPaths.some(path =>
     request.nextUrl.pathname.startsWith(path)
   );
@@ -26,6 +26,7 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     '/books/:path*',
+    '/chat/:path*',
     // Add more protected paths here as needed
   ],
 };
