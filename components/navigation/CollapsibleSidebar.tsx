@@ -17,6 +17,17 @@ interface ChatSession {
   lastActivity: string;
 }
 
+interface ApiChatSession {
+  id: string;
+  title: string;
+  lastActivity: string;
+  userId?: string;
+  description?: string;
+  status?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export default function CollapsibleSidebar({ children }: CollapsibleSidebarProps) {
   const { data: session } = useSession();
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -34,7 +45,7 @@ export default function CollapsibleSidebar({ children }: CollapsibleSidebarProps
       if (response.ok) {
         const data = await response.json();
         if (data.success) {
-          setChatSessions(data.data.sessions.map((s: any) => ({
+          setChatSessions(data.data.sessions.map((s: ApiChatSession) => ({
             id: s.id,
             title: s.title,
             lastActivity: s.lastActivity
