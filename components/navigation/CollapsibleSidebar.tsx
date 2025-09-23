@@ -61,7 +61,7 @@ export default function CollapsibleSidebar({ children }: CollapsibleSidebarProps
     } finally {
       setLoadingSessions(false);
     }
-  }, [session?.user?.email, loadingSessions]);
+  }, [session?.user?.email]);
 
   useEffect(() => {
     if (chatHistoryExpanded && chatSessions.length === 0) {

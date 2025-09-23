@@ -7,6 +7,7 @@ import { ChatSession } from '@/models/ChatSession';
 import { Book } from '@/models/Book';
 import { ChatBranch } from '@/models/ChatBranch';
 import { QueryBranch } from '@/models/QueryBranch';
+import { deleteFromFirebase } from '@/lib/firebase';
 
 export async function DELETE(request: NextRequest) {
   try {
@@ -31,8 +32,25 @@ export async function DELETE(request: NextRequest) {
 
     const userId = user._id;
 
+    // First, get all user's books to delete their PDFs from Firebase
+    const userBooks = await Book.find({ userId });
+
+    // Delete PDFs from Firebase Storage
+    const firebaseDeletionPromises = userBooks.map(async (book) => {
+      try {
+        if (book.publicId) {
+          await deleteFromFirebase(book.publicId);
+        }
+      } catch (error) {
+        console.error(`Error deleting PDF for book ${book._id}:`, error);
+        // Continue with other deletions even if one fails
+      }
+    });
+
     // Delete all user-related data
     await Promise.all([
+      // Delete PDFs from Firebase
+      ...firebaseDeletionPromises,
       // Delete chat sessions
       ChatSession.deleteMany({ userId }),
       // Delete books
