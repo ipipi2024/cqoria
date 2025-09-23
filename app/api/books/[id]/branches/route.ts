@@ -7,13 +7,9 @@ import { BranchCreationData } from '@/types/branch';
 import { chatWithLLM } from '@/lib/llm/groq-client';
 import { Book } from '@/models/Book';
 
-interface BookWithHighlights {
+interface BookData {
   _id: string;
   title: string;
-  highlights?: Array<{
-    _id: { toString(): string };
-    text: string;
-  }>;
 }
 
 export async function GET(
@@ -56,9 +52,9 @@ export async function POST(
 
     const body: BranchCreationData = await request.json();
 
-    if (!body.prompt || !body.bookId) {
+    if (!body.prompt || !body.title) {
       return NextResponse.json(
-        { error: 'Missing required fields' },
+        { error: 'Missing required fields: prompt and title are required' },
         { status: 400 }
       );
     }
@@ -66,40 +62,22 @@ export async function POST(
     await dbConnect();
     const resolvedParams = await params;
 
-    // Generate title from prompt if not provided
-    const title = body.title || body.prompt.slice(0, 50) + (body.prompt.length > 50 ? '...' : '');
-
     // Get book details for context
     const book = await Book.findOne({
       _id: resolvedParams.id,
       userId: session.user.id,
-    }).lean() as unknown as BookWithHighlights;
+    }).lean() as unknown as BookData;
 
     if (!book) {
       return NextResponse.json({ error: 'Book not found' }, { status: 404 });
     }
 
-    // Get highlighted text if highlightId is provided
-    let highlightedText = '';
-    if (body.highlightId && book.highlights) {
-      const highlight = book.highlights.find((h) => h._id.toString() === body.highlightId);
-      if (highlight) {
-        highlightedText = highlight.text;
-      }
-    }
-
     // Create context for the LLM
-    let systemContent = `You are a helpful assistant discussing content from the document "${book.title}".`;
-
-    if (highlightedText) {
-      systemContent += ` The user highlighted this text: "${highlightedText}".`;
-    }
+    let systemContent = `You are a helpful assistant discussing content from the document "${book.title}". The user has shared some text or asked a question about the document. Please provide helpful, accurate information related to their prompt.`;
 
     if (body.contextResponse) {
       systemContent += ` The user is asking a follow-up question about this previous response: "${body.contextResponse}".`;
     }
-
-    systemContent += ` Please provide helpful, accurate information related to the user's prompt.`;
 
     const contextMessages = [
       {
@@ -135,8 +113,7 @@ export async function POST(
       userId: session.user.id,
       bookId: resolvedParams.id,
       parentBranchId: body.parentBranchId || null,
-      highlightId: body.highlightId || null,
-      title,
+      title: body.title,
       prompt: body.prompt,
       chatHistory: initialChatHistory,
       status: 'active',

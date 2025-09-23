@@ -1,33 +1,5 @@
 import mongoose from 'mongoose';
 
-const HighlightReferenceSchema = new mongoose.Schema({
-  page: {
-    type: Number,
-    required: true,
-  },
-  text: {
-    type: String,
-    required: true,
-  },
-  position: {
-    x: { type: Number, required: true },
-    y: { type: Number, required: true },
-    width: { type: Number, required: true },
-    height: { type: Number, required: true },
-  },
-  color: {
-    type: String,
-    default: '#ffff00',
-  },
-  note: {
-    type: String,
-  },
-  createdAt: {
-    type: Date,
-    default: Date.now,
-  },
-});
-
 const LastReadPositionSchema = new mongoose.Schema({
   page: {
     type: Number,
@@ -88,7 +60,6 @@ const BookSchema = new mongoose.Schema({
       timestamp: new Date(),
     }),
   },
-  highlights: [HighlightReferenceSchema],
   thumbnail: {
     type: String,
   },

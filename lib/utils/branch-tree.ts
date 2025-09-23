@@ -5,7 +5,6 @@ export interface QueryBranchData {
   userId: string;
   bookId: string;
   parentBranchId: string | null;
-  highlightId?: string;
   title: string;
   prompt: string;
   chatHistory: Array<{
@@ -64,7 +63,6 @@ export function flattenBranchTree(branches: BranchWithChildren[]): QueryBranchDa
       userId: branch.userId,
       bookId: branch.bookId,
       parentBranchId: branch.parentBranchId,
-      highlightId: branch.highlightId,
       title: branch.title,
       prompt: branch.prompt,
       chatHistory: branch.chatHistory,
@@ -89,7 +87,6 @@ export function findBranchPath(branches: BranchWithChildren[], targetId: string)
       userId: branch.userId,
       bookId: branch.bookId,
       parentBranchId: branch.parentBranchId,
-      highlightId: branch.highlightId,
       title: branch.title,
       prompt: branch.prompt,
       chatHistory: branch.chatHistory,

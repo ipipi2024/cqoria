@@ -45,10 +45,6 @@ const QueryBranchSchema = new mongoose.Schema({
     ref: 'QueryBranch',
     default: null,
   },
-  highlightId: {
-    type: mongoose.Schema.Types.ObjectId,
-    default: null,
-  },
   title: {
     type: String,
     required: true,
@@ -56,16 +52,7 @@ const QueryBranchSchema = new mongoose.Schema({
   },
   prompt: {
     type: String,
-    required: function() {
-      return !this.question; // Only required if question doesn't exist
-    },
-    trim: true,
-  },
-  question: {
-    type: String,
-    required: function() {
-      return !this.prompt; // Only required if prompt doesn't exist
-    },
+    required: true,
     trim: true,
   },
   chatHistory: [ChatMessageSchema],

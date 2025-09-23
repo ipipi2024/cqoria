@@ -1,20 +1,5 @@
 import { Types } from 'mongoose';
 
-export interface HighlightReference {
-  id: string;
-  page: number;
-  text: string;
-  position: {
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-  };
-  color?: string;
-  note?: string;
-  createdAt: Date;
-}
-
 export interface LastReadPosition {
   page: number;
   scrollTop?: number;
@@ -31,7 +16,6 @@ export interface Book {
   totalPages: number;
   currentPage: number;
   lastReadPosition: LastReadPosition;
-  highlights: HighlightReference[];
   thumbnail?: string;
   fileSize?: number;
   publicId: string; // Cloudinary public ID for file management
@@ -67,7 +51,6 @@ export interface UpdateBookRequest {
   author?: string;
   currentPage?: number;
   lastReadPosition?: LastReadPosition;
-  highlights?: HighlightReference[];
 }
 
 export interface BookResponse {
@@ -80,7 +63,6 @@ export interface BookResponse {
   totalPages: number;
   currentPage: number;
   lastReadPosition: LastReadPosition;
-  highlights: HighlightReference[];
   thumbnail?: string;
   fileSize?: number;
   createdAt: string;
@@ -105,7 +87,6 @@ export interface BookLeanDocument {
   totalPages: number;
   currentPage: number;
   lastReadPosition: LastReadPosition;
-  highlights: HighlightReference[];
   thumbnail?: string;
   fileSize?: number;
   publicId: string;

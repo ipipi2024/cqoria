@@ -10,7 +10,6 @@ export interface QueryBranch {
   userId: string;
   bookId: string;
   parentBranchId: string | null;
-  highlightId?: string;
   title: string;
   prompt: string;
   chatHistory: ChatMessage[];
@@ -20,11 +19,10 @@ export interface QueryBranch {
 }
 
 export interface BranchCreationData {
-  bookId: string;
+  bookId?: string;
   parentBranchId?: string;
-  highlightId?: string;
   prompt: string;
-  title?: string;
+  title: string;
   contextResponse?: string; // Original response that user is branching from
 }
 

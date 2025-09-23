@@ -12,7 +12,6 @@ interface BranchWithIds {
   userId: { toString(): string };
   bookId: { toString(): string };
   parentBranchId?: { toString(): string };
-  highlightId?: { toString(): string };
   title: string;
   prompt: string;
   status: string;
@@ -34,20 +33,6 @@ interface BookWithIds {
   uploadedAt?: Date;
   createdAt: Date;
   updatedAt: Date;
-  highlights: Array<{
-    _id?: { toString(): string };
-    page: number;
-    text: string;
-    position: {
-      x: number;
-      y: number;
-      width: number;
-      height: number;
-    };
-    color?: string;
-    note?: string;
-    createdAt: Date;
-  }>;
 }
 
 interface BranchChatPageProps {
@@ -120,7 +105,6 @@ export default async function BranchChatPage({
     userId: branch.userId.toString(),
     bookId: branch.bookId.toString(),
     parentBranchId: branch.parentBranchId?.toString() || null,
-    highlightId: branch.highlightId?.toString(),
     title: branch.title,
     prompt: branch.prompt,
     status: branch.status as 'active' | 'resolved' | 'archived',
@@ -147,15 +131,6 @@ export default async function BranchChatPage({
       page: book.currentPage,
       timestamp: new Date()
     },
-    highlights: book.highlights.map((highlight) => ({
-      id: highlight._id?.toString() || '',
-      page: highlight.page,
-      text: highlight.text,
-      position: highlight.position,
-      color: highlight.color,
-      note: highlight.note,
-      createdAt: highlight.createdAt
-    })),
     createdAt: book.createdAt.toISOString(),
     updatedAt: book.updatedAt.toISOString(),
   };
