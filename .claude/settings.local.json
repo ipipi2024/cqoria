@@ -12,7 +12,8 @@
       "Bash(attrib:*)",
       "Bash(npm run build:*)",
       "Bash(npm install:*)",
-      "Bash(rm:*)"
+      "Bash(rm:*)",
+      "Bash(npm run lint)"
     ],
     "deny": [],
     "ask": []

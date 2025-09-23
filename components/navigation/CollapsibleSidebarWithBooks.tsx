@@ -41,7 +41,7 @@ export default function CollapsibleSidebarWithBooks({ children }: CollapsibleSid
 
     setLoadingBooks(true);
     try {
-      const response = await fetch('/api/books?limit=10');
+      const response = await fetch('/api/books?limit=5');
       if (response.ok) {
         const data = await response.json();
         if (data.success) {
@@ -131,7 +131,7 @@ export default function CollapsibleSidebarWithBooks({ children }: CollapsibleSid
                   onClick={() => setBooksListExpanded(!booksListExpanded)}
                   className="w-full text-left text-sm text-gray-600 hover:text-gray-900 transition-colors py-2 px-3 rounded-lg hover:bg-gray-100 flex items-center justify-between"
                 >
-                  <span>Books List</span>
+                  <span>Recent Books</span>
                   {booksListExpanded ? (
                     <ChevronUp className="w-3 h-3" />
                   ) : (
