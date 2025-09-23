@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { Book } from '@/models/Book';
 import { User } from '@/models/User';
+import { QueryBranch } from '@/models/QueryBranch';
 import dbConnect from '@/lib/db/mongoose';
 import { deleteFromFirebase } from '@/lib/firebase';
 import { UpdateBookRequest, BookLeanDocument } from '@/types/book';
@@ -228,6 +229,14 @@ export async function DELETE(
       // Continue with database deletion even if Firebase fails
     }
 
+    // Delete all query branches associated with this book
+    try {
+      await deleteAllQueryBranchesForBook(id, user._id.toString());
+    } catch (branchError) {
+      console.error('Error deleting query branches:', branchError);
+      // Continue with book deletion even if branch cleanup fails
+    }
+
     // Delete from database
     await Book.findByIdAndDelete(id);
 
@@ -243,4 +252,34 @@ export async function DELETE(
       { status: 500 }
     );
   }
+}
+
+async function deleteAllQueryBranchesForBook(bookId: string, userId: string) {
+  // Find all root branches (branches without parent) for this book
+  const rootBranches = await QueryBranch.find({
+    bookId: bookId,
+    userId: userId,
+    parentBranchId: null
+  });
+
+  // Recursively delete each root branch and its children
+  for (const rootBranch of rootBranches) {
+    await deleteBranchAndChildren(rootBranch._id.toString(), userId);
+  }
+}
+
+async function deleteBranchAndChildren(branchId: string, userId: string) {
+  // Find all child branches
+  const childBranches = await QueryBranch.find({
+    parentBranchId: branchId,
+    userId: userId
+  });
+
+  // Recursively delete children
+  for (const child of childBranches) {
+    await deleteBranchAndChildren(child._id.toString(), userId);
+  }
+
+  // Delete the branch itself
+  await QueryBranch.findByIdAndDelete(branchId);
 }
