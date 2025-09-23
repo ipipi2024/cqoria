@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import { ChevronLeft, ChevronRight, Menu, ChevronDown, ChevronUp, BookOpen } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronLeft, ChevronRight, Menu } from 'lucide-react';
 import { useSession, signOut } from 'next-auth/react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -11,59 +11,12 @@ interface CollapsibleSidebarWithBooksProps {
   children: React.ReactNode;
 }
 
-interface Book {
-  id: string;
-  title: string;
-  author: string;
-}
-
-interface ApiBook {
-  id: string;
-  title: string;
-  author: string;
-  userId?: string;
-  description?: string;
-  status?: string;
-  createdAt?: string;
-  updatedAt?: string;
-}
 
 export default function CollapsibleSidebarWithBooks({ children }: CollapsibleSidebarWithBooksProps) {
   const { data: session } = useSession();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const [booksListExpanded, setBooksListExpanded] = useState(false);
-  const [books, setBooks] = useState<Book[]>([]);
-  const [loadingBooks, setLoadingBooks] = useState(false);
 
-  const fetchBooks = useCallback(async () => {
-    if (!session?.user?.email || loadingBooks) return;
-
-    setLoadingBooks(true);
-    try {
-      const response = await fetch('/api/books?limit=5');
-      if (response.ok) {
-        const data = await response.json();
-        if (data.success) {
-          setBooks(data.data.books.map((book: ApiBook) => ({
-            id: book.id,
-            title: book.title,
-            author: book.author
-          })));
-        }
-      }
-    } catch (error) {
-      console.error('Error fetching books:', error);
-    } finally {
-      setLoadingBooks(false);
-    }
-  }, [session?.user?.email, loadingBooks]);
-
-  useEffect(() => {
-    if (booksListExpanded && books.length === 0) {
-      fetchBooks();
-    }
-  }, [booksListExpanded, books.length, fetchBooks]);
 
   return (
     <div className="flex min-h-screen bg-learning-cream">
@@ -126,50 +79,6 @@ export default function CollapsibleSidebarWithBooks({ children }: CollapsibleSid
               >
                 Chat
               </Link>
-              <div>
-                <button
-                  onClick={() => setBooksListExpanded(!booksListExpanded)}
-                  className="w-full text-left text-sm text-gray-600 hover:text-gray-900 transition-colors py-2 px-3 rounded-lg hover:bg-gray-100 flex items-center justify-between"
-                >
-                  <span>Recent Books</span>
-                  {booksListExpanded ? (
-                    <ChevronUp className="w-3 h-3" />
-                  ) : (
-                    <ChevronDown className="w-3 h-3" />
-                  )}
-                </button>
-                {booksListExpanded && (
-                  <div className="ml-3 mt-2 space-y-1 max-h-48 overflow-y-auto">
-                    {loadingBooks ? (
-                      <div className="text-xs text-gray-500 px-3 py-1">Loading...</div>
-                    ) : books.length > 0 ? (
-                      <>
-                        {books.map((book) => (
-                          <Link
-                            key={book.id}
-                            href={`/books/${book.id}`}
-                            className="block text-xs text-gray-600 hover:text-gray-900 transition-colors py-1 px-3 rounded hover:bg-gray-50 truncate"
-                            title={`${book.title} by ${book.author}`}
-                          >
-                            <div className="flex items-center">
-                              <BookOpen className="w-3 h-3 mr-2 flex-shrink-0" />
-                              <span className="truncate">{book.title}</span>
-                            </div>
-                          </Link>
-                        ))}
-                        <Link
-                          href="/books"
-                          className="block text-xs text-primary-600 hover:text-primary-700 transition-colors py-1 px-3 rounded hover:bg-primary-50 font-medium"
-                        >
-                          View all books →
-                        </Link>
-                      </>
-                    ) : (
-                      <div className="text-xs text-gray-500 px-3 py-1">No books uploaded yet</div>
-                    )}
-                  </div>
-                )}
-              </div>
             </nav>
 
             {/* User Section */}
