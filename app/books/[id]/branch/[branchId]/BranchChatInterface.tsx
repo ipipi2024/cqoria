@@ -33,7 +33,6 @@ export default function BranchChatInterface({
         userId: currentBranchForPath.userId,
         bookId: currentBranchForPath.bookId,
         parentBranchId: currentBranchForPath.parentBranchId,
-        highlightId: currentBranchForPath.highlightId,
         title: currentBranchForPath.title,
         prompt: currentBranchForPath.prompt,
         chatHistory: currentBranchForPath.chatHistory.map(msg => ({
@@ -84,7 +83,6 @@ export default function BranchChatInterface({
           userId: currentBranch.userId,
           bookId: currentBranch.bookId,
           parentBranchId: currentBranch.parentBranchId,
-          highlightId: currentBranch.highlightId,
           title: currentBranch.title,
           prompt: currentBranch.prompt,
           chatHistory: currentBranch.chatHistory.map(msg => ({

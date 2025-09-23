@@ -60,7 +60,6 @@ export async function GET(req: NextRequest) {
       totalPages: book.totalPages,
       currentPage: book.currentPage,
       lastReadPosition: book.lastReadPosition,
-      highlights: book.highlights,
       thumbnail: book.thumbnail,
       fileSize: book.fileSize,
       createdAt: book.createdAt.toISOString(),

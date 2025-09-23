@@ -170,7 +170,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
                     PDF Viewer Not Available
                   </h3>
                   <p className="text-gray-600 mb-6">
-                    Your browser doesn't support inline PDF viewing. You can download or open the PDF in a new tab to read it.
+                    Your browser doesn&apos;t support inline PDF viewing. You can download or open the PDF in a new tab to read it.
                   </p>
 
                   <div className="space-y-3">
@@ -276,7 +276,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
               {branchTree.length > 0 ? (
                 <BranchTree
                   branches={branchTree}
-                  bookId={book.id}
+                  onBranchSelect={(branchId) => router.push(`/books/${book.id}/branch/${branchId}`)}
                 />
               ) : (
                 <div className="text-center text-gray-500 mt-8">

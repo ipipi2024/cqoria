@@ -110,22 +110,12 @@ function BranchNode({
 
           <div className="flex items-center space-x-2 ml-2">
             {/* Saved messages indicator */}
-            {savedMessagesCount > 0 && (
+            {savedMessagesCount > 0 ? (
               <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">
                 {savedMessagesCount} saved
               </span>
-            )}
+            ) : null}
 
-            {/* View highlight button */}
-            {'highlightId' in branch && branch.highlightId && onViewHighlight && showHighlightButton && (
-              <button
-                onClick={handleViewHighlight}
-                className="p-1 text-gray-400 hover:text-gray-600 rounded"
-                title="View highlight in document"
-              >
-                <Eye className="w-3 h-3" />
-              </button>
-            )}
 
             {/* Children count */}
             {hasChildren && (
