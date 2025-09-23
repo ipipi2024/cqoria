@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import BranchChat from '@/components/chat/BranchChat';
 import BranchBreadcrumb from '@/components/navigation/BranchBreadcrumb';
+import CollapsibleSidebarWithBookBranches from '@/components/navigation/CollapsibleSidebarWithBookBranches';
 import { QueryBranch } from '@/types/branch';
 import { BookResponse } from '@/types/book';
 import { QueryBranchData } from '@/lib/utils/branch-tree';
@@ -11,11 +12,13 @@ import { QueryBranchData } from '@/lib/utils/branch-tree';
 interface BranchChatInterfaceProps {
   branch: QueryBranch;
   book: BookResponse;
+  branches?: QueryBranch[];
 }
 
 export default function BranchChatInterface({
   branch,
   book,
+  branches = []
 }: BranchChatInterfaceProps) {
   const router = useRouter();
   const [currentBranch, setCurrentBranch] = useState(branch);
@@ -305,31 +308,38 @@ export default function BranchChatInterface({
 
 
   return (
-    <div className="min-h-screen bg-learning-cream">
-      {/* Responsive Header with breadcrumb */}
-      <div className="bg-learning-cream/95 backdrop-blur-sm border-b border-gray-200 px-3 sm:px-4 py-2 sm:py-3">
-        <div className="max-w-7xl mx-auto">
-          <BranchBreadcrumb
-            branchPath={branchPath}
-            onNavigate={handleNavigateToBranch}
-            onHome={handleNavigateHome}
-            onTitleUpdate={handleTitleUpdate}
+    <CollapsibleSidebarWithBookBranches
+      bookId={book.id}
+      bookTitle={book.title}
+      currentBranchId={branch._id}
+      branches={branches}
+    >
+      <div className="min-h-screen bg-learning-cream">
+        {/* Responsive Header with breadcrumb */}
+        <div className="bg-learning-cream/95 backdrop-blur-sm border-b border-gray-200 px-3 sm:px-4 py-2 sm:py-3">
+          <div className="max-w-7xl mx-auto">
+            <BranchBreadcrumb
+              branchPath={branchPath}
+              onNavigate={handleNavigateToBranch}
+              onHome={handleNavigateHome}
+              onTitleUpdate={handleTitleUpdate}
+            />
+          </div>
+        </div>
+
+        {/* Responsive Chat interface */}
+        <div className="max-w-7xl mx-auto h-[calc(100vh-60px)] sm:h-[calc(100vh-80px)]">
+          <BranchChat
+            branchId={branch._id}
+            branchTitle={branch.title}
+            initialMessages={branchWithDates.chatHistory}
+            onSendMessage={handleSendMessage}
+            onSaveMessages={handleSaveMessages}
+            onCreateSubBranch={handleCreateSubBranch}
+            onBack={handleBack}
           />
         </div>
       </div>
-
-      {/* Responsive Chat interface */}
-      <div className="max-w-7xl mx-auto h-[calc(100vh-60px)] sm:h-[calc(100vh-80px)]">
-        <BranchChat
-          branchId={branch._id}
-          branchTitle={branch.title}
-          initialMessages={branchWithDates.chatHistory}
-          onSendMessage={handleSendMessage}
-          onSaveMessages={handleSaveMessages}
-          onCreateSubBranch={handleCreateSubBranch}
-          onBack={handleBack}
-        />
-      </div>
-    </div>
+    </CollapsibleSidebarWithBookBranches>
   );
 }

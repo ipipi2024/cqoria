@@ -99,6 +99,12 @@ export default async function BranchChatPage({
     redirect('/books');
   }
 
+  // Fetch all branches for this book to show in sidebar
+  const allBranches = await QueryBranch.find({
+    bookId: resolvedParams.id,
+    userId: user._id,
+  }).lean() as unknown as BranchWithIds[];
+
   // Serialize the data
   const serializedBranch = {
     _id: branch._id.toString(),
@@ -135,10 +141,29 @@ export default async function BranchChatPage({
     updatedAt: book.updatedAt.toISOString(),
   };
 
+  const serializedBranches = allBranches.map(b => ({
+    _id: b._id.toString(),
+    userId: b.userId.toString(),
+    bookId: b.bookId.toString(),
+    parentBranchId: b.parentBranchId?.toString() || null,
+    title: b.title,
+    prompt: b.prompt,
+    status: b.status as 'active' | 'resolved' | 'archived',
+    chatHistory: b.chatHistory.map((msg: ChatMessage & { id?: string }) => ({
+      role: msg.role,
+      content: msg.content,
+      timestamp: msg.timestamp,
+      saved: msg.saved,
+    })),
+    createdAt: b.createdAt,
+    updatedAt: b.updatedAt,
+  }));
+
   return (
     <BranchChatInterface
       branch={serializedBranch}
       book={serializedBook}
+      branches={serializedBranches}
     />
   );
 }
