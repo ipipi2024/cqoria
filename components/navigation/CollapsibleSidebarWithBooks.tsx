@@ -1,11 +1,12 @@
 'use client';
 
-import { useState } from 'react';
-import { ChevronLeft, ChevronRight, Menu } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { ChevronLeft, ChevronRight, Menu, ChevronDown, Trash2 } from 'lucide-react';
 import { useSession, signOut } from 'next-auth/react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { BodyText } from '@/components/ui/typography';
+import DeleteAccountModal from '@/components/ui/DeleteAccountModal';
 
 interface CollapsibleSidebarWithBooksProps {
   children: React.ReactNode;
@@ -14,8 +15,48 @@ interface CollapsibleSidebarWithBooksProps {
 
 export default function CollapsibleSidebarWithBooks({ children }: CollapsibleSidebarWithBooksProps) {
   const { data: session } = useSession();
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setUserDropdownOpen(false);
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  const handleDeleteAccount = () => {
+    setDeleteModalOpen(true);
+    setUserDropdownOpen(false);
+  };
+
+  const confirmDeleteAccount = async () => {
+    try {
+      const response = await fetch('/api/auth/delete-account', {
+        method: 'DELETE',
+      });
+
+      if (response.ok) {
+        signOut({ callbackUrl: '/' });
+      } else {
+        alert('Failed to delete account. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error deleting account:', error);
+      alert('Failed to delete account. Please try again.');
+    }
+    setDeleteModalOpen(false);
+  };
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
 
   return (
@@ -83,11 +124,29 @@ export default function CollapsibleSidebarWithBooks({ children }: CollapsibleSid
 
             {/* User Section */}
             {session && (
-              <div className="mt-auto border-t border-gray-200 pt-4">
+              <div className="mt-auto border-t border-gray-200 pt-4 relative" ref={dropdownRef}>
                 <div className="mb-4">
-                  <BodyText color="secondary" className="text-sm break-all">
-                    {session.user?.email}
-                  </BodyText>
+                  <button
+                    onClick={() => setUserDropdownOpen(!userDropdownOpen)}
+                    className="w-full flex items-center justify-between p-2 text-left hover:bg-gray-50 rounded-lg transition-colors"
+                  >
+                    <BodyText color="secondary" className="text-sm break-all flex-1">
+                      {session.user?.email}
+                    </BodyText>
+                    <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${userDropdownOpen ? 'rotate-180' : ''}`} />
+                  </button>
+
+                  {userDropdownOpen && (
+                    <div className="absolute bottom-full left-0 right-0 mb-2 bg-learning-cream/90 border border-gray-200 rounded-lg shadow-lg z-50 backdrop-blur-sm">
+                      <button
+                        onClick={handleDeleteAccount}
+                        className="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50/50 rounded-lg flex items-center"
+                      >
+                        <Trash2 className="w-4 h-4 mr-2" />
+                        Delete Account
+                      </button>
+                    </div>
+                  )}
                 </div>
                 <Button
                   variant="outline"
@@ -124,6 +183,14 @@ export default function CollapsibleSidebarWithBooks({ children }: CollapsibleSid
 
         {children}
       </div>
+
+      {/* Delete Account Modal */}
+      <DeleteAccountModal
+        isOpen={deleteModalOpen}
+        onClose={() => setDeleteModalOpen(false)}
+        onConfirm={confirmDeleteAccount}
+        userEmail={session?.user?.email || ''}
+      />
     </div>
   );
 }
