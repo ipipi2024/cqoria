@@ -14,6 +14,9 @@ $env:PATH = "C:\Users\ipipi2022\Desktop\nodejs\node-v22.19.0-win-x64;$env:PATH"
 # evans computer powershell
 $env:PATH = "C:\Users\ipipi2022\Desktop\node-v22.19.0-win-x64\node-v22.19.0-win-x64;$env:PATH"
 
+# in bash
+export PATH="C:\Users\ipipi2022\Desktop\node-v22.19.0-win-x64\node-v22.19.0-win-x64:$PATH"
+
 # Git's global configuration commands
 git config --global user.name "Ipule Pipi"
 git config --global user.email "ipulepipi60@gmail.com"
