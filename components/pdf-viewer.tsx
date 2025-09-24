@@ -605,8 +605,8 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
               size="sm"
               className="bg-primary-500 hover:bg-primary-600 text-white"
             >
-              <Plus className="w-4 h-4 mr-1" />
-              Branch
+              <Plus className="w-4 h-4 sm:mr-1" />
+              <span className="hidden sm:inline">Branch</span>
             </Button>
             <Button
               variant="outline"
