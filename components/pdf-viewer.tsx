@@ -534,8 +534,8 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
           <div className="flex justify-start">
             <Button variant="ghost" size="sm" asChild>
               <Link href="/books" title="Back to Library">
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Back
+                <ArrowLeft className="w-4 h-4 sm:mr-2" />
+                <span className="hidden sm:inline">Back</span>
               </Link>
             </Button>
           </div>
