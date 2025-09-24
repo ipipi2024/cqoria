@@ -14,8 +14,7 @@ import { BookResponse } from '@/types/book';
 import BranchTree from './navigation/BranchTree';
 import { buildBranchTree, QueryBranchData } from '@/lib/utils/branch-tree';
 import { Button } from '@/components/ui/button';
-import { BodyText } from '@/components/ui/typography';
-import { shouldSidebarBeOpenByDefault } from '@/lib/utils/device-detection';
+import { shouldSidebarBeOpenByDefault, getDeviceInfo } from '@/lib/utils/device-detection';
 
 interface PDFViewerProps {
   book: BookResponse;
@@ -30,6 +29,10 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   const [showBranchModal, setShowBranchModal] = useState<boolean>(false);
   const [branchText, setBranchText] = useState<string>('');
   const [branchTitle, setBranchTitle] = useState<string>('');
+
+  // Get device info for hybrid rendering
+  const deviceInfo = getDeviceInfo();
+  const shouldUseGoogleViewer = deviceInfo.isMobile || deviceInfo.isTablet;
 
   // Fetch branches for this book
   useEffect(() => {
@@ -155,48 +158,59 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
         {/* PDF Viewer */}
         <div className="flex-1 p-4">
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 h-[calc(100vh-120px)]">
-            {/* Browser-native PDF viewer using object tag */}
-            <object
-              data={book.fileUrl}
-              type="application/pdf"
-              width="100%"
-              height="100%"
-              className="rounded-lg"
-            >
-              {/* Fallback content */}
-              <div className="flex flex-col items-center justify-center h-full p-8 text-center">
-                <div className="max-w-md">
-                  <h3 className="text-lg font-medium text-gray-900 mb-2">
-                    PDF Viewer Not Available
-                  </h3>
-                  <p className="text-gray-600 mb-6">
-                    Your browser doesn&apos;t support inline PDF viewing. You can download or open the PDF in a new tab to read it.
-                  </p>
+            {shouldUseGoogleViewer ? (
+              /* Google Docs Viewer for mobile/tablet - better touch support and text selection */
+              <iframe
+                src={`https://docs.google.com/viewer?url=${encodeURIComponent(book.fileUrl)}&embedded=true`}
+                width="100%"
+                height="100%"
+                className="rounded-lg"
+                title={`${book.title} - PDF Viewer`}
+              />
+            ) : (
+              /* Browser-native PDF viewer for desktop */
+              <object
+                data={book.fileUrl}
+                type="application/pdf"
+                width="100%"
+                height="100%"
+                className="rounded-lg"
+              >
+                {/* Fallback content */}
+                <div className="flex flex-col items-center justify-center h-full p-8 text-center">
+                  <div className="max-w-md">
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">
+                      PDF Viewer Not Available
+                    </h3>
+                    <p className="text-gray-600 mb-6">
+                      Your browser doesn&apos;t support inline PDF viewing. You can download or open the PDF in a new tab to read it.
+                    </p>
 
-                  <div className="space-y-3">
-                    <Button
-                      onClick={openInNewTab}
-                      className="w-full bg-primary-500 hover:bg-primary-600 text-white"
-                    >
-                      <ExternalLink className="w-4 h-4 mr-2" />
-                      Open PDF in New Tab
-                    </Button>
+                    <div className="space-y-3">
+                      <Button
+                        onClick={openInNewTab}
+                        className="w-full bg-primary-500 hover:bg-primary-600 text-white"
+                      >
+                        <ExternalLink className="w-4 h-4 mr-2" />
+                        Open PDF in New Tab
+                      </Button>
 
-                    <a
-                      href={book.fileUrl}
-                      download={`${book.title}.pdf`}
-                      className="inline-flex items-center justify-center w-full px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
-                    >
-                      Download PDF
-                    </a>
+                      <a
+                        href={book.fileUrl}
+                        download={`${book.title}.pdf`}
+                        className="inline-flex items-center justify-center w-full px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+                      >
+                        Download PDF
+                      </a>
+                    </div>
+
+                    <p className="text-sm text-gray-500 mt-6">
+                      💡 <strong>Tip:</strong> After reading, copy any interesting text and come back here to create branches for AI discussions.
+                    </p>
                   </div>
-
-                  <p className="text-sm text-gray-500 mt-6">
-                    💡 <strong>Tip:</strong> After reading, copy any interesting text and come back here to create branches for AI discussions.
-                  </p>
                 </div>
-              </div>
-            </object>
+              </object>
+            )}
           </div>
         </div>
       </div>
