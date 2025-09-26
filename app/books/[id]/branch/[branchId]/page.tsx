@@ -1,11 +1,13 @@
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/auth';
 import { redirect } from 'next/navigation';
-import { QueryBranch, ChatMessage } from '@/models/QueryBranch';
+import { QueryBranch } from '@/models/QueryBranch';
+import ChatMessage from '@/models/ChatMessage';
 import { Book } from '@/models/Book';
 import { User } from '@/models/User';
 import dbConnect from '@/lib/db/mongoose';
 import BranchChatInterface from './BranchChatInterface';
+import { ChatMessage as ChatMessageType } from '@/types/branch';
 
 interface BranchWithIds {
   _id: { toString(): string };
@@ -15,7 +17,8 @@ interface BranchWithIds {
   title: string;
   prompt: string;
   status: string;
-  chatHistory: Array<ChatMessage & { id?: string }>;
+  messageCount?: number;
+  lastMessageAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -89,6 +92,19 @@ export default async function BranchChatPage({
     redirect(`/books/${resolvedParams.id}`);
   }
 
+  // Fetch branch messages from separate collection
+  const branchMessages = await ChatMessage.find({
+    parentId: resolvedParams.branchId,
+    parentType: 'queryBranch',
+    userId: user._id
+  }).sort({ order: 1 }).lean() as unknown as Array<{
+    _id: { toString(): string };
+    role: string;
+    content: string;
+    timestamp: Date;
+    saved: boolean;
+  }>;
+
   // Fetch the book for context
   const book = await Book.findOne({
     _id: resolvedParams.id,
@@ -105,6 +121,28 @@ export default async function BranchChatPage({
     userId: user._id,
   }).lean() as unknown as BranchWithIds[];
 
+  // For each branch, fetch its messages from separate collection
+  const branchesWithMessages = await Promise.all(
+    allBranches.map(async (b) => {
+      const bMessages = await ChatMessage.find({
+        parentId: b._id.toString(),
+        parentType: 'queryBranch',
+        userId: user._id
+      }).sort({ order: 1 }).lean() as unknown as Array<{
+        _id: { toString(): string };
+        role: string;
+        content: string;
+        timestamp: Date;
+        saved: boolean;
+      }>;
+
+      return {
+        ...b,
+        chatHistory: bMessages
+      };
+    })
+  );
+
   // Serialize the data
   const serializedBranch = {
     _id: branch._id.toString(),
@@ -114,8 +152,9 @@ export default async function BranchChatPage({
     title: branch.title,
     prompt: branch.prompt,
     status: branch.status as 'active' | 'resolved' | 'archived',
-    chatHistory: branch.chatHistory.map((msg: ChatMessage & { id?: string }) => ({
-      role: msg.role,
+    chatHistory: branchMessages.map((msg) => ({
+      _id: msg._id.toString(),
+      role: msg.role as 'user' | 'assistant',
       content: msg.content,
       timestamp: msg.timestamp,
       saved: msg.saved,
@@ -141,7 +180,7 @@ export default async function BranchChatPage({
     updatedAt: book.updatedAt.toISOString(),
   };
 
-  const serializedBranches = allBranches.map(b => ({
+  const serializedBranches = branchesWithMessages.map(b => ({
     _id: b._id.toString(),
     userId: b.userId.toString(),
     bookId: b.bookId.toString(),
@@ -149,8 +188,9 @@ export default async function BranchChatPage({
     title: b.title,
     prompt: b.prompt,
     status: b.status as 'active' | 'resolved' | 'archived',
-    chatHistory: b.chatHistory.map((msg: ChatMessage & { id?: string }) => ({
-      role: msg.role,
+    chatHistory: b.chatHistory.map((msg) => ({
+      _id: msg._id.toString(),
+      role: msg.role as 'user' | 'assistant',
       content: msg.content,
       timestamp: msg.timestamp,
       saved: msg.saved,

@@ -11,7 +11,7 @@ interface BranchChatProps {
   branchTitle: string;
   initialMessages: ChatMessage[];
   onSendMessage: (message: string, onStreamingUpdate?: (partialContent: string) => void) => Promise<string>;
-  onSaveMessages: (messageIndexes: number[]) => Promise<void>;
+  onSaveMessages: (messageIds: string[]) => Promise<void>;
   onCreateSubBranch?: (question: string, contextResponse?: string) => Promise<void>;
   onBack?: () => void;
   isLoading?: boolean;
@@ -109,14 +109,14 @@ export default function BranchChat({
   };
 
 
-  const handleSaveMessage = async (index: number) => {
+  const handleSaveMessage = async (messageId: string) => {
     try {
-      await onSaveMessages([index]);
+      await onSaveMessages([messageId]);
 
       // Update local state to mark message as saved
       setMessages(prev =>
-        prev.map((msg, i) =>
-          i === index ? { ...msg, saved: true } : msg
+        prev.map(msg =>
+          msg._id === messageId ? { ...msg, saved: true } : msg
         )
       );
     } catch (error) {

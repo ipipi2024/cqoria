@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/auth';
 import { ChatSession } from '@/models/ChatSession';
+import ChatMessage from '@/models/ChatMessage';
 import { User } from '@/models/User';
 import dbConnect from '@/lib/db/mongoose';
 import { chatWithLLM, ChatMessage as LLMChatMessage } from '@/lib/llm/groq-client';
@@ -53,15 +54,20 @@ export async function POST(
       }
     ];
 
+    // Get existing chat history from separate collection
+    const existingMessages = await ChatMessage.find({
+      parentId: resolvedParams.sessionId,
+      parentType: 'session',
+      userId: user._id
+    }).sort({ order: 1 }).limit(50); // Limit context to last 50 messages
+
     // Add existing chat history as context
-    if (chatSession.chatHistory && chatSession.chatHistory.length > 0) {
-      for (const msg of chatSession.chatHistory) {
-        if (msg.role === 'user' || msg.role === 'assistant') {
-          contextMessages.push({
-            role: msg.role,
-            content: msg.content
-          });
-        }
+    for (const msg of existingMessages) {
+      if (msg.role === 'user' || msg.role === 'assistant') {
+        contextMessages.push({
+          role: msg.role,
+          content: msg.content
+        });
       }
     }
 
@@ -98,29 +104,48 @@ export async function POST(
             await new Promise(resolve => setTimeout(resolve, 50));
           }
 
-          // Save the new messages to the session
-          const userMessage = {
-            role: 'user' as const,
+          // Get the next order number for messages
+          const lastMessage = await ChatMessage.findOne({
+            parentId: resolvedParams.sessionId,
+            parentType: 'session'
+          }).sort({ order: -1 });
+
+          const nextOrder = (lastMessage?.order || 0) + 1;
+
+          // Save the new messages to separate collection
+          const userMessage = new ChatMessage({
+            parentId: resolvedParams.sessionId,
+            parentType: 'session',
+            role: 'user',
             content: message,
             timestamp: new Date(),
             saved: false,
-          };
+            order: nextOrder,
+            userId: user._id
+          });
 
-          const assistantMessage = {
-            role: 'assistant' as const,
+          const assistantMessage = new ChatMessage({
+            parentId: resolvedParams.sessionId,
+            parentType: 'session',
+            role: 'assistant',
             content: llmResponse,
             timestamp: new Date(),
             saved: false,
-          };
+            order: nextOrder + 1,
+            userId: user._id
+          });
 
-          // Update the session with new messages
+          // Save both messages
+          await Promise.all([
+            userMessage.save(),
+            assistantMessage.save()
+          ]);
+
+          // Update session metadata
           await ChatSession.findByIdAndUpdate(resolvedParams.sessionId, {
-            $push: {
-              chatHistory: {
-                $each: [userMessage, assistantMessage]
-              }
-            },
-            lastActivity: new Date()
+            lastActivity: new Date(),
+            messageCount: (chatSession.messageCount || 0) + 2,
+            lastMessageAt: new Date()
           });
 
           // Send completion signal

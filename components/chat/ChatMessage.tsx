@@ -15,7 +15,7 @@ interface ChatMessageProps {
   message: ChatMessage;
   index: number;
   onCreateSubBranch?: (question: string, contextResponse?: string) => Promise<void>;
-  onSaveMessage?: (index: number) => Promise<void>;
+  onSaveMessage?: (messageId: string) => Promise<void>;
   isCreatingBranch?: boolean;
   isStreaming?: boolean;
 }
@@ -62,10 +62,10 @@ export default function ChatMessageComponent({
   };
 
   const handleSaveMessage = async () => {
-    if (onSaveMessage && !message.saved) {
+    if (onSaveMessage && !message.saved && message._id) {
       setSaving(true);
       try {
-        await onSaveMessage(index);
+        await onSaveMessage(message._id);
       } catch (error) {
         console.error('Failed to save message:', error);
       } finally {

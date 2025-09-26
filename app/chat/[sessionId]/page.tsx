@@ -3,6 +3,7 @@ import { authOptions } from '@/lib/auth/auth';
 import { redirect } from 'next/navigation';
 import { ChatSession } from '@/models/ChatSession';
 import { ChatBranch } from '@/models/ChatBranch';
+import ChatMessage from '@/models/ChatMessage';
 import { User } from '@/models/User';
 import dbConnect from '@/lib/db/mongoose';
 import SessionChatInterface from './SessionChatInterface';
@@ -42,14 +43,28 @@ export default async function SessionPage({
     description?: string;
     status: string;
     lastActivity: Date;
+    messageCount?: number;
+    lastMessageAt?: Date;
     createdAt: Date;
     updatedAt: Date;
-    chatHistory?: Array<{ role: string; content: string; timestamp: Date; saved: boolean }>;
   };
 
   if (!chatSession) {
     redirect('/chat');
   }
+
+  // Fetch chat messages from separate collection
+  const sessionMessages = await ChatMessage.find({
+    parentId: resolvedParams.sessionId,
+    parentType: 'session',
+    userId: user._id
+  }).sort({ order: 1 }).lean() as unknown as Array<{
+    _id: { toString(): string };
+    role: string;
+    content: string;
+    timestamp: Date;
+    saved: boolean;
+  }>;
 
   // Fetch all branches for this session
   const branches = await ChatBranch.find({
@@ -65,29 +80,47 @@ export default async function SessionPage({
       title: string;
       prompt: string;
       status: string;
-      chatHistory: Array<{ role: string; content: string; timestamp: Date; saved: boolean }>;
+      messageCount?: number;
+      lastMessageAt?: Date;
       createdAt: Date;
       updatedAt: Date;
     }>;
 
-  // Serialize the branches
-  const serializedBranches = branches.map((branch) => ({
-    _id: branch._id.toString(),
-    userId: branch.userId.toString(),
-    sessionId: branch.sessionId.toString(),
-    parentBranchId: branch.parentBranchId?.toString() || null,
-    title: branch.title,
-    prompt: branch.prompt,
-    status: branch.status as 'active' | 'resolved' | 'archived',
-    chatHistory: branch.chatHistory.map((msg) => ({
-      role: msg.role as 'user' | 'assistant',
-      content: msg.content,
-      timestamp: msg.timestamp,
-      saved: msg.saved || false,
-    })),
-    createdAt: branch.createdAt,
-    updatedAt: branch.updatedAt,
-  }));
+  // For each branch, fetch its messages from separate collection
+  const branchesWithMessages = await Promise.all(
+    branches.map(async (branch) => {
+      const branchMessages = await ChatMessage.find({
+        parentId: branch._id.toString(),
+        parentType: 'chatBranch',
+        userId: user._id
+      }).sort({ order: 1 }).lean() as unknown as Array<{
+        _id: { toString(): string };
+        role: string;
+        content: string;
+        timestamp: Date;
+        saved: boolean;
+      }>;
+
+      return {
+        _id: branch._id.toString(),
+        userId: branch.userId.toString(),
+        sessionId: branch.sessionId.toString(),
+        parentBranchId: branch.parentBranchId?.toString() || null,
+        title: branch.title,
+        prompt: branch.prompt,
+        status: branch.status as 'active' | 'resolved' | 'archived',
+        chatHistory: branchMessages.map((msg) => ({
+          _id: msg._id.toString(),
+          role: msg.role as 'user' | 'assistant',
+          content: msg.content,
+          timestamp: msg.timestamp,
+          saved: msg.saved || false,
+        })),
+        createdAt: branch.createdAt,
+        updatedAt: branch.updatedAt,
+      };
+    })
+  );
 
   const serializedSession = {
     id: chatSession._id.toString(),
@@ -96,9 +129,12 @@ export default async function SessionPage({
     description: chatSession.description || '',
     status: chatSession.status,
     lastActivity: chatSession.lastActivity.toISOString(),
+    messageCount: chatSession.messageCount || 0,
+    lastMessageAt: chatSession.lastMessageAt?.toISOString(),
     createdAt: chatSession.createdAt.toISOString(),
     updatedAt: chatSession.updatedAt.toISOString(),
-    chatHistory: (chatSession.chatHistory || []).map((msg) => ({
+    chatHistory: sessionMessages.map((msg) => ({
+      _id: msg._id.toString(),
       role: msg.role as 'user' | 'assistant',
       content: msg.content,
       timestamp: msg.timestamp,
@@ -109,7 +145,7 @@ export default async function SessionPage({
   return (
     <SessionChatInterface
       session={serializedSession}
-      branches={serializedBranches}
+      branches={branchesWithMessages}
     />
   );
 }

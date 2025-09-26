@@ -194,14 +194,14 @@ export default function BranchChatInterface({
     }
   };
 
-  const handleSaveMessages = async (messageIndexes: number[]): Promise<void> => {
+  const handleSaveMessages = async (messageIds: string[]): Promise<void> => {
     try {
       const response = await fetch(`/api/branches/${branch._id}/save`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ messageIndexes }),
+        body: JSON.stringify({ messageIds }),
       });
 
       if (!response.ok) {

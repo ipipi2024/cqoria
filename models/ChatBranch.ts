@@ -1,32 +1,5 @@
 import mongoose from 'mongoose';
 
-export interface ChatMessage {
-  role: 'user' | 'assistant';
-  content: string;
-  timestamp: Date;
-  saved: boolean;
-}
-
-const ChatMessageSchema = new mongoose.Schema({
-  role: {
-    type: String,
-    enum: ['user', 'assistant'],
-    required: true,
-  },
-  content: {
-    type: String,
-    required: true,
-  },
-  timestamp: {
-    type: Date,
-    default: Date.now,
-  },
-  saved: {
-    type: Boolean,
-    default: false,
-  },
-}, { _id: false });
-
 const ChatBranchSchema = new mongoose.Schema({
   userId: {
     type: mongoose.Schema.Types.ObjectId,
@@ -64,7 +37,13 @@ const ChatBranchSchema = new mongoose.Schema({
     },
     trim: true,
   },
-  chatHistory: [ChatMessageSchema],
+  messageCount: {
+    type: Number,
+    default: 0,
+  },
+  lastMessageAt: {
+    type: Date,
+  },
   status: {
     type: String,
     enum: ['active', 'resolved', 'archived'],

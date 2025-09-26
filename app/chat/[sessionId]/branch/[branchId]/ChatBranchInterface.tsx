@@ -16,6 +16,7 @@ interface ChatBranch {
   question?: string;
   status: 'active' | 'resolved' | 'archived';
   chatHistory: Array<{
+    _id?: string;
     role: 'user' | 'assistant';
     content: string;
     timestamp: Date;
@@ -132,13 +133,14 @@ export default function ChatBranchInterface({
     }
   };
 
-  const handleSaveMessages = async (messageIndexes: number[]): Promise<void> => {
+  const handleSaveMessages = async (messageIds: string[]): Promise<void> => {
     try {
       const response = await fetch(`/api/chat-branches/${branch._id}/save`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
+        body: JSON.stringify({ messageIds }),
       });
 
       if (!response.ok) {

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/auth';
 import { ChatSession } from '@/models/ChatSession';
+import ChatMessage from '@/models/ChatMessage';
 import { User } from '@/models/User';
 import dbConnect from '@/lib/db/mongoose';
 import { chatWithLLM } from '@/lib/llm/groq-client';
@@ -119,33 +120,54 @@ export async function POST(req: NextRequest) {
       // Generate initial LLM response
       const llmResponse = await chatWithLLM(contextMessages);
 
-      // Create initial chat history with user prompt and assistant response
-      const initialChatHistory = [
-        {
-          role: 'user' as const,
-          content: initialPrompt,
-          timestamp: new Date(),
-          saved: false,
-        },
-        {
-          role: 'assistant' as const,
-          content: llmResponse,
-          timestamp: new Date(),
-          saved: false,
-        }
-      ];
-
-      // Create new chat session with chat history
+      // Create new chat session first (without chat history)
       const newSession = new ChatSession({
         userId: user._id,
         title: title || initialPrompt.slice(0, 50) + (initialPrompt.length > 50 ? '...' : ''),
         description: description || '',
         status: 'active',
         lastActivity: new Date(),
-        chatHistory: initialChatHistory,
+        messageCount: 2,
+        lastMessageAt: new Date(),
       });
 
       const savedSession = await newSession.save();
+
+      // Create initial messages in separate collection
+      const userMessage = new ChatMessage({
+        parentId: savedSession._id,
+        parentType: 'session',
+        role: 'user',
+        content: initialPrompt,
+        timestamp: new Date(),
+        saved: false,
+        order: 1,
+        userId: user._id
+      });
+
+      const assistantMessage = new ChatMessage({
+        parentId: savedSession._id,
+        parentType: 'session',
+        role: 'assistant',
+        content: llmResponse,
+        timestamp: new Date(),
+        saved: false,
+        order: 2,
+        userId: user._id
+      });
+
+      // Save both messages
+      await Promise.all([
+        userMessage.save(),
+        assistantMessage.save()
+      ]);
+
+      // Get the created messages for response
+      const createdMessages = await ChatMessage.find({
+        parentId: savedSession._id,
+        parentType: 'session',
+        userId: user._id
+      }).sort({ order: 1 });
 
       return NextResponse.json({
         success: true,
@@ -158,20 +180,29 @@ export async function POST(req: NextRequest) {
             description: savedSession.description,
             status: savedSession.status,
             lastActivity: savedSession.lastActivity.toISOString(),
+            messageCount: savedSession.messageCount,
+            lastMessageAt: savedSession.lastMessageAt?.toISOString(),
             createdAt: savedSession.createdAt.toISOString(),
             updatedAt: savedSession.updatedAt.toISOString(),
-            chatHistory: savedSession.chatHistory,
+            chatHistory: createdMessages.map(msg => ({
+              _id: msg._id.toString(),
+              role: msg.role,
+              content: msg.content,
+              timestamp: msg.timestamp,
+              saved: msg.saved
+            })),
           }
         }
       });
     } else {
-      // Legacy behavior: create empty session only
+      // Create empty session only (no initial messages)
       const newSession = new ChatSession({
         userId: user._id,
         title: title || 'New Chat Session',
         description: description || '',
         status: 'active',
         lastActivity: new Date(),
+        messageCount: 0,
       });
 
       const savedSession = await newSession.save();
@@ -185,6 +216,8 @@ export async function POST(req: NextRequest) {
           description: savedSession.description,
           status: savedSession.status,
           lastActivity: savedSession.lastActivity.toISOString(),
+          messageCount: savedSession.messageCount,
+          lastMessageAt: savedSession.lastMessageAt?.toISOString(),
           createdAt: savedSession.createdAt.toISOString(),
           updatedAt: savedSession.updatedAt.toISOString(),
         }

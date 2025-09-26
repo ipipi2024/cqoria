@@ -27,6 +27,7 @@ interface ChatBranch {
   prompt: string;
   status: 'active' | 'resolved' | 'archived';
   chatHistory: Array<{
+    _id?: string;
     role: 'user' | 'assistant';
     content: string;
     timestamp: Date;
@@ -91,22 +92,33 @@ export default function SessionChatInterface({
               }
 
               if (data.done) {
-                // Update local chat history
-                const userMessage: ChatMessage = {
-                  role: 'user',
-                  content: message,
-                  timestamp: new Date(),
-                  saved: false,
-                };
+                // Fetch updated messages from server instead of updating local state
+                // This ensures we have the correct _id fields for message operations
+                try {
+                  const messagesResponse = await fetch(`/api/sessions/${session.id}/messages?page=1&limit=100`);
+                  if (messagesResponse.ok) {
+                    const messagesData = await messagesResponse.json();
+                    setChatHistory(messagesData.messages || []);
+                  }
+                } catch (error) {
+                  console.error('Error fetching updated messages:', error);
+                  // Fallback to local update without _id
+                  const userMessage: ChatMessage = {
+                    role: 'user',
+                    content: message,
+                    timestamp: new Date(),
+                    saved: false,
+                  };
 
-                const assistantMessage: ChatMessage = {
-                  role: 'assistant',
-                  content: fullResponse,
-                  timestamp: new Date(),
-                  saved: false,
-                };
+                  const assistantMessage: ChatMessage = {
+                    role: 'assistant',
+                    content: fullResponse,
+                    timestamp: new Date(),
+                    saved: false,
+                  };
 
-                setChatHistory(prev => [...prev, userMessage, assistantMessage]);
+                  setChatHistory(prev => [...prev, userMessage, assistantMessage]);
+                }
                 return fullResponse;
               }
             } catch (e) {
@@ -123,14 +135,14 @@ export default function SessionChatInterface({
     }
   }, [session.id]);
 
-  const handleSaveMessages = useCallback(async (messageIndexes: number[]): Promise<void> => {
+  const handleSaveMessages = useCallback(async (messageIds: string[]): Promise<void> => {
     try {
       const response = await fetch(`/api/sessions/${session.id}/save`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ messageIndexes }),
+        body: JSON.stringify({ messageIds }),
       });
 
       if (!response.ok) {

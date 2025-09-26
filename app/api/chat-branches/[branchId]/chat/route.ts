@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/auth';
-import { ChatBranch, ChatMessage } from '@/models/ChatBranch';
+import { ChatBranch } from '@/models/ChatBranch';
+import ChatMessage from '@/models/ChatMessage';
 import { ChatSession } from '@/models/ChatSession';
 import { User } from '@/models/User';
 import dbConnect from '@/lib/db/mongoose';
@@ -46,6 +47,13 @@ export async function POST(
       return NextResponse.json({ error: 'Branch not found' }, { status: 404 });
     }
 
+    // Get existing chat history from separate collection
+    const existingMessages = await ChatMessage.find({
+      parentId: resolvedParams.branchId,
+      parentType: 'chatBranch',
+      userId: user._id
+    }).sort({ order: 1 }).limit(50); // Limit context to last 50 messages
+
     // Prepare messages for LLM including chat history
     const messages: Array<{role: 'system' | 'user' | 'assistant', content: string}> = [
       {
@@ -55,7 +63,7 @@ export async function POST(
     ];
 
     // Add chat history
-    branch.chatHistory.forEach((msg: ChatMessage) => {
+    existingMessages.forEach(msg => {
       messages.push({
         role: msg.role,
         content: msg.content
@@ -71,33 +79,70 @@ export async function POST(
     // Get LLM response
     const llmResponse = await chatWithLLM(messages);
 
-    // Add new messages to chat history
-    const newUserMessage = {
-      role: 'user' as const,
+    // Get the next order number for messages
+    const lastMessage = await ChatMessage.findOne({
+      parentId: resolvedParams.branchId,
+      parentType: 'chatBranch'
+    }).sort({ order: -1 });
+
+    const nextOrder = (lastMessage?.order || 0) + 1;
+
+    // Create and save new messages to separate collection
+    const newUserMessage = new ChatMessage({
+      parentId: resolvedParams.branchId,
+      parentType: 'chatBranch',
+      role: 'user',
       content: prompt,
       timestamp: new Date(),
       saved: false,
-    };
+      order: nextOrder,
+      userId: user._id
+    });
 
-    const newAssistantMessage = {
-      role: 'assistant' as const,
+    const newAssistantMessage = new ChatMessage({
+      parentId: resolvedParams.branchId,
+      parentType: 'chatBranch',
+      role: 'assistant',
       content: llmResponse,
       timestamp: new Date(),
       saved: false,
-    };
+      order: nextOrder + 1,
+      userId: user._id
+    });
 
-    branch.chatHistory.push(newUserMessage, newAssistantMessage);
-    await branch.save();
+    // Save both messages
+    await Promise.all([
+      newUserMessage.save(),
+      newAssistantMessage.save()
+    ]);
+
+    // Update branch metadata
+    await ChatBranch.findByIdAndUpdate(resolvedParams.branchId, {
+      messageCount: (branch.messageCount || 0) + 2,
+      lastMessageAt: new Date()
+    });
 
     // Update session's last activity
     await ChatSession.findByIdAndUpdate(branch.sessionId, {
       lastActivity: new Date()
     });
 
+    // Get updated chat history for response
+    const updatedMessages = await ChatMessage.find({
+      parentId: resolvedParams.branchId,
+      parentType: 'chatBranch',
+      userId: user._id
+    }).sort({ order: 1 });
+
     return NextResponse.json({
       success: true,
       response: llmResponse,
-      chatHistory: branch.chatHistory
+      chatHistory: updatedMessages.map(msg => ({
+        role: msg.role,
+        content: msg.content,
+        timestamp: msg.timestamp,
+        saved: msg.saved
+      }))
     });
 
   } catch (error) {

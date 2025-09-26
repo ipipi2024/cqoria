@@ -2,9 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/auth';
 import { QueryBranch } from '@/models/QueryBranch';
+import ChatMessage from '@/models/ChatMessage';
 import dbConnect from '@/lib/db/mongoose';
 import { chatWithLLMStream } from '@/lib/llm/groq-client';
-import { ChatMessage } from '@/types/branch';
+import { ChatMessage as ChatMessageType } from '@/types/branch';
 
 export async function POST(
   request: NextRequest,
@@ -37,30 +38,46 @@ export async function POST(
       return NextResponse.json({ error: 'Branch not found' }, { status: 404 });
     }
 
-    // Create user message
-    const userMessage: ChatMessage = {
+    // Get the next order number for messages
+    const lastMessage = await ChatMessage.findOne({
+      parentId: resolvedParams.branchId,
+      parentType: 'queryBranch'
+    }).sort({ order: -1 });
+
+    const nextOrder = (lastMessage?.order || 0) + 1;
+
+    // Create and save user message
+    const userMessage = new ChatMessage({
+      parentId: resolvedParams.branchId,
+      parentType: 'queryBranch',
       role: 'user',
       content: message,
       timestamp: new Date(),
       saved: false,
-    };
+      order: nextOrder,
+      userId: session.user.id
+    });
 
-    // Add user message to branch immediately
-    branch.chatHistory.push(userMessage);
-    await branch.save();
+    await userMessage.save();
+
+    // Get existing chat history from separate collection
+    const existingMessages = await ChatMessage.find({
+      parentId: resolvedParams.branchId,
+      parentType: 'queryBranch',
+      userId: session.user.id,
+      order: { $lt: nextOrder } // Exclude the just-added user message
+    }).sort({ order: 1 }).limit(50); // Limit context to last 50 messages
 
     // Add context from the original question
     const contextMessages = [
       {
         role: 'system' as const,
-        content: `You are a helpful assistant discussing a topic from a document. The original question was: "${branch.question}". Please provide helpful, accurate information related to this topic.`
+        content: `You are a helpful assistant discussing a topic from a document. The original question was: "${branch.prompt}". Please provide helpful, accurate information related to this topic.`
       },
-      ...branch.chatHistory
-        .filter((msg: { role: string }) => msg.role !== 'user' || msg !== userMessage)
-        .map((msg: { role: string; content: string }) => ({
-          role: msg.role,
-          content: msg.content
-        })),
+      ...existingMessages.map(msg => ({
+        role: msg.role,
+        content: msg.content
+      })),
       {
         role: 'user' as const,
         content: message
@@ -77,7 +94,12 @@ export async function POST(
           // Send user message first
           const userMessageData = `data: ${JSON.stringify({
             type: 'userMessage',
-            message: userMessage
+            message: {
+              role: userMessage.role,
+              content: userMessage.content,
+              timestamp: userMessage.timestamp,
+              saved: userMessage.saved
+            }
           })}\n\n`;
           controller.enqueue(encoder.encode(userMessageData));
 
@@ -91,26 +113,48 @@ export async function POST(
             controller.enqueue(encoder.encode(data));
           }
 
-          // Create assistant message and save to database
-          const assistantMessage: ChatMessage = {
+          // Create and save assistant message
+          const assistantMessage = new ChatMessage({
+            parentId: resolvedParams.branchId,
+            parentType: 'queryBranch',
             role: 'assistant',
             content: fullResponse,
             timestamp: new Date(),
             saved: false,
-          };
+            order: nextOrder + 1,
+            userId: session.user.id
+          });
 
-          // Add assistant message to chat history
-          const updatedBranch = await QueryBranch.findById(resolvedParams.branchId);
-          if (updatedBranch) {
-            updatedBranch.chatHistory.push(assistantMessage);
-            await updatedBranch.save();
-          }
+          await assistantMessage.save();
+
+          // Update branch metadata
+          await QueryBranch.findByIdAndUpdate(resolvedParams.branchId, {
+            messageCount: (branch.messageCount || 0) + 2,
+            lastMessageAt: new Date()
+          });
+
+          // Get updated chat history for response
+          const updatedMessages = await ChatMessage.find({
+            parentId: resolvedParams.branchId,
+            parentType: 'queryBranch',
+            userId: session.user.id
+          }).sort({ order: 1 });
 
           // Send completion signal with final message
           const endData = `data: ${JSON.stringify({
             type: 'complete',
-            message: assistantMessage,
-            chatHistory: updatedBranch?.chatHistory || []
+            message: {
+              role: assistantMessage.role,
+              content: assistantMessage.content,
+              timestamp: assistantMessage.timestamp,
+              saved: assistantMessage.saved
+            },
+            chatHistory: updatedMessages.map(msg => ({
+              role: msg.role,
+              content: msg.content,
+              timestamp: msg.timestamp,
+              saved: msg.saved
+            }))
           })}\n\n`;
           controller.enqueue(encoder.encode(endData));
           controller.close();

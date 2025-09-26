@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/auth';
 import { ChatSession } from '@/models/ChatSession';
+import ChatMessage from '@/models/ChatMessage';
 import { User } from '@/models/User';
 import dbConnect from '@/lib/db/mongoose';
 
@@ -16,11 +17,11 @@ export async function POST(
     }
 
     const body = await request.json();
-    const { messageIndexes } = body;
+    const { messageIds } = body;
 
-    if (!Array.isArray(messageIndexes)) {
+    if (!Array.isArray(messageIds)) {
       return NextResponse.json(
-        { error: 'messageIndexes must be an array' },
+        { error: 'messageIds must be an array' },
         { status: 400 }
       );
     }
@@ -44,16 +45,17 @@ export async function POST(
       return NextResponse.json({ error: 'Session not found' }, { status: 404 });
     }
 
-    // Mark specified messages as saved
-    const updateOperations = messageIndexes.map((index: number) => ({
-      updateOne: {
-        filter: { _id: resolvedParams.sessionId },
-        update: { $set: { [`chatHistory.${index}.saved`]: true } }
-      }
-    }));
-
-    if (updateOperations.length > 0) {
-      await ChatSession.bulkWrite(updateOperations);
+    // Mark specified messages as saved in the separate collection
+    if (messageIds.length > 0) {
+      await ChatMessage.updateMany(
+        {
+          _id: { $in: messageIds },
+          parentId: resolvedParams.sessionId,
+          parentType: 'session',
+          userId: user._id
+        },
+        { $set: { saved: true } }
+      );
     }
 
     return NextResponse.json({ success: true });

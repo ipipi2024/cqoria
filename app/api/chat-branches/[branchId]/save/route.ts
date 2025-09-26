@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/auth';
-import { ChatBranch, ChatMessage } from '@/models/ChatBranch';
+import { ChatBranch } from '@/models/ChatBranch';
+import ChatMessage from '@/models/ChatMessage';
 import { ChatSession } from '@/models/ChatSession';
 import { User } from '@/models/User';
 import dbConnect from '@/lib/db/mongoose';
@@ -25,7 +26,17 @@ export async function POST(
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
-    // Find the branch
+    const body = await request.json();
+    const { messageIds } = body;
+
+    if (!Array.isArray(messageIds)) {
+      return NextResponse.json(
+        { error: 'messageIds must be an array' },
+        { status: 400 }
+      );
+    }
+
+    // Verify branch exists and belongs to user
     const branch = await ChatBranch.findOne({
       _id: resolvedParams.branchId,
       userId: user._id
@@ -35,26 +46,28 @@ export async function POST(
       return NextResponse.json({ error: 'Branch not found' }, { status: 404 });
     }
 
-    // Mark all messages as saved
-    branch.chatHistory.forEach((message: ChatMessage) => {
-      message.saved = true;
-    });
-
-    await branch.save();
+    // Mark specified messages as saved in the separate collection
+    if (messageIds.length > 0) {
+      await ChatMessage.updateMany(
+        {
+          _id: { $in: messageIds },
+          parentId: resolvedParams.branchId,
+          parentType: 'chatBranch',
+          userId: user._id
+        },
+        { $set: { saved: true } }
+      );
+    }
 
     // Update session's last activity
     await ChatSession.findByIdAndUpdate(branch.sessionId, {
       lastActivity: new Date()
     });
 
-    return NextResponse.json({
-      success: true,
-      message: 'Chat history saved successfully',
-      chatHistory: branch.chatHistory
-    });
+    return NextResponse.json({ success: true });
 
   } catch (error) {
-    console.error('Error saving chat history:', error);
+    console.error('Error saving messages:', error);
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }
