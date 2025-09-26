@@ -534,7 +534,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
 
   if (error) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
+      <div className="flex items-center justify-center min-h-screen bg-learning-cream">
         <div className="text-center max-w-md mx-auto p-6">
           <div className="bg-red-50 text-red-700 p-4 rounded-lg mb-4 border border-red-200">
             <p className="font-medium">Error Loading PDF</p>
@@ -554,9 +554,9 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   const branchTree = buildBranchTree(branches);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-learning-cream">
       {/* Consolidated Header */}
-      <div className="bg-white border-b border-gray-200">
+      <div className="bg-learning-cream/95 backdrop-blur-sm border-b border-gray-200">
         <div className="grid grid-cols-4 items-center max-w-7xl mx-auto py-3 px-4 gap-4">
           {/* Section 1: Back button */}
           <div className="flex justify-start">
@@ -657,7 +657,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
         {/* PDF Container */}
         <div
           ref={containerRef}
-          className={`overflow-auto bg-gray-50 transition-all duration-300 ${
+          className={`overflow-auto bg-learning-cream transition-all duration-300 ${
             sidebarVisible
               ? 'sm:w-[calc(100%-240px)] xl:w-[calc(100%-288px)]'
               : 'w-full'
@@ -747,7 +747,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
 
         {/* Sidebar */}
         {sidebarVisible && (
-          <div className="fixed right-0 top-20 h-[calc(100vh-80px)] w-60 sm:w-60 xl:w-72 bg-white border-l border-gray-200 z-40">
+          <div className="fixed right-0 top-20 h-[calc(100vh-80px)] w-60 sm:w-60 xl:w-72 bg-learning-cream/95 border-l border-gray-200 z-40">
             <div className="h-full flex flex-col">
               <div className="p-4 border-b border-gray-200">
                 <h2 className="font-medium text-gray-900 flex items-center">
