@@ -49,7 +49,7 @@ export default function BookCard({ book, onDelete }: BookCardProps) {
   return (
     <Card variant="learning" padding="none" className="overflow-hidden hover:shadow-branch transition-all duration-200 hover:scale-[1.02]">
       {/* Book Cover/Thumbnail */}
-      <div className="aspect-[3/4] bg-gradient-to-br from-primary-50 to-primary-100 rounded-t-learning flex items-center justify-center relative overflow-hidden">
+      <div className="aspect-[3/4] bg-gradient-to-br from-primary-50 to-primary-100 dark:from-primary-900/30 dark:to-primary-800/30 rounded-t-learning flex items-center justify-center relative overflow-hidden">
         {book.thumbnail ? (
           <Image
             src={book.thumbnail}
@@ -60,8 +60,8 @@ export default function BookCard({ book, onDelete }: BookCardProps) {
           />
         ) : (
           <div className="text-center">
-            <BookOpen className="w-16 h-16 text-primary-400 mx-auto mb-2" />
-            <div className="text-xs text-text-muted px-2">
+            <BookOpen className="w-16 h-16 text-primary-400 dark:text-primary-300 mx-auto mb-2" />
+            <div className="text-xs text-text-muted dark:text-gray-400 px-2">
               <FileText className="w-4 h-4 mx-auto mb-1" />
               <span>{book.totalPages} pages</span>
             </div>
@@ -85,7 +85,7 @@ export default function BookCard({ book, onDelete }: BookCardProps) {
 
         {/* Author */}
         <div className="flex items-center mb-2">
-          <User className="w-3 h-3 mr-1 text-text-muted" />
+          <User className="w-3 h-3 mr-1 text-text-muted dark:text-gray-400" />
           <Caption className="truncate" title={book.author} color="secondary">
             {book.author}
           </Caption>
@@ -94,7 +94,7 @@ export default function BookCard({ book, onDelete }: BookCardProps) {
         {/* Metadata */}
         <div className="space-y-1 mb-3">
           <div className="flex items-center">
-            <FileText className="w-3 h-3 mr-1 text-text-muted" />
+            <FileText className="w-3 h-3 mr-1 text-text-muted dark:text-gray-400" />
             <Caption color="muted">{book.totalPages} pages</Caption>
             {book.fileSize && (
               <>
@@ -104,7 +104,7 @@ export default function BookCard({ book, onDelete }: BookCardProps) {
             )}
           </div>
           <div className="flex items-center">
-            <Calendar className="w-3 h-3 mr-1 text-text-muted" />
+            <Calendar className="w-3 h-3 mr-1 text-text-muted dark:text-gray-400" />
             <Caption color="muted">Added {formatDate(book.createdAt)}</Caption>
           </div>
           {book.currentPage > 1 && (
@@ -128,7 +128,7 @@ export default function BookCard({ book, onDelete }: BookCardProps) {
             size="icon-sm"
             onClick={() => setShowDeleteConfirm(true)}
             disabled={isDeleting}
-            className="text-text-muted hover:text-red-500 hover:border-red-200"
+            className="text-gray-500 dark:text-gray-400 hover:text-red-500 hover:border-red-200 dark:hover:border-red-700"
           >
             <Trash2 className="w-3 h-3" />
           </Button>

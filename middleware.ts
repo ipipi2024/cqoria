@@ -5,12 +5,16 @@ import { getToken } from 'next-auth/jwt';
 
 export async function middleware(request: NextRequest) {
   // Protected routes - add more as needed
-  const protectedPaths = ['/books', '/chat'];
+  const protectedPaths = ['/books'];
   const isProtectedPath = protectedPaths.some(path =>
     request.nextUrl.pathname.startsWith(path)
   );
 
-  if (isProtectedPath) {
+  // Protect specific chat routes that need authentication (existing sessions)
+  const chatSessionPattern = /^\/chat\/[^\/]+/;
+  const isChatSessionPath = chatSessionPattern.test(request.nextUrl.pathname);
+
+  if (isProtectedPath || isChatSessionPath) {
     const token = await getToken({ req: request });
 
     if (!token) {
@@ -26,7 +30,7 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     '/books/:path*',
-    '/chat/:path*',
+    '/chat/:path*', // This will now only protect /chat/[sessionId] but allow /chat
     // Add more protected paths here as needed
   ],
 };

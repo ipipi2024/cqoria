@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const headingVariants = cva(
-  "font-medium tracking-tight text-text-primary",
+  "font-medium tracking-tight text-gray-900 dark:text-gray-100",
   {
     variants: {
       variant: {
@@ -14,10 +14,10 @@ const headingVariants = cva(
         h4: "text-h4 font-medium",
       },
       color: {
-        default: "text-text-primary",
-        primary: "text-primary-700",
-        secondary: "text-text-secondary",
-        muted: "text-text-muted",
+        default: "text-gray-900 dark:text-gray-100",
+        primary: "text-primary-700 dark:text-primary-300",
+        secondary: "text-gray-600 dark:text-gray-400",
+        muted: "text-gray-500 dark:text-gray-500",
       }
     },
     defaultVariants: {
@@ -28,7 +28,7 @@ const headingVariants = cva(
 )
 
 const textVariants = cva(
-  "text-text-primary",
+  "text-gray-900 dark:text-gray-100",
   {
     variants: {
       variant: {
@@ -39,17 +39,17 @@ const textVariants = cva(
         "body-sm": "text-ui-sm leading-normal",
         "body-lg": "text-ui-lg leading-normal",
         caption: "text-ui-xs leading-tight",
-        muted: "text-ui-sm text-text-muted",
+        muted: "text-ui-sm text-gray-500 dark:text-gray-500",
       },
       color: {
-        default: "text-text-primary",
-        secondary: "text-text-secondary",
-        muted: "text-text-muted",
-        primary: "text-primary-700",
-        success: "text-success",
-        warning: "text-warning",
-        error: "text-error",
-        info: "text-info",
+        default: "text-gray-900 dark:text-gray-100",
+        secondary: "text-gray-600 dark:text-gray-400",
+        muted: "text-gray-500 dark:text-gray-500",
+        primary: "text-primary-700 dark:text-primary-300",
+        success: "text-green-600 dark:text-green-400",
+        warning: "text-yellow-600 dark:text-yellow-400",
+        error: "text-red-600 dark:text-red-400",
+        info: "text-blue-600 dark:text-blue-400",
       }
     },
     defaultVariants: {

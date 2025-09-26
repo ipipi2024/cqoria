@@ -523,9 +523,9 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
 
   if (error) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-learning-cream">
+      <div className="flex items-center justify-center min-h-screen bg-learning-cream dark:bg-gray-900 transition-colors duration-300">
         <div className="text-center max-w-md mx-auto p-6">
-          <div className="bg-red-50 text-red-700 p-4 rounded-lg mb-4 border border-red-200">
+          <div className="bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 p-4 rounded-lg mb-4 border border-red-200 dark:border-red-800 transition-colors duration-300">
             <p className="font-medium">Error Loading PDF</p>
             <p className="mt-1 text-sm">{error}</p>
           </div>
@@ -559,9 +559,9 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
         updatedAt: branch.updatedAt,
       }))}
     >
-      <div className="min-h-screen bg-learning-cream">
+      <div className="min-h-screen bg-learning-cream dark:bg-gray-900 transition-colors duration-300">
         {/* PDF Navigation Header */}
-        <div className="bg-learning-cream/95 backdrop-blur-sm border-b border-gray-200 px-3 sm:px-4 py-2 sm:py-3">
+        <div className="bg-learning-cream/95 dark:bg-gray-900/95 backdrop-blur-sm border-b border-gray-200 dark:border-gray-700 px-3 sm:px-4 py-2 sm:py-3 transition-colors duration-300">
           <div className="max-w-7xl mx-auto flex items-center justify-between">
             {/* Left: Home navigation */}
             <div className="flex items-center space-x-2">
@@ -571,8 +571,8 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
                   <span className="hidden sm:inline">Library</span>
                 </Link>
               </Button>
-              <span className="text-gray-400">/</span>
-              <span className="text-sm font-medium text-gray-900 truncate max-w-[200px]">
+              <span className="text-gray-400 dark:text-gray-500">/</span>
+              <span className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate max-w-[200px]">
                 {book.title}
               </span>
             </div>
@@ -588,7 +588,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
               >
                 <ChevronLeft className="w-4 h-4" />
               </Button>
-              <div className="text-gray-600 text-xs sm:text-sm min-w-[3rem] text-center">
+              <div className="text-gray-600 dark:text-gray-300 text-xs sm:text-sm min-w-[3rem] text-center">
                 {isEditingPage ? (
                   <input
                     ref={pageInputRef}
@@ -597,19 +597,19 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
                     onChange={handlePageInputChange}
                     onKeyDown={handlePageInputKeyDown}
                     onBlur={handlePageInputBlur}
-                    className="bg-transparent border-b border-gray-400 text-center w-10 text-xs sm:text-sm focus:outline-none focus:border-blue-500"
+                    className="bg-transparent border-b border-gray-400 dark:border-gray-500 text-center w-10 text-xs sm:text-sm focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 text-gray-600 dark:text-gray-300"
                     style={{ fontSize: 'inherit' }}
                   />
                 ) : (
                   <span
                     onClick={handlePageDisplayClick}
-                    className="cursor-pointer hover:text-blue-600 hover:underline"
+                    className="cursor-pointer hover:text-blue-600 dark:hover:text-blue-400 hover:underline"
                     title="Click to edit page number"
                   >
                     {currentPage}
                   </span>
                 )}
-                <span className="text-gray-400">/{numPages || '?'}</span>
+                <span className="text-gray-400 dark:text-gray-500">/{numPages || '?'}</span>
               </div>
               <Button
                 variant="ghost"
@@ -627,7 +627,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
               <Button variant="ghost" size="sm" onClick={zoomOut} title="Zoom out">
                 <ZoomOut className="w-4 h-4" />
               </Button>
-              <span className="text-gray-600 min-w-[2.5rem] text-center text-xs sm:text-sm">
+              <span className="text-gray-600 dark:text-gray-300 min-w-[2.5rem] text-center text-xs sm:text-sm">
                 {Math.round(scale * 100)}%
               </span>
               <Button variant="ghost" size="sm" onClick={zoomIn} title="Zoom in">
@@ -649,7 +649,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
         <div className="max-w-7xl mx-auto h-[calc(100vh-60px)] sm:h-[calc(100vh-80px)]">
           <div
             ref={containerRef}
-            className="overflow-auto bg-learning-cream h-full"
+            className="overflow-auto bg-learning-cream dark:bg-gray-900 h-full transition-colors duration-300"
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
@@ -674,12 +674,12 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
         {/* Branch Creation Modal */}
         {showBranchModal && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
-              <h3 className="text-lg font-medium mb-4">Create New Branch</h3>
+            <div className="bg-white dark:bg-gray-800 rounded-lg p-6 w-full max-w-md mx-4 transition-colors duration-300">
+              <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Create New Branch</h3>
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                     Branch Title
                   </label>
                   <input
@@ -687,12 +687,12 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
                     value={branchTitle}
                     onChange={(e) => setBranchTitle(e.target.value)}
                     placeholder="Enter a title for this branch"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                     Question or Text
                   </label>
                   <textarea
@@ -700,9 +700,9 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
                     onChange={(e) => setBranchText(e.target.value)}
                     placeholder="Paste copied text or enter your question here"
                     rows={4}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
                   />
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                     💡 Tip: Copy text from the PDF and paste it here, or type your own question
                   </p>
                 </div>

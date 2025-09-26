@@ -69,24 +69,24 @@ export default function BranchOverviewInterface({
       bookTitle={book.title}
       branches={branches}
     >
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-learning-cream dark:bg-gray-900 transition-colors duration-300">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 px-4 py-4">
+        <div className="bg-learning-cream/95 dark:bg-gray-900/95 backdrop-blur-sm border-b border-gray-200 dark:border-gray-700 px-4 py-4 transition-colors duration-300">
           <div className="max-w-7xl mx-auto">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-4">
                 <Link
                   href={`/books/${book.id}`}
-                  className="flex items-center text-gray-600 hover:text-gray-800"
+                  className="flex items-center text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-gray-100 transition-colors duration-300"
                 >
                   <ArrowLeft className="w-5 h-5 mr-2" />
                   <span>Back to Book</span>
                 </Link>
                 <div className="border-l border-gray-300 pl-4">
-                  <h1 className="text-xl font-semibold text-gray-800">
+                  <h1 className="text-xl font-semibold text-gray-800 dark:text-gray-100 transition-colors duration-300">
                     Knowledge Branches
                   </h1>
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-gray-600 dark:text-gray-300 transition-colors duration-300">
                     {book.title} {book.author && `by ${book.author}`}
                   </p>
                 </div>
@@ -96,19 +96,19 @@ export default function BranchOverviewInterface({
         </div>
 
         {/* Stats */}
-        <div className="bg-white border-b border-gray-200 px-4 py-3">
+        <div className="bg-learning-cream/95 dark:bg-gray-900/95 backdrop-blur-sm border-b border-gray-200 dark:border-gray-700 px-4 py-3 transition-colors duration-300">
           <div className="max-w-7xl mx-auto">
-            <div className="flex items-center space-x-6 text-sm text-gray-600">
+            <div className="flex items-center space-x-6 text-sm text-gray-600 dark:text-gray-300 transition-colors duration-300">
               <div className="flex items-center space-x-2">
                 <span className="font-medium">{totalBranches}</span>
                 <span>Total Branches</span>
               </div>
               <div className="flex items-center space-x-2">
-                <span className="font-medium text-green-600">{activeBranches}</span>
+                <span className="font-medium text-green-600 dark:text-green-400">{activeBranches}</span>
                 <span>Active</span>
               </div>
               <div className="flex items-center space-x-2">
-                <span className="font-medium text-blue-600">{savedMessages}</span>
+                <span className="font-medium text-blue-600 dark:text-blue-400">{savedMessages}</span>
                 <span>Saved Messages</span>
               </div>
             </div>
@@ -116,28 +116,28 @@ export default function BranchOverviewInterface({
         </div>
 
         {/* Filters */}
-        <div className="bg-white border-b border-gray-200 px-4 py-3">
+        <div className="bg-learning-cream/95 dark:bg-gray-900/95 backdrop-blur-sm border-b border-gray-200 dark:border-gray-700 px-4 py-3 transition-colors duration-300">
           <div className="max-w-7xl mx-auto">
             <div className="flex items-center space-x-4">
               {/* Search */}
               <div className="relative flex-1 max-w-md">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-gray-500" />
                 <input
                   type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Search branches..."
-                  className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors duration-300"
                 />
               </div>
 
               {/* Status filter */}
               <div className="flex items-center space-x-2">
-                <Filter className="w-4 h-4 text-gray-400" />
+                <Filter className="w-4 h-4 text-gray-400 dark:text-gray-500" />
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value as 'all' | 'active' | 'resolved' | 'archived')}
-                  className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors duration-300"
                 >
                   <option value="all">All Status</option>
                   <option value="active">Active</option>
@@ -151,7 +151,7 @@ export default function BranchOverviewInterface({
 
         {/* Branch Tree */}
         <div className="max-w-7xl mx-auto p-4">
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4 transition-colors duration-300">
             <BranchTree
               branches={branchTree}
               onBranchSelect={handleBranchSelect}
@@ -160,11 +160,11 @@ export default function BranchOverviewInterface({
           </div>
 
           {filteredBranches.length === 0 && searchTerm && (
-            <div className="text-center py-8 text-gray-500">
+            <div className="text-center py-8 text-gray-500 dark:text-gray-400">
               <p>No branches found matching &quot;{searchTerm}&quot;</p>
               <button
                 onClick={() => setSearchTerm('')}
-                className="text-blue-500 hover:text-blue-600 mt-2"
+                className="text-blue-500 dark:text-blue-400 hover:text-blue-600 dark:hover:text-blue-300 mt-2 transition-colors duration-300"
               >
                 Clear search
               </button>

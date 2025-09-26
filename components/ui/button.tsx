@@ -9,17 +9,17 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary-500 text-white hover:bg-primary-600 shadow-learning hover:shadow-branch",
+        default: "bg-primary-500 text-white hover:bg-primary-600 shadow-learning hover:shadow-branch dark:bg-primary-600 dark:hover:bg-primary-700",
         destructive:
-          "bg-red-500 text-white hover:bg-red-600 shadow-learning hover:shadow-branch",
+          "bg-red-500 text-white hover:bg-red-600 shadow-learning hover:shadow-branch dark:bg-red-600 dark:hover:bg-red-700",
         outline:
-          "border border-primary-300 bg-transparent text-primary-700 hover:bg-primary-50 hover:text-primary-800",
+          "border border-primary-300 dark:border-primary-600 bg-transparent text-primary-700 dark:text-primary-300 hover:bg-primary-50 dark:hover:bg-primary-900/20 hover:text-primary-800 dark:hover:text-primary-200",
         secondary:
-          "bg-learning-sage-light text-primary-700 hover:bg-primary-50 border border-primary-200",
-        ghost: "text-primary-700 hover:bg-primary-50 hover:text-primary-800",
-        link: "text-primary-500 underline-offset-4 hover:underline",
-        branch: "bg-branch-l1 text-white hover:bg-cyan-700 shadow-learning hover:shadow-branch",
-        highlight: "bg-highlight-amber text-gray-900 hover:bg-amber-400 shadow-learning hover:shadow-branch",
+          "bg-learning-sage-light dark:bg-gray-700 text-primary-700 dark:text-primary-300 hover:bg-primary-50 dark:hover:bg-gray-600 border border-primary-200 dark:border-gray-600",
+        ghost: "text-primary-700 dark:text-primary-300 hover:bg-primary-50 dark:hover:bg-gray-700 hover:text-primary-800 dark:hover:text-primary-200",
+        link: "text-primary-500 dark:text-primary-400 underline-offset-4 hover:underline",
+        branch: "bg-branch-l1 text-white hover:bg-cyan-700 shadow-learning hover:shadow-branch dark:bg-cyan-600 dark:hover:bg-cyan-700",
+        highlight: "bg-highlight-amber text-gray-900 hover:bg-amber-400 shadow-learning hover:shadow-branch dark:bg-amber-600 dark:text-gray-100 dark:hover:bg-amber-500",
       },
       size: {
         default: "h-10 px-6 py-3",

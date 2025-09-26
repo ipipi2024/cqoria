@@ -103,12 +103,12 @@ function ResetPasswordForm() {
 
   if (validatingToken) {
     return (
-      <div className="min-h-screen bg-learning-cream">
-        <header className="bg-learning-cream shadow-learning border-b border-gray-200">
+      <div className="min-h-screen bg-learning-cream dark:bg-gray-900 transition-colors duration-300">
+        <header className="bg-learning-cream dark:bg-gray-900 shadow-learning border-b border-gray-200 dark:border-gray-700 transition-colors duration-300">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between h-16 items-center">
               <div>
-                <Link href="/" className="text-xl font-bold text-primary-600 hover:text-primary-700 transition-colors">
+                <Link href="/" className="text-xl font-bold text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors">
                   CQORIA
                 </Link>
               </div>
@@ -131,12 +131,12 @@ function ResetPasswordForm() {
 
   if (!tokenValid) {
     return (
-      <div className="min-h-screen bg-learning-cream">
-        <header className="bg-learning-cream shadow-learning border-b border-gray-200">
+      <div className="min-h-screen bg-learning-cream dark:bg-gray-900 transition-colors duration-300">
+        <header className="bg-learning-cream dark:bg-gray-900 shadow-learning border-b border-gray-200 dark:border-gray-700 transition-colors duration-300">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between h-16 items-center">
               <div>
-                <Link href="/" className="text-xl font-bold text-primary-600 hover:text-primary-700 transition-colors">
+                <Link href="/" className="text-xl font-bold text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors">
                   CQORIA
                 </Link>
               </div>
@@ -190,12 +190,12 @@ function ResetPasswordForm() {
 
   if (success) {
     return (
-      <div className="min-h-screen bg-learning-cream">
-        <header className="bg-learning-cream shadow-learning border-b border-gray-200">
+      <div className="min-h-screen bg-learning-cream dark:bg-gray-900 transition-colors duration-300">
+        <header className="bg-learning-cream dark:bg-gray-900 shadow-learning border-b border-gray-200 dark:border-gray-700 transition-colors duration-300">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between h-16 items-center">
               <div>
-                <Link href="/" className="text-xl font-bold text-primary-600 hover:text-primary-700 transition-colors">
+                <Link href="/" className="text-xl font-bold text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors">
                   CQORIA
                 </Link>
               </div>
@@ -241,12 +241,12 @@ function ResetPasswordForm() {
   }
 
   return (
-    <div className="min-h-screen bg-learning-cream">
-      <header className="bg-learning-cream shadow-learning border-b border-gray-200">
+    <div className="min-h-screen bg-learning-cream dark:bg-gray-900 transition-colors duration-300">
+      <header className="bg-learning-cream dark:bg-gray-900 shadow-learning border-b border-gray-200 dark:border-gray-700 transition-colors duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16 items-center">
             <div>
-              <Link href="/" className="text-xl font-bold text-primary-600 hover:text-primary-700 transition-colors">
+              <Link href="/" className="text-xl font-bold text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors">
                 CQORIA
               </Link>
             </div>
@@ -268,7 +268,7 @@ function ResetPasswordForm() {
 
             <form onSubmit={handleSubmit} className="space-y-component">
               <div>
-                <label htmlFor="password" className="block text-ui-sm font-medium text-text-primary mb-2">
+                <label htmlFor="password" className="block text-ui-sm font-medium text-gray-900 dark:text-gray-100 mb-2">
                   New Password
                 </label>
                 <input
@@ -277,7 +277,7 @@ function ResetPasswordForm() {
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-learning shadow-learning focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-200 text-text-primary"
+                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-learning shadow-learning focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-200 text-gray-900 dark:text-gray-100 bg-white dark:bg-gray-800 placeholder-gray-500 dark:placeholder-gray-400"
                   required
                 />
               </div>
@@ -292,13 +292,13 @@ function ResetPasswordForm() {
                   placeholder="••••••••"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-learning shadow-learning focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-200 text-text-primary"
+                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-learning shadow-learning focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-200 text-gray-900 dark:text-gray-100 bg-white dark:bg-gray-800 placeholder-gray-500 dark:placeholder-gray-400"
                   required
                 />
               </div>
 
               {error && (
-                <div className="bg-red-50 border border-red-200 text-red-600 p-4 rounded-learning text-ui-sm">
+                <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-300 p-4 rounded-learning text-ui-sm transition-colors duration-300">
                   {error}
                 </div>
               )}
@@ -329,12 +329,12 @@ function ResetPasswordForm() {
 export default function ResetPasswordPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-learning-cream">
-        <header className="bg-learning-cream shadow-learning border-b border-gray-200">
+      <div className="min-h-screen bg-learning-cream dark:bg-gray-900 transition-colors duration-300">
+        <header className="bg-learning-cream dark:bg-gray-900 shadow-learning border-b border-gray-200 dark:border-gray-700 transition-colors duration-300">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between h-16 items-center">
               <div>
-                <Link href="/" className="text-xl font-bold text-primary-600 hover:text-primary-700 transition-colors">
+                <Link href="/" className="text-xl font-bold text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors">
                   CQORIA
                 </Link>
               </div>

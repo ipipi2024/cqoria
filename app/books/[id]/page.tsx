@@ -73,9 +73,9 @@ export default async function BookViewerPage({ params }: BookPageProps) {
 
   if (!book) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center transition-colors duration-300">
         <div className="text-center max-w-md mx-auto p-6">
-          <div className="bg-red-100 text-red-700 p-4 rounded-lg mb-4">
+          <div className="bg-red-100 dark:bg-red-900/20 text-red-700 dark:text-red-300 p-4 rounded-lg mb-4 border border-red-200 dark:border-red-800 transition-colors duration-300">
             <h1 className="font-medium text-lg mb-2">Book Not Found</h1>
             <p className="text-sm">
               The book you&apos;re looking for doesn&apos;t exist or you don&apos;t have permission to view it.

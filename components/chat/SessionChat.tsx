@@ -141,9 +141,9 @@ export default function SessionChat({
         <BranchCreationSkeleton message="Creating new branch..." />
       )}
 
-      <div className="min-h-screen bg-learning-cream">
+      <div className="min-h-screen bg-learning-cream dark:bg-gray-900 transition-colors duration-300">
         {/* Chat Interface */}
-        <div className="flex flex-col h-screen bg-learning-cream">
+        <div className="flex flex-col h-screen bg-learning-cream dark:bg-gray-900 transition-colors duration-300">
           {/* Responsive Messages Container */}
           <div className="flex-1 overflow-auto">
             <div className="max-w-4xl mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6 lg:py-8">
@@ -176,12 +176,12 @@ export default function SessionChat({
                 {isSending && !streamingMessage && (
                   <div className="flex items-start space-x-2 sm:space-x-4">
                     <div className="flex-1 max-w-xs sm:max-w-lg lg:max-w-3xl">
-                      <div className="bg-learning-cream rounded-xl sm:rounded-2xl px-3 sm:px-4 py-2 sm:py-3">
+                      <div className="bg-learning-cream dark:bg-gray-800 rounded-xl sm:rounded-2xl px-3 sm:px-4 py-2 sm:py-3 transition-colors duration-300">
                         <div className="flex items-center space-x-2">
                           <div className="flex space-x-1">
-                            <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                            <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                            <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                            <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-gray-400 dark:bg-gray-500 rounded-full animate-bounce transition-colors duration-300" style={{ animationDelay: '0ms' }} />
+                            <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-gray-400 dark:bg-gray-500 rounded-full animate-bounce transition-colors duration-300" style={{ animationDelay: '150ms' }} />
+                            <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-gray-400 dark:bg-gray-500 rounded-full animate-bounce transition-colors duration-300" style={{ animationDelay: '300ms' }} />
                           </div>
                           <span className="text-xs sm:text-sm text-gray-500">Thinking...</span>
                         </div>
@@ -196,7 +196,7 @@ export default function SessionChat({
           </div>
 
           {/* Responsive Input Area */}
-          <div className="bg-learning-cream/95 backdrop-blur-sm">
+          <div className="bg-learning-cream/95 dark:bg-gray-900/95 backdrop-blur-sm transition-colors duration-300">
             <div className="max-w-4xl mx-auto px-3 sm:px-4 lg:px-6 pt-4 sm:pt-6 pb-2 sm:pb-3">
               <div className="relative">
                 <textarea
@@ -205,7 +205,7 @@ export default function SessionChat({
                   onChange={(e) => setInput(e.target.value)}
                   onKeyPress={handleKeyPress}
                   placeholder="Continue the conversation..."
-                  className="w-full px-3 sm:px-4 py-2.5 sm:py-3 pr-10 sm:pr-12 bg-learning-cream/50 border border-gray-200 rounded-lg sm:rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 placeholder-gray-400 text-sm sm:text-base shadow-sm"
+                  className="w-full px-3 sm:px-4 py-2.5 sm:py-3 pr-10 sm:pr-12 bg-learning-cream/50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-600 rounded-lg sm:rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 placeholder-gray-400 dark:placeholder-gray-500 text-sm sm:text-base shadow-sm text-gray-900 dark:text-gray-100"
                   rows={1}
                   style={{ minHeight: '44px', maxHeight: '120px' }}
                   disabled={isSending}

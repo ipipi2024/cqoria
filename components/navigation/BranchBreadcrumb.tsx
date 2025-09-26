@@ -117,18 +117,18 @@ export default function BranchBreadcrumb({
   };
 
   return (
-    <nav className={`flex items-center space-x-1 text-sm text-gray-600 ${className}`}>
+    <nav className={`flex items-center space-x-1 text-sm text-gray-600 dark:text-gray-300 transition-colors duration-300 ${className}`}>
       {/* Home button */}
       {onHome && (
         <>
           <button
             onClick={onHome}
-            className="flex items-center space-x-1 hover:text-gray-800 px-2 py-1 rounded hover:bg-gray-100"
+            className="flex items-center space-x-1 hover:text-gray-800 dark:hover:text-gray-100 px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-300"
           >
             <Home className="w-4 h-4" />
             <span>Document</span>
           </button>
-          <ChevronRight className="w-4 h-4 text-gray-400" />
+          <ChevronRight className="w-4 h-4 text-gray-400 dark:text-gray-500" />
         </>
       )}
 
@@ -141,8 +141,8 @@ export default function BranchBreadcrumb({
           <div key={branch._id} className="flex items-center space-x-1">
             {showEllipsis && (
               <>
-                <span className="text-gray-400 px-2">...</span>
-                <ChevronRight className="w-4 h-4 text-gray-400" />
+                <span className="text-gray-400 dark:text-gray-500 px-2">...</span>
+                <ChevronRight className="w-4 h-4 text-gray-400 dark:text-gray-500" />
               </>
             )}
             {editingBranchId === branch._id ? (
@@ -154,13 +154,13 @@ export default function BranchBreadcrumb({
                   onChange={(e) => setEditingTitle(e.target.value)}
                   onKeyDown={handleKeyDown}
                   onBlur={handleSaveTitle}
-                  className="px-2 py-1 text-sm border border-blue-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white min-w-0 max-w-48"
+                  className="px-2 py-1 text-sm border border-blue-300 dark:border-blue-600 rounded focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 min-w-0 max-w-48 transition-colors duration-300"
                   disabled={isUpdating}
                 />
                 <button
                   onClick={handleSaveTitle}
                   disabled={isUpdating}
-                  className="p-1 text-green-600 hover:text-green-800 hover:bg-green-50 rounded"
+                  className="p-1 text-green-600 dark:text-green-400 hover:text-green-800 dark:hover:text-green-300 hover:bg-green-50 dark:hover:bg-green-900/30 rounded transition-colors duration-300"
                   title="Save"
                 >
                   <Check className="w-3 h-3" />
@@ -168,7 +168,7 @@ export default function BranchBreadcrumb({
                 <button
                   onClick={cancelEdit}
                   disabled={isUpdating}
-                  className="p-1 text-red-600 hover:text-red-800 hover:bg-red-50 rounded"
+                  className="p-1 text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/30 rounded transition-colors duration-300"
                   title="Cancel"
                 >
                   <X className="w-3 h-3" />
@@ -179,10 +179,10 @@ export default function BranchBreadcrumb({
                 onClick={() => onNavigate(branch._id)}
                 onDoubleClick={() => handleDoubleClick(branch)}
                 onTouchEnd={() => handleTouchEnd(branch)}
-                className={`px-2 py-1 rounded hover:bg-gray-100 transition-colors ${
+                className={`px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-300 ${
                   isLast
-                    ? 'text-gray-800 font-medium bg-gray-100'
-                    : 'hover:text-gray-800'
+                    ? 'text-gray-800 dark:text-gray-100 font-medium bg-gray-100 dark:bg-gray-700'
+                    : 'hover:text-gray-800 dark:hover:text-gray-100'
                 } ${onTitleUpdate ? 'cursor-pointer select-none' : ''}`}
                 title={onTitleUpdate ? `${branch.title} (double-click to edit)` : branch.title}
               >
@@ -190,7 +190,7 @@ export default function BranchBreadcrumb({
               </button>
             )}
             {!isLast && (
-              <ChevronRight className="w-4 h-4 text-gray-400" />
+              <ChevronRight className="w-4 h-4 text-gray-400 dark:text-gray-500" />
             )}
           </div>
         );

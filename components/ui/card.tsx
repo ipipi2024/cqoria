@@ -4,16 +4,16 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const cardVariants = cva(
-  "rounded-learning border bg-white transition-all duration-200",
+  "rounded-learning border bg-white dark:bg-gray-800 transition-all duration-200",
   {
     variants: {
       variant: {
-        default: "border-gray-100 shadow-learning hover:shadow-branch",
-        learning: "border-gray-100 shadow-learning hover:shadow-branch bg-white",
-        branch: "border-primary-200 shadow-branch bg-learning-sage-light/50",
-        highlight: "border-highlight-amber bg-highlight-amber-light",
-        reading: "border-gray-100 shadow-learning bg-white/95 backdrop-blur-sm",
-        elevated: "border-gray-200 shadow-branch hover:shadow-lg",
+        default: "border-gray-100 dark:border-gray-700 shadow-learning hover:shadow-branch",
+        learning: "border-gray-100 dark:border-gray-700 shadow-learning hover:shadow-branch bg-white dark:bg-gray-800",
+        branch: "border-primary-200 dark:border-primary-700 shadow-branch bg-learning-sage-light/50 dark:bg-gray-700/50",
+        highlight: "border-highlight-amber dark:border-yellow-600 bg-highlight-amber-light dark:bg-yellow-900/20",
+        reading: "border-gray-100 dark:border-gray-700 shadow-learning bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm",
+        elevated: "border-gray-200 dark:border-gray-600 shadow-branch hover:shadow-lg",
       },
       padding: {
         default: "p-6",
@@ -62,7 +62,7 @@ const CardTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("text-h4 font-semibold leading-none tracking-tight text-text-primary", className)}
+    className={cn("text-h4 font-semibold leading-none tracking-tight text-text-primary dark:text-gray-100", className)}
     {...props}
   />
 ))
@@ -74,7 +74,7 @@ const CardDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("text-ui-sm text-text-secondary", className)}
+    className={cn("text-ui-sm text-text-secondary dark:text-gray-300", className)}
     {...props}
   />
 ))

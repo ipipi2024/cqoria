@@ -113,7 +113,7 @@ export default function BookLibraryWithSidebar() {
   if (loading && books.length === 0) {
     return (
       <CollapsibleSidebarWithBooks>
-        <div className="min-h-screen bg-learning-cream flex items-center justify-center">
+        <div className="min-h-screen bg-learning-cream dark:bg-gray-900 flex items-center justify-center transition-colors duration-300">
           <TreeLoading />
         </div>
       </CollapsibleSidebarWithBooks>
@@ -122,7 +122,7 @@ export default function BookLibraryWithSidebar() {
 
   return (
     <CollapsibleSidebarWithBooks>
-      <div className="min-h-screen bg-learning-cream">
+      <div className="min-h-screen bg-learning-cream dark:bg-gray-900 transition-colors duration-300">
         <div className="max-w-7xl mx-auto px-4 py-component">
           {/* Library Header */}
           <div className="flex items-center justify-between mb-component">
@@ -145,20 +145,20 @@ export default function BookLibraryWithSidebar() {
           {/* Search Bar */}
           {books.length > 0 && (
             <div className="relative mb-component max-w-md">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted" />
+              <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 dark:text-gray-400" />
               <input
                 type="text"
                 placeholder="Search books by title or author..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-learning focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-200"
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-learning focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-200 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400"
               />
             </div>
           )}
 
           {/* Error Message */}
           {error && (
-            <Card variant="learning" className="bg-red-50 border-red-200 text-red-700 mb-component">
+            <Card variant="learning" className="bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 mb-component transition-colors duration-300">
               <BodyText>{error}</BodyText>
               <Button
                 variant="ghost"
@@ -174,7 +174,7 @@ export default function BookLibraryWithSidebar() {
           {/* Empty State */}
           {!loading && books.length === 0 && !error && (
             <div className="text-center py-section">
-              <BookOpen className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+              <BookOpen className="w-16 h-16 text-gray-300 dark:text-gray-600 mx-auto mb-4 transition-colors duration-300" />
               <H3 className="mb-2">No books in your library</H3>
               <BodyText color="secondary" className="mb-4">Start building your digital library by uploading your first PDF.</BodyText>
               <Button onClick={() => setShowUpload(true)}>
@@ -187,7 +187,7 @@ export default function BookLibraryWithSidebar() {
           {/* No Search Results */}
           {!loading && books.length > 0 && filteredBooks.length === 0 && searchQuery && (
             <div className="text-center py-component">
-              <Search className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+              <Search className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-3 transition-colors duration-300" />
               <H3 className="mb-2">No books found</H3>
               <BodyText color="secondary">
                 No books match &quot;{searchQuery}&quot;. Try a different search term.
@@ -239,13 +239,13 @@ export default function BookLibraryWithSidebar() {
           {showUpload && (
             <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
               <Card className="max-w-md w-full max-h-[90vh] overflow-y-auto">
-                <div className="flex items-center justify-between p-4 border-b border-gray-200">
+                <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
                   <H3>Upload New Book</H3>
                   <Button
                     variant="ghost"
                     size="icon-sm"
                     onClick={() => setShowUpload(false)}
-                    className="text-text-muted hover:text-text-primary"
+                    className="text-text-muted hover:text-text-primary dark:text-gray-400 dark:hover:text-gray-200"
                   >
                     <Plus className="w-5 h-5 rotate-45" />
                   </Button>

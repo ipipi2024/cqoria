@@ -49,13 +49,13 @@ export default function ForgotPasswordPage() {
 
   if (success) {
     return (
-      <div className="min-h-screen bg-learning-cream">
+      <div className="min-h-screen bg-learning-cream dark:bg-gray-900 transition-colors duration-300">
         {/* Header */}
-        <header className="bg-learning-cream shadow-learning border-b border-gray-200">
+        <header className="bg-learning-cream dark:bg-gray-900 shadow-learning border-b border-gray-200 dark:border-gray-700 transition-colors duration-300">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between h-16 items-center">
               <div>
-                <Link href="/" className="text-xl font-bold text-primary-600 hover:text-primary-700 transition-colors">
+                <Link href="/" className="text-xl font-bold text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors">
                   CQORIA
                 </Link>
               </div>
@@ -74,11 +74,11 @@ export default function ForgotPasswordPage() {
                   </svg>
                 </div>
 
-                <H1 className="text-primary-700 mb-3">
+                <H1 className="text-primary-700 dark:text-primary-300 mb-3">
                   Check your email
                 </H1>
 
-                <Card variant="learning" className="bg-primary-50 border-primary-200 p-component mb-component">
+                <Card variant="learning" className="bg-primary-50 dark:bg-primary-900/20 border-primary-200 dark:border-primary-700 p-component mb-component">
                   <BodyText color="primary" className="font-medium mb-2">
                     📧 Password reset link sent!
                   </BodyText>
@@ -87,10 +87,10 @@ export default function ForgotPasswordPage() {
                   </Text>
                 </Card>
 
-                <Card variant="learning" className="bg-learning-sage-light border-primary-200 p-4 mb-component">
+                <Card variant="learning" className="bg-learning-sage-light dark:bg-green-900/20 border-primary-200 dark:border-green-700 p-4 mb-component">
                   <Text variant="body-sm" color="secondary" className="leading-relaxed">
                     🔍 Click the link in your email to reset your password.<br />
-                    <span className="font-medium text-primary-700">Don&apos;t see it? Check your spam folder.</span>
+                    <span className="font-medium text-primary-700 dark:text-primary-300">Don&apos;t see it? Check your spam folder.</span>
                   </Text>
                 </Card>
               </div>
@@ -118,13 +118,13 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen bg-learning-cream">
+    <div className="min-h-screen bg-learning-cream dark:bg-gray-900 transition-colors duration-300">
       {/* Header */}
-      <header className="bg-learning-cream shadow-learning border-b border-gray-200">
+      <header className="bg-learning-cream dark:bg-gray-900 shadow-learning border-b border-gray-200 dark:border-gray-700 transition-colors duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16 items-center">
             <div>
-              <Link href="/" className="text-xl font-bold text-primary-600 hover:text-primary-700 transition-colors">
+              <Link href="/" className="text-xl font-bold text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors">
                 CQORIA
               </Link>
             </div>
@@ -147,7 +147,7 @@ export default function ForgotPasswordPage() {
 
             <form onSubmit={handleSubmit} className="space-y-component">
               <div>
-                <label htmlFor="email" className="block text-ui-sm font-medium text-text-primary mb-2">
+                <label htmlFor="email" className="block text-ui-sm font-medium text-gray-900 dark:text-gray-100 mb-2">
                   Email Address
                 </label>
                 <input
@@ -156,13 +156,13 @@ export default function ForgotPasswordPage() {
                   placeholder="your.email@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-learning shadow-learning focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-200 text-text-primary"
+                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-learning shadow-learning focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-200 text-gray-900 dark:text-gray-100 bg-white dark:bg-gray-800 placeholder-gray-500 dark:placeholder-gray-400"
                   required
                 />
               </div>
 
               {error && (
-                <div className="bg-red-50 border border-red-200 text-red-600 p-4 rounded-learning text-ui-sm">
+                <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-300 p-4 rounded-learning text-ui-sm transition-colors duration-300">
                   {error}
                 </div>
               )}
@@ -179,7 +179,7 @@ export default function ForgotPasswordPage() {
             <div className="mt-component text-center">
               <BodyText color="secondary" className="text-sm">
                 Remember your password?{' '}
-                <Link href="/auth/signin" className="text-primary-600 hover:text-primary-700 font-medium">
+                <Link href="/auth/signin" className="text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 font-medium">
                   Sign in
                 </Link>
               </BodyText>
