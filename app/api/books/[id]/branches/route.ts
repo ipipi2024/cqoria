@@ -27,12 +27,50 @@ export async function GET(
     await dbConnect();
     const resolvedParams = await params;
 
+    // Find user by email first
+    const user = await User.findOne({ email: session.user.email });
+    if (!user) {
+      return NextResponse.json({ error: 'User not found' }, { status: 404 });
+    }
+
     const branches = await QueryBranch.find({
       bookId: resolvedParams.id,
-      userId: session.user.id
+      userId: user._id
     }).sort({ createdAt: -1 });
 
-    return NextResponse.json({ branches });
+    // For each branch, fetch its messages from separate collection
+    const branchesWithMessages = await Promise.all(
+      branches.map(async (branch) => {
+        const branchMessages = await ChatMessage.find({
+          parentId: branch._id,
+          parentType: 'queryBranch',
+          userId: user._id
+        }).sort({ order: 1 });
+
+        return {
+          _id: branch._id.toString(),
+          userId: branch.userId.toString(),
+          bookId: branch.bookId.toString(),
+          parentBranchId: branch.parentBranchId?.toString() || null,
+          title: branch.title,
+          prompt: branch.prompt,
+          status: branch.status,
+          messageCount: branch.messageCount,
+          lastMessageAt: branch.lastMessageAt?.toISOString(),
+          createdAt: branch.createdAt.toISOString(),
+          updatedAt: branch.updatedAt.toISOString(),
+          chatHistory: branchMessages.map(msg => ({
+            _id: msg._id.toString(),
+            role: msg.role,
+            content: msg.content,
+            timestamp: msg.timestamp,
+            saved: msg.saved
+          }))
+        };
+      })
+    );
+
+    return NextResponse.json({ branches: branchesWithMessages });
   } catch (error) {
     console.error('Error fetching branches:', error);
     return NextResponse.json(

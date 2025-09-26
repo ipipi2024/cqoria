@@ -168,13 +168,41 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
       const response = await fetch(`/api/books/${book.id}/branches`);
       if (response.ok) {
         const data = await response.json();
-        const branchData: QueryBranchData[] = data.branches.map((branch: { id: string; title: string; status: string; createdAt: string; updatedAt: string; chatHistory: Array<{ role: string; content: string; timestamp: string; savedToBook?: boolean }> }) => ({
-          ...branch,
+        const branchData: QueryBranchData[] = data.branches.map((branch: {
+          _id: string;
+          userId: string;
+          bookId: string;
+          parentBranchId?: string | null;
+          title: string;
+          prompt: string;
+          status: string;
+          messageCount?: number;
+          lastMessageAt?: string;
+          createdAt: string;
+          updatedAt: string;
+          chatHistory: Array<{
+            _id: string;
+            role: string;
+            content: string;
+            timestamp: Date;
+            saved: boolean;
+          }>;
+        }) => ({
+          _id: branch._id,
+          userId: branch.userId,
+          bookId: branch.bookId,
+          parentBranchId: branch.parentBranchId,
+          title: branch.title,
+          prompt: branch.prompt,
+          status: branch.status as 'active' | 'resolved' | 'archived',
           createdAt: new Date(branch.createdAt),
           updatedAt: new Date(branch.updatedAt),
-          chatHistory: branch.chatHistory.map((msg: { role: string; content: string; timestamp: string; savedToBook?: boolean }) => ({
-            ...msg,
+          chatHistory: branch.chatHistory.map((msg) => ({
+            _id: msg._id,
+            role: msg.role as 'user' | 'assistant',
+            content: msg.content,
             timestamp: new Date(msg.timestamp),
+            saved: msg.saved,
           })),
         }));
         setBranches(branchData);
