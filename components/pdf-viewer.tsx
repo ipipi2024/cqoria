@@ -10,8 +10,8 @@ import {
   ZoomIn,
   ZoomOut,
   GitBranch,
-  PanelRightClose,
-  Plus
+  Plus,
+  Home
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -19,7 +19,8 @@ import { BookResponse } from '@/types/book';
 import BranchTree from './navigation/BranchTree';
 import { buildBranchTree, QueryBranchData } from '@/lib/utils/branch-tree';
 import { Button } from '@/components/ui/button';
-import { shouldSidebarBeOpenByDefault, getDeviceInfo } from '@/lib/utils/device-detection';
+import { getDeviceInfo } from '@/lib/utils/device-detection';
+import CollapsibleSidebarWithBookBranches from './navigation/CollapsibleSidebarWithBookBranches';
 
 // Dynamically import the PDF document component to avoid SSR issues
 const PDFDocument = dynamic(
@@ -71,7 +72,6 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   const [error, setError] = useState<string | null>(null);
   const [scale, setScale] = useState<number>(initialViewState.scale);
   const [branches, setBranches] = useState<QueryBranchData[]>([]);
-  const [sidebarVisible, setSidebarVisible] = useState<boolean>(shouldSidebarBeOpenByDefault());
   const [isCreatingBranch, setIsCreatingBranch] = useState<boolean>(false);
   const [showBranchModal, setShowBranchModal] = useState<boolean>(false);
   const [branchText, setBranchText] = useState<string>('');
@@ -286,11 +286,6 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
     }
   };
 
-  // Toggle sidebar visibility
-  const toggleSidebar = useCallback(() => {
-    setSidebarVisible(!sidebarVisible);
-  }, [sidebarVisible]);
-
   // Handle branch selection
   const handleBranchSelect = (branchId: string) => {
     router.push(`/books/${book.id}/branch/${branchId}`);
@@ -483,12 +478,6 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'b') {
-        e.preventDefault();
-        toggleSidebar();
-        return;
-      }
-
       if (document.activeElement?.tagName === 'INPUT' ||
           document.activeElement?.tagName === 'TEXTAREA' ||
           isEditingPage) {
@@ -530,7 +519,7 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [goToPrevPage, goToNextPage, goToPage, numPages, zoomIn, zoomOut, isEditingPage, toggleSidebar]);
+  }, [goToPrevPage, goToNextPage, goToPage, numPages, zoomIn, zoomOut, isEditingPage]);
 
   if (error) {
     return (
@@ -554,226 +543,193 @@ export default function PDFViewer({ book, onPageChange }: PDFViewerProps) {
   const branchTree = buildBranchTree(branches);
 
   return (
-    <div className="min-h-screen bg-learning-cream">
-      {/* Consolidated Header */}
-      <div className="bg-learning-cream/95 backdrop-blur-sm border-b border-gray-200">
-        <div className="grid grid-cols-4 items-center max-w-7xl mx-auto py-3 px-4 gap-4">
-          {/* Section 1: Back button */}
-          <div className="flex justify-start">
-            <Button variant="ghost" size="sm" asChild>
-              <Link href="/books" title="Back to Library">
-                <ArrowLeft className="w-4 h-4 sm:mr-2" />
-                <span className="hidden sm:inline">Back</span>
-              </Link>
-            </Button>
-          </div>
-
-          {/* Section 2: Navigation controls */}
-          <div className="flex items-center justify-center space-x-1 sm:space-x-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={goToPrevPage}
-              disabled={currentPage <= 1}
-              title="Previous page"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </Button>
-            <div className="text-gray-600 text-xs sm:text-sm min-w-[2.5rem] sm:min-w-[3rem] text-center">
-              {isEditingPage ? (
-                <input
-                  ref={pageInputRef}
-                  type="text"
-                  value={pageInputValue}
-                  onChange={handlePageInputChange}
-                  onKeyDown={handlePageInputKeyDown}
-                  onBlur={handlePageInputBlur}
-                  className="bg-transparent border-b border-gray-400 text-center w-8 text-xs sm:text-sm focus:outline-none focus:border-blue-500"
-                  style={{ fontSize: 'inherit' }}
-                />
-              ) : (
-                <span
-                  onClick={handlePageDisplayClick}
-                  className="cursor-pointer hover:text-blue-600 hover:underline"
-                  title="Click to edit page number"
-                >
-                  {currentPage}
-                </span>
-              )}
-              <span className="text-gray-400">/{numPages || '?'}</span>
+    <CollapsibleSidebarWithBookBranches
+      bookId={book.id}
+      bookTitle={book.title}
+      branches={branches.map(branch => ({
+        _id: branch._id,
+        userId: branch.userId,
+        bookId: branch.bookId,
+        parentBranchId: branch.parentBranchId,
+        title: branch.title,
+        prompt: branch.prompt,
+        status: branch.status,
+        chatHistory: branch.chatHistory,
+        createdAt: branch.createdAt,
+        updatedAt: branch.updatedAt,
+      }))}
+    >
+      <div className="min-h-screen bg-learning-cream">
+        {/* PDF Navigation Header */}
+        <div className="bg-learning-cream/95 backdrop-blur-sm border-b border-gray-200 px-3 sm:px-4 py-2 sm:py-3">
+          <div className="max-w-7xl mx-auto flex items-center justify-between">
+            {/* Left: Home navigation */}
+            <div className="flex items-center space-x-2">
+              <Button variant="ghost" size="sm" asChild>
+                <Link href="/books" title="Back to Library">
+                  <Home className="w-4 h-4 sm:mr-2" />
+                  <span className="hidden sm:inline">Library</span>
+                </Link>
+              </Button>
+              <span className="text-gray-400">/</span>
+              <span className="text-sm font-medium text-gray-900 truncate max-w-[200px]">
+                {book.title}
+              </span>
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={goToNextPage}
-              disabled={currentPage >= (numPages || 1)}
-              title="Next page"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </Button>
-          </div>
 
-          {/* Section 3: Zoom controls */}
-          <div className="flex items-center justify-center space-x-1 sm:space-x-2">
-            <Button variant="ghost" size="sm" onClick={zoomOut} title="Zoom out">
-              <ZoomOut className="w-4 h-4" />
-            </Button>
-            <span className="text-gray-600 min-w-[2.5rem] text-center text-xs sm:text-sm">
-              {Math.round(scale * 100)}%
-            </span>
-            <Button variant="ghost" size="sm" onClick={zoomIn} title="Zoom in">
-              <ZoomIn className="w-4 h-4" />
-            </Button>
-          </div>
+            {/* Center: PDF Navigation controls */}
+            <div className="flex items-center space-x-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={goToPrevPage}
+                disabled={currentPage <= 1}
+                title="Previous page"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </Button>
+              <div className="text-gray-600 text-xs sm:text-sm min-w-[3rem] text-center">
+                {isEditingPage ? (
+                  <input
+                    ref={pageInputRef}
+                    type="text"
+                    value={pageInputValue}
+                    onChange={handlePageInputChange}
+                    onKeyDown={handlePageInputKeyDown}
+                    onBlur={handlePageInputBlur}
+                    className="bg-transparent border-b border-gray-400 text-center w-10 text-xs sm:text-sm focus:outline-none focus:border-blue-500"
+                    style={{ fontSize: 'inherit' }}
+                  />
+                ) : (
+                  <span
+                    onClick={handlePageDisplayClick}
+                    className="cursor-pointer hover:text-blue-600 hover:underline"
+                    title="Click to edit page number"
+                  >
+                    {currentPage}
+                  </span>
+                )}
+                <span className="text-gray-400">/{numPages || '?'}</span>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={goToNextPage}
+                disabled={currentPage >= (numPages || 1)}
+                title="Next page"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </Button>
+            </div>
 
-          {/* Section 4: Actions */}
-          <div className="flex justify-end space-x-2">
-            <Button
-              onClick={handleCreateBranch}
-              size="sm"
-              className="bg-primary-500 hover:bg-primary-600 text-white"
-            >
-              <Plus className="w-4 h-4 sm:mr-1" />
-              <span className="hidden sm:inline">Branch</span>
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={toggleSidebar}
-              title={sidebarVisible ? 'Hide branches sidebar' : 'Show branches sidebar'}
-            >
-              {sidebarVisible ? (
-                <PanelRightClose className="w-4 h-4" />
-              ) : (
-                <GitBranch className="w-4 h-4" />
-              )}
-            </Button>
+            {/* Right: Zoom and Branch controls */}
+            <div className="flex items-center space-x-2">
+              <Button variant="ghost" size="sm" onClick={zoomOut} title="Zoom out">
+                <ZoomOut className="w-4 h-4" />
+              </Button>
+              <span className="text-gray-600 min-w-[2.5rem] text-center text-xs sm:text-sm">
+                {Math.round(scale * 100)}%
+              </span>
+              <Button variant="ghost" size="sm" onClick={zoomIn} title="Zoom in">
+                <ZoomIn className="w-4 h-4" />
+              </Button>
+              <Button
+                onClick={handleCreateBranch}
+                size="sm"
+                className="bg-primary-500 hover:bg-primary-600 text-white ml-2"
+              >
+                <Plus className="w-4 h-4 sm:mr-1" />
+                <span className="hidden sm:inline">Branch</span>
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {/* Main PDF Content Area */}
+        <div className="max-w-7xl mx-auto h-[calc(100vh-60px)] sm:h-[calc(100vh-80px)]">
+          <div
+            ref={containerRef}
+            className="overflow-auto bg-learning-cream h-full"
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+            onScroll={saveViewStateThrottled}
+            style={{ touchAction: 'pan-y pinch-zoom' }}
+          >
+            <div className="flex justify-center p-2 sm:p-4 min-h-full">
+              <div className="w-full max-w-4xl">
+                <PDFDocument
+                  fileUrl={`/api/pdf/${book.id}`}
+                  currentPage={currentPage}
+                  scale={scale}
+                  onLoadSuccess={onDocumentLoadSuccess}
+                  onLoadError={onDocumentLoadError}
+                />
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Main Content Area */}
-      <div className="flex flex-1 h-[calc(100vh-80px)] relative">
-        {/* PDF Container */}
-        <div
-          ref={containerRef}
-          className={`overflow-auto bg-learning-cream transition-all duration-300 ${
-            sidebarVisible
-              ? 'sm:w-[calc(100%-240px)] xl:w-[calc(100%-288px)]'
-              : 'w-full'
-          }`}
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
-          onScroll={saveViewStateThrottled}
-          style={{ touchAction: 'pan-y pinch-zoom' }}
-        >
-          <div className="flex justify-center p-2 sm:p-4 min-h-full">
-            <div className={`w-full ${
-              sidebarVisible
-                ? 'sm:max-w-2xl xl:max-w-3xl'
-                : 'max-w-4xl'
-            }`}>
-              <PDFDocument
-                fileUrl={`/api/pdf/${book.id}`}
-                currentPage={currentPage}
-                scale={scale}
-                onLoadSuccess={onDocumentLoadSuccess}
-                onLoadError={onDocumentLoadError}
-              />
-            </div>
-          </div>
-        </div>
+        {/* Branch Creation Modal */}
+        {showBranchModal && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+              <h3 className="text-lg font-medium mb-4">Create New Branch</h3>
 
-      {/* Branch Creation Modal */}
-      {showBranchModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
-            <h3 className="text-lg font-medium mb-4">Create New Branch</h3>
-
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Branch Title
-                </label>
-                <input
-                  type="text"
-                  value={branchTitle}
-                  onChange={(e) => setBranchTitle(e.target.value)}
-                  placeholder="Enter a title for this branch"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Question or Text
-                </label>
-                <textarea
-                  value={branchText}
-                  onChange={(e) => setBranchText(e.target.value)}
-                  placeholder="Paste copied text or enter your question here"
-                  rows={4}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
-                />
-                <p className="text-xs text-gray-500 mt-1">
-                  💡 Tip: Copy text from the PDF and paste it here, or type your own question
-                </p>
-              </div>
-            </div>
-
-            <div className="flex justify-end space-x-3 mt-6">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setShowBranchModal(false);
-                  setBranchText('');
-                  setBranchTitle('');
-                }}
-              >
-                Cancel
-              </Button>
-              <Button
-                onClick={handleSubmitBranch}
-                disabled={!branchText.trim() || !branchTitle.trim() || isCreatingBranch}
-                className="bg-primary-500 hover:bg-primary-600 text-white"
-              >
-                {isCreatingBranch ? 'Creating...' : 'Create Branch'}
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
-
-        {/* Sidebar */}
-        {sidebarVisible && (
-          <div className="fixed right-0 top-20 h-[calc(100vh-80px)] w-60 sm:w-60 xl:w-72 bg-learning-cream/95 border-l border-gray-200 z-40">
-            <div className="h-full flex flex-col">
-              <div className="p-4 border-b border-gray-200">
-                <h2 className="font-medium text-gray-900 flex items-center">
-                  <GitBranch className="w-4 h-4 mr-2" />
-                  Knowledge Branches
-                </h2>
-              </div>
-
-              <div className="flex-1 overflow-y-auto p-4">
-                {branchTree.length > 0 ? (
-                  <BranchTree
-                    branches={branchTree}
-                    onBranchSelect={handleBranchSelect}
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Branch Title
+                  </label>
+                  <input
+                    type="text"
+                    value={branchTitle}
+                    onChange={(e) => setBranchTitle(e.target.value)}
+                    placeholder="Enter a title for this branch"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
                   />
-                ) : (
-                  <div className="text-center text-gray-500 mt-8">
-                    <GitBranch className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                    <p className="text-sm">No branches yet</p>
-                    <p className="text-xs mt-1">Create your first branch to start exploring!</p>
-                  </div>
-                )}
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Question or Text
+                  </label>
+                  <textarea
+                    value={branchText}
+                    onChange={(e) => setBranchText(e.target.value)}
+                    placeholder="Paste copied text or enter your question here"
+                    rows={4}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  />
+                  <p className="text-xs text-gray-500 mt-1">
+                    💡 Tip: Copy text from the PDF and paste it here, or type your own question
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex justify-end space-x-3 mt-6">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setShowBranchModal(false);
+                    setBranchText('');
+                    setBranchTitle('');
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handleSubmitBranch}
+                  disabled={!branchText.trim() || !branchTitle.trim() || isCreatingBranch}
+                  className="bg-primary-500 hover:bg-primary-600 text-white"
+                >
+                  {isCreatingBranch ? 'Creating...' : 'Create Branch'}
+                </Button>
               </div>
             </div>
           </div>
         )}
-      </div>
-    </div>
+    </CollapsibleSidebarWithBookBranches>
   );
 }
