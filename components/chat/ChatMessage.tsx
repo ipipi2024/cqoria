@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { User, Bot, Check, GitBranch, Copy, Save } from 'lucide-react';
+import { Bot, Check, GitBranch, Copy, Save } from 'lucide-react';
 import { ChatMessage } from '@/types/branch';
 import BranchQuestionModal from './BranchQuestionModal';
 import { Button } from '@/components/ui/button';
@@ -89,14 +89,7 @@ export default function ChatMessageComponent({
           51%, 100% { opacity: 0; }
         }
       `}</style>
-      <div className={`flex items-start space-x-2 sm:space-x-4 ${isUser ? 'flex-row-reverse space-x-reverse' : ''}`}>
-        {/* Responsive Avatar - Only show for user messages */}
-        {isUser && (
-          <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1 bg-gradient-to-br from-primary-500 to-primary-600 text-white">
-            <User className="w-3 h-3 sm:w-4 sm:h-4" />
-          </div>
-        )}
-
+      <div className={`flex items-start ${isUser ? 'flex-row-reverse' : ''}`}>
         {/* Responsive Message Content */}
         <div className={`flex-1 max-w-[85%] sm:max-w-lg lg:max-w-3xl ${isUser ? 'flex flex-col items-end' : 'flex flex-col items-start'}`}>
           <div
