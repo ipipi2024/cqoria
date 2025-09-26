@@ -25,7 +25,7 @@ export default function BranchChatInterface({
   const [branchPath, setBranchPath] = useState<QueryBranchData[]>([]);
 
   // Build the complete branch path from root to current branch
-  const buildBranchPath = async (targetBranch: QueryBranch): Promise<QueryBranchData[]> => {
+  const buildBranchPath = (targetBranch: QueryBranch, allBranches: QueryBranch[]): QueryBranchData[] => {
     const path: QueryBranchData[] = [];
     let currentBranchForPath = targetBranch;
 
@@ -54,19 +54,13 @@ export default function BranchChatInterface({
         break;
       }
 
-      // Fetch parent branch
-      try {
-        const response = await fetch(`/api/branches/${currentBranchForPath.parentBranchId}`);
-        if (!response.ok) {
-          console.error('Failed to fetch parent branch');
-          break;
-        }
-        const data = await response.json();
-        currentBranchForPath = data.branch;
-      } catch (error) {
-        console.error('Error fetching parent branch:', error);
+      // Find parent branch in allBranches
+      const parentBranch = allBranches.find(b => b._id === currentBranchForPath.parentBranchId);
+      if (!parentBranch) {
+        console.error('Parent branch not found:', currentBranchForPath.parentBranchId);
         break;
       }
+      currentBranchForPath = parentBranch;
     }
 
     return path;
@@ -74,33 +68,9 @@ export default function BranchChatInterface({
 
   // Load branch path when component mounts or branch changes
   useEffect(() => {
-    const loadBranchPath = async () => {
-      try {
-        const path = await buildBranchPath(currentBranch);
-        setBranchPath(path);
-      } catch (error) {
-        console.error('Error building branch path:', error);
-        // Fallback to showing just current branch
-        setBranchPath([{
-          _id: currentBranch._id,
-          userId: currentBranch.userId,
-          bookId: currentBranch.bookId,
-          parentBranchId: currentBranch.parentBranchId,
-          title: currentBranch.title,
-          prompt: currentBranch.prompt,
-          chatHistory: currentBranch.chatHistory.map(msg => ({
-            ...msg,
-            timestamp: new Date(msg.timestamp),
-          })),
-          status: currentBranch.status,
-          createdAt: new Date(currentBranch.createdAt),
-          updatedAt: new Date(currentBranch.updatedAt),
-        }]);
-      }
-    };
-
-    loadBranchPath();
-  }, [currentBranch._id]);
+    const path = buildBranchPath(currentBranch, branches);
+    setBranchPath(path);
+  }, [currentBranch._id, branches]);
 
   // Convert dates back to Date objects for the interface
   const branchWithDates = {

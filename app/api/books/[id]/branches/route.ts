@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/auth';
 import { QueryBranch } from '@/models/QueryBranch';
+import ChatMessage from '@/models/ChatMessage';
+import { User } from '@/models/User';
 import dbConnect from '@/lib/db/mongoose';
 import { BranchCreationData } from '@/types/branch';
 import { chatWithLLM } from '@/lib/llm/groq-client';
@@ -62,10 +64,16 @@ export async function POST(
     await dbConnect();
     const resolvedParams = await params;
 
+    // Find user by email
+    const user = await User.findOne({ email: session.user.email });
+    if (!user) {
+      return NextResponse.json({ error: 'User not found' }, { status: 404 });
+    }
+
     // Get book details for context
     const book = await Book.findOne({
       _id: resolvedParams.id,
-      userId: session.user.id,
+      userId: user._id,
     }).lean() as unknown as BookData;
 
     if (!book) {
@@ -93,35 +101,78 @@ export async function POST(
     // Generate initial LLM response
     const llmResponse = await chatWithLLM(contextMessages);
 
-    // Create initial chat history with user prompt and assistant response
-    const initialChatHistory = [
-      {
-        role: 'user' as const,
-        content: body.prompt,
-        timestamp: new Date(),
-        saved: false,
-      },
-      {
-        role: 'assistant' as const,
-        content: llmResponse,
-        timestamp: new Date(),
-        saved: false,
-      }
-    ];
-
+    // Create the query branch first (without chat history)
     const branch = new QueryBranch({
-      userId: session.user.id,
+      userId: user._id,
       bookId: resolvedParams.id,
       parentBranchId: body.parentBranchId || null,
       title: body.title,
       prompt: body.prompt,
-      chatHistory: initialChatHistory,
       status: 'active',
+      messageCount: 2,
+      lastMessageAt: new Date(),
     });
 
-    await branch.save();
+    const savedBranch = await branch.save();
 
-    return NextResponse.json({ branch }, { status: 201 });
+    // Create initial messages in separate collection
+    const userMessage = new ChatMessage({
+      parentId: savedBranch._id,
+      parentType: 'queryBranch',
+      role: 'user',
+      content: body.prompt,
+      timestamp: new Date(),
+      saved: false,
+      order: 1,
+      userId: user._id
+    });
+
+    const assistantMessage = new ChatMessage({
+      parentId: savedBranch._id,
+      parentType: 'queryBranch',
+      role: 'assistant',
+      content: llmResponse,
+      timestamp: new Date(),
+      saved: false,
+      order: 2,
+      userId: user._id
+    });
+
+    // Save both messages
+    await Promise.all([
+      userMessage.save(),
+      assistantMessage.save()
+    ]);
+
+    // Get the created messages for response
+    const createdMessages = await ChatMessage.find({
+      parentId: savedBranch._id,
+      parentType: 'queryBranch',
+      userId: user._id
+    }).sort({ order: 1 });
+
+    const branchWithMessages = {
+      _id: savedBranch._id.toString(),
+      userId: savedBranch.userId.toString(),
+      bookId: savedBranch.bookId.toString(),
+      parentBranchId: savedBranch.parentBranchId?.toString() || null,
+      title: savedBranch.title,
+      prompt: savedBranch.prompt,
+      status: savedBranch.status,
+      messageCount: savedBranch.messageCount,
+      lastMessageAt: savedBranch.lastMessageAt?.toISOString(),
+      createdAt: savedBranch.createdAt.toISOString(),
+      updatedAt: savedBranch.updatedAt.toISOString(),
+      chatHistory: createdMessages.map(msg => ({
+        _id: msg._id.toString(),
+        role: msg.role,
+        content: msg.content,
+        timestamp: msg.timestamp,
+        saved: msg.saved
+      }))
+    };
+
+    return NextResponse.json({ branch: branchWithMessages }, { status: 201 });
   } catch (error) {
     console.error('Error creating branch:', error);
     return NextResponse.json(
