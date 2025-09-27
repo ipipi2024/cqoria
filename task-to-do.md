@@ -8,4 +8,7 @@ I1)n the chat page header, the "New Chat" tab is below "Chat History" tab. I wan
 
  4) Instead of heaving to highlight
 
- 5) I want to implement a feature where users can invite someone to share a chat session. This means that the chat session and its branches can both be viewed and prompted by both users.
+ 5) 
+ I want to implement a feature where users can invite someone to share a chat session. This means that the chat session and its branches can both be viewed and prompted by both users. Do you think I should create a separate chatspace session collection or just use exisiting chat session but allow multiple people.
+
+ User can
