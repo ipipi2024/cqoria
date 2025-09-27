@@ -108,11 +108,11 @@ export default function SessionBranchBreadcrumb({
   };
 
   return (
-    <nav className={`flex items-center space-x-1 text-sm ${className}`} aria-label="Breadcrumb">
+    <nav className={`flex items-center space-x-1 text-sm text-gray-600 dark:text-gray-300 ${className}`} aria-label="Breadcrumb">
       {/* Session Home */}
       <button
         onClick={onHome}
-        className="flex items-center px-2 py-1 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded transition-colors"
+        className="flex items-center px-2 py-1 text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors"
         title={`Back to ${session.title}`}
       >
         <MessageCircle className="w-4 h-4 mr-1" />
@@ -123,7 +123,7 @@ export default function SessionBranchBreadcrumb({
       {/* Branch Path */}
       {branchPath.map((branch, index) => (
         <div key={branch._id} className="flex items-center">
-          <ChevronRight className="w-4 h-4 text-gray-400 mx-1" />
+          <ChevronRight className="w-4 h-4 text-gray-400 dark:text-gray-500 mx-1" />
 
           <div className="flex items-center">
             {editingBranchId === branch._id ? (
@@ -134,13 +134,13 @@ export default function SessionBranchBreadcrumb({
                   value={editingTitle}
                   onChange={(e) => setEditingTitle(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  className="px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent min-w-[150px] max-w-[250px]"
+                  className="px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent min-w-[150px] max-w-[250px] bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
                   disabled={isUpdating}
                 />
                 <button
                   onClick={handleSaveTitle}
                   disabled={isUpdating || !editingTitle.trim()}
-                  className="p-1 text-green-600 hover:text-green-700 disabled:text-gray-400"
+                  className="p-1 text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 disabled:text-gray-400 dark:disabled:text-gray-500"
                   title="Save"
                 >
                   <Check className="w-4 h-4" />
@@ -148,7 +148,7 @@ export default function SessionBranchBreadcrumb({
                 <button
                   onClick={handleCancelEdit}
                   disabled={isUpdating}
-                  className="p-1 text-red-600 hover:text-red-700 disabled:text-gray-400"
+                  className="p-1 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 disabled:text-gray-400 dark:disabled:text-gray-500"
                   title="Cancel"
                 >
                   <X className="w-4 h-4" />
@@ -161,8 +161,8 @@ export default function SessionBranchBreadcrumb({
                 onTouchEnd={() => handleDoubleTap(branch)}
                 className={`px-2 py-1 rounded transition-colors ${
                   index === branchPath.length - 1
-                    ? 'text-gray-800 font-medium bg-gray-100 cursor-default'
-                    : 'text-gray-600 hover:text-gray-800 hover:bg-gray-100 cursor-pointer'
+                    ? 'text-gray-800 dark:text-gray-100 font-medium bg-gray-100 dark:bg-gray-700 cursor-default'
+                    : 'text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer'
                 }`}
                 title={
                   index === branchPath.length - 1
