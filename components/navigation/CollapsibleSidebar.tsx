@@ -216,7 +216,7 @@ export default function CollapsibleSidebar({ children }: CollapsibleSidebarProps
             </nav>
 
             {/* User Section */}
-            {session && (
+            {session ? (
               <div className="mt-auto border-t border-gray-200 dark:border-gray-700 pt-4 relative" ref={dropdownRef}>
                 <div className="mb-4">
                   <button
@@ -289,6 +289,18 @@ export default function CollapsibleSidebar({ children }: CollapsibleSidebarProps
                 >
                   Sign Out
                 </Button>
+              </div>
+            ) : (
+              <div className="mt-auto border-t border-gray-200 dark:border-gray-700 pt-4">
+                <Link href="/auth/signin">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full border-primary-300 dark:border-primary-600 text-primary-700 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 hover:border-primary-400 dark:hover:border-primary-500"
+                  >
+                    Sign In
+                  </Button>
+                </Link>
               </div>
             )}
           </div>
