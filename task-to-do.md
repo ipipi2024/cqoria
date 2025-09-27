@@ -7,3 +7,5 @@ I1)n the chat page header, the "New Chat" tab is below "Chat History" tab. I wan
  3) Right now in the chat page header, the chat history is not shown by default and if user wants to see it, they have to click the arow icon to see it. I want you change it so that it is shown by default and if user does ntowant to see it they hide it themselve by clicking the arrow. 
 
  4) Instead of heaving to highlight
+
+ 5) I want to implement a feature where users can invite someone to share a chat session. This means that the chat session and its branches can both be viewed and prompted by both users.

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Bot, Check, GitBranch, Copy, Save } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 import { ChatMessage } from '@/types/branch';
 import BranchQuestionModal from './BranchQuestionModal';
 import { Button } from '@/components/ui/button';
@@ -28,6 +29,7 @@ export default function ChatMessageComponent({
   isCreatingBranch = false,
   isStreaming = false,
 }: ChatMessageProps) {
+  const { data: session } = useSession();
   const [showActions, setShowActions] = useState(false);
   const [copied, setCopied] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -92,15 +94,21 @@ export default function ChatMessageComponent({
       <div className={`flex items-start ${isUser ? 'flex-row-reverse' : ''}`}>
         {/* Responsive Message Content */}
         <div className={`flex-1 max-w-[85%] sm:max-w-lg lg:max-w-3xl ${isUser ? 'flex flex-col items-end' : 'flex flex-col items-start'}`}>
+          {/* User name label */}
+          {isUser && session?.user?.name && (
+            <div className="mb-1 text-xs text-gray-600 dark:text-gray-400 font-medium">
+              {session.user.name}
+            </div>
+          )}
           <div
             className={`group/message inline-block ${
               isUser
-                ? 'bg-primary-500 text-white rounded-xl sm:rounded-2xl rounded-tr-sm sm:rounded-tr-md'
+                ? 'bg-amber-50 dark:bg-gray-900 text-gray-900 dark:text-white rounded-xl sm:rounded-2xl rounded-tr-sm sm:rounded-tr-md'
                 : 'bg-learning-cream dark:bg-gray-900 text-gray-900 dark:text-gray-100 rounded-xl sm:rounded-2xl rounded-tl-sm sm:rounded-tl-md transition-colors duration-300'
-            } px-3 sm:px-4 py-2.5 sm:py-3 ${isUser ? 'shadow-sm transition-all duration-200 hover:shadow-md' : ''}`}
+            } px-3 sm:px-4 py-2.5 sm:py-3`}
           >
             <div className={`text-base sm:text-base leading-relaxed break-words ${
-              isUser ? 'text-white' : 'text-gray-900 dark:text-gray-100'
+              isUser ? 'text-gray-900 dark:text-white' : 'text-gray-900 dark:text-gray-100'
             }`}>
               {isUser ? (
                 <div className="whitespace-pre-wrap">{message.content}</div>
@@ -185,13 +193,13 @@ export default function ChatMessageComponent({
 
             {/* Message metadata - only show if saved */}
             {message.saved && (
-              <div className={`flex items-center justify-end mt-2 pt-2 border-t ${
+              <div className={`flex items-center justify-end mt-2 pt-2 ${
                 isUser
-                  ? 'border-primary-400 border-opacity-30'
-                  : 'border-gray-200'
+                  ? ''
+                  : 'border-t border-gray-200'
               }`}>
                 <div className={`flex items-center space-x-1 text-xs ${
-                  isUser ? 'text-primary-100' : 'text-gray-500 dark:text-gray-400'
+                  isUser ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500 dark:text-gray-400'
                 }`}>
                   <Check className="w-3 h-3" />
                   <span className="hidden sm:inline">Saved</span>
