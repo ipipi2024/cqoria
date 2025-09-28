@@ -2,6 +2,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/auth';
 import { redirect } from 'next/navigation';
 import { ChatSession } from '@/models/ChatSession';
+import { ChatParticipant } from '@/models/ChatParticipant';
 import { ChatBranch } from '@/models/ChatBranch';
 import ChatMessage from '@/models/ChatMessage';
 import { User } from '@/models/User';
@@ -32,24 +33,55 @@ export default async function SessionPage({
     redirect('/auth/signin');
   }
 
-  // Fetch the chat session
-  const chatSession = await ChatSession.findOne({
-    _id: resolvedParams.sessionId,
-    userId: user._id,
-  }).lean() as unknown as {
-    _id: { toString(): string };
-    userId: { toString(): string };
-    title: string;
-    description?: string;
-    status: string;
-    lastActivity: Date;
-    messageCount?: number;
-    lastMessageAt?: Date;
-    createdAt: Date;
-    updatedAt: Date;
+  // Check session permissions and fetch session data
+  const chatSession = await ChatSession.findById(resolvedParams.sessionId);
+  if (!chatSession) {
+    redirect('/chat');
+  }
+
+  // Check if user has access to this session
+  let userPermissions = {
+    canRead: false,
+    canWrite: false,
+    canInvite: false,
+    canModify: false,
+    canRemoveParticipants: false,
+    role: null as 'owner' | 'admin' | 'member' | null,
   };
 
-  if (!chatSession) {
+  // Check if user is the original owner
+  if (chatSession.userId.toString() === user._id.toString()) {
+    userPermissions = {
+      canRead: true,
+      canWrite: true,
+      canInvite: true,
+      canModify: true,
+      canRemoveParticipants: true,
+      role: 'owner',
+    };
+  } else if (chatSession.isShared) {
+    // Check participant permissions
+    const participant = await ChatParticipant.findOne({
+      sessionId: resolvedParams.sessionId,
+      userId: user._id,
+      status: 'active',
+    });
+
+    if (participant) {
+      userPermissions = {
+        canRead: true,
+        canWrite: true,
+        canInvite: participant.permissions.canInviteOthers,
+        canModify: participant.permissions.canModifySession,
+        canRemoveParticipants: participant.permissions.canRemoveParticipants,
+        role: participant.role,
+      };
+    } else {
+      // User doesn't have access to this shared session
+      redirect('/chat');
+    }
+  } else {
+    // Session is not shared and user is not owner
     redirect('/chat');
   }
 
@@ -128,6 +160,9 @@ export default async function SessionPage({
     title: chatSession.title,
     description: chatSession.description || '',
     status: chatSession.status,
+    isShared: chatSession.isShared || false,
+    shareSettings: chatSession.shareSettings,
+    userPermissions,
     lastActivity: chatSession.lastActivity.toISOString(),
     messageCount: chatSession.messageCount || 0,
     lastMessageAt: chatSession.lastMessageAt?.toISOString(),

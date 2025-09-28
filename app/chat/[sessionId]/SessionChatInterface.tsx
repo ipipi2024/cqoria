@@ -205,7 +205,7 @@ export default function SessionChatInterface({
     setSessionState(prev => ({
       ...prev,
       isShared,
-      shareSettings,
+      shareSettings: shareSettings as typeof prev.shareSettings,
     }));
   };
 
