@@ -5,6 +5,7 @@ import { Send } from 'lucide-react';
 import { ChatMessage } from '@/types/branch';
 import ChatMessageComponent from './ChatMessage';
 import BranchCreationSkeleton from '@/components/ui/BranchCreationSkeleton';
+import SharingToolbar from './SharingToolbar';
 
 interface SessionChatProps {
   sessionId: string;
@@ -14,6 +15,26 @@ interface SessionChatProps {
   onSaveMessages: (messageIds: string[]) => Promise<void>;
   onCreateBranch?: (question: string, contextResponse?: string) => Promise<void>;
   isLoading?: boolean;
+  // Sharing props
+  isShared?: boolean;
+  shareSettings?: {
+    allowInvites: boolean;
+    maxParticipants: number;
+    participantPermissions: {
+      canInviteOthers: boolean;
+      canModifySession: boolean;
+    };
+  };
+  userPermissions?: {
+    canRead: boolean;
+    canWrite: boolean;
+    canInvite: boolean;
+    canModify: boolean;
+    canRemoveParticipants: boolean;
+    role: 'owner' | 'admin' | 'member' | null;
+  };
+  onSharedStateChange?: (isShared: boolean, shareSettings?: unknown) => void;
+  onLeaveSession?: () => void;
 }
 
 export default function SessionChat({
@@ -23,6 +44,11 @@ export default function SessionChat({
   onSendMessage,
   onSaveMessages,
   onCreateBranch,
+  isShared = false,
+  shareSettings,
+  userPermissions,
+  onSharedStateChange,
+  onLeaveSession,
 }: SessionChatProps) {
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
   const [input, setInput] = useState('');
@@ -147,6 +173,19 @@ export default function SessionChat({
           {/* Responsive Messages Container */}
           <div className="flex-1 overflow-auto">
             <div className="max-w-4xl mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6 lg:py-8">
+              {/* Sharing Toolbar */}
+              {userPermissions && (
+                <SharingToolbar
+                  sessionId={sessionId}
+                  sessionTitle={sessionTitle}
+                  isShared={isShared}
+                  shareSettings={shareSettings}
+                  userPermissions={userPermissions}
+                  onSharedStateChange={onSharedStateChange}
+                  onLeaveSession={onLeaveSession}
+                />
+              )}
+
               <div className="space-y-4 sm:space-y-6 lg:space-y-8">
                 {messages.map((message, index) => (
                   <ChatMessageComponent

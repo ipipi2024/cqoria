@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/auth';
 import { ChatSession } from '@/models/ChatSession';
+import { ChatParticipant } from '@/models/ChatParticipant';
 import ChatMessage from '@/models/ChatMessage';
 import { User } from '@/models/User';
 import dbConnect from '@/lib/db/mongoose';
@@ -35,26 +36,59 @@ export async function GET(req: NextRequest) {
     const limit = parseInt(searchParams.get('limit') || '10');
     const skip = (page - 1) * limit;
 
+    // Get query parameters
+    const includeShared = searchParams.get('includeShared') === 'true';
+
+    let sessionQuery: Record<string, unknown> = { userId: user._id };
+    let sharedSessionIds: string[] = [];
+
+    if (includeShared) {
+      // Get sessions where user is a participant
+      const participantSessions = await ChatParticipant.find({
+        userId: user._id,
+        status: 'active',
+      }).distinct('sessionId');
+
+      sharedSessionIds = participantSessions.map(id => id.toString());
+
+      // Include both owned and participated sessions
+      sessionQuery = {
+        $or: [
+          { userId: user._id },
+          { _id: { $in: participantSessions } }
+        ]
+      };
+    }
+
     // Fetch user's chat sessions with pagination
     const [sessions, total] = await Promise.all([
-      ChatSession.find({ userId: user._id })
+      ChatSession.find(sessionQuery)
         .sort({ lastActivity: -1 })
         .skip(skip)
         .limit(limit)
         .lean(),
-      ChatSession.countDocuments({ userId: user._id }),
+      ChatSession.countDocuments(sessionQuery),
     ]);
 
-    const formattedSessions = sessions.map((session) => ({
-      id: (session._id as { toString(): string }).toString(),
-      userId: (session.userId as { toString(): string }).toString(),
-      title: session.title,
-      description: session.description,
-      status: session.status,
-      lastActivity: session.lastActivity.toISOString(),
-      createdAt: session.createdAt.toISOString(),
-      updatedAt: session.updatedAt.toISOString(),
-    }));
+    const formattedSessions = sessions.map((session) => {
+      const sessionId = (session._id as { toString(): string }).toString();
+      const isParticipant = sharedSessionIds.includes(sessionId);
+
+      return {
+        id: sessionId,
+        userId: (session.userId as { toString(): string }).toString(),
+        title: session.title,
+        description: session.description,
+        status: session.status,
+        isShared: session.isShared || false,
+        isParticipant: isParticipant,
+        isOwner: (session.userId as { toString(): string }).toString() === user._id.toString(),
+        shareSettings: session.shareSettings || null,
+        lastActivity: session.lastActivity.toISOString(),
+        createdAt: session.createdAt.toISOString(),
+        updatedAt: session.updatedAt.toISOString(),
+      };
+    });
 
     return NextResponse.json({
       success: true,

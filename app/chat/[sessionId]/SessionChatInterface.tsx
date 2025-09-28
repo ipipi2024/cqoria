@@ -12,6 +12,23 @@ interface ChatSession {
   title: string;
   description: string;
   status: string;
+  isShared?: boolean;
+  shareSettings?: {
+    allowInvites: boolean;
+    maxParticipants: number;
+    participantPermissions: {
+      canInviteOthers: boolean;
+      canModifySession: boolean;
+    };
+  };
+  userPermissions?: {
+    canRead: boolean;
+    canWrite: boolean;
+    canInvite: boolean;
+    canModify: boolean;
+    canRemoveParticipants: boolean;
+    role: 'owner' | 'admin' | 'member' | null;
+  };
   lastActivity: string;
   createdAt: string;
   updatedAt: string;
@@ -48,6 +65,7 @@ export default function SessionChatInterface({
 }: SessionChatInterfaceProps) {
   const router = useRouter();
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>(session.chatHistory || []);
+  const [sessionState, setSessionState] = useState(session);
 
   const handleSendMessage = useCallback(async (
     message: string,
@@ -183,6 +201,18 @@ export default function SessionChatInterface({
     }
   }, [session.id, router]);
 
+  const handleSharedStateChange = (isShared: boolean, shareSettings?: unknown) => {
+    setSessionState(prev => ({
+      ...prev,
+      isShared,
+      shareSettings,
+    }));
+  };
+
+  const handleLeaveSession = () => {
+    router.push('/chat/sessions');
+  };
+
   return (
     <CollapsibleSidebarWithChatBranches sessionId={session.id} branches={branches}>
       <SessionChat
@@ -192,6 +222,11 @@ export default function SessionChatInterface({
         onSendMessage={handleSendMessage}
         onSaveMessages={handleSaveMessages}
         onCreateBranch={handleCreateBranch}
+        isShared={sessionState.isShared}
+        shareSettings={sessionState.shareSettings}
+        userPermissions={sessionState.userPermissions}
+        onSharedStateChange={handleSharedStateChange}
+        onLeaveSession={handleLeaveSession}
       />
     </CollapsibleSidebarWithChatBranches>
   );

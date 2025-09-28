@@ -22,6 +22,33 @@ const ChatSessionSchema = new mongoose.Schema({
     enum: ['active', 'archived'],
     default: 'active',
   },
+  isShared: {
+    type: Boolean,
+    default: false,
+    index: true,
+  },
+  shareSettings: {
+    allowInvites: {
+      type: Boolean,
+      default: true,
+    },
+    maxParticipants: {
+      type: Number,
+      default: 10,
+      min: 2,
+      max: 50,
+    },
+    participantPermissions: {
+      canInviteOthers: {
+        type: Boolean,
+        default: false,
+      },
+      canModifySession: {
+        type: Boolean,
+        default: false,
+      },
+    },
+  },
   lastActivity: {
     type: Date,
     default: Date.now,
@@ -41,5 +68,7 @@ const ChatSessionSchema = new mongoose.Schema({
 ChatSessionSchema.index({ userId: 1, createdAt: -1 });
 ChatSessionSchema.index({ userId: 1, status: 1 });
 ChatSessionSchema.index({ userId: 1, lastActivity: -1 });
+ChatSessionSchema.index({ isShared: 1, status: 1 });
+ChatSessionSchema.index({ userId: 1, isShared: 1 });
 
 export const ChatSession = mongoose.models.ChatSession || mongoose.model('ChatSession', ChatSessionSchema);

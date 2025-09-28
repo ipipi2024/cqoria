@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/auth';
 import { ChatSession } from '@/models/ChatSession';
 import { User } from '@/models/User';
+import { getSessionPermissions } from '@/lib/auth/session-permissions';
 import dbConnect from '@/lib/db/mongoose';
 
 export async function GET(
@@ -24,11 +25,13 @@ export async function GET(
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
-    const chatSession = await ChatSession.findOne({
-      _id: resolvedParams.sessionId,
-      userId: user._id
-    });
+    // Check permissions first
+    const permissions = await getSessionPermissions(resolvedParams.sessionId, session.user.email);
+    if (!permissions.canRead) {
+      return NextResponse.json({ error: 'Session not found or access denied' }, { status: 404 });
+    }
 
+    const chatSession = await ChatSession.findById(resolvedParams.sessionId);
     if (!chatSession) {
       return NextResponse.json({ error: 'Session not found' }, { status: 404 });
     }
@@ -41,6 +44,9 @@ export async function GET(
         title: chatSession.title,
         description: chatSession.description,
         status: chatSession.status,
+        isShared: chatSession.isShared || false,
+        shareSettings: chatSession.shareSettings || null,
+        userPermissions: permissions,
         lastActivity: chatSession.lastActivity.toISOString(),
         createdAt: chatSession.createdAt.toISOString(),
         updatedAt: chatSession.updatedAt.toISOString(),

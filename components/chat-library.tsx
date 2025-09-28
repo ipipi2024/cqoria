@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { Plus, Search, MessageCircle, RefreshCw } from 'lucide-react';
+import { Plus, Search, MessageCircle, RefreshCw, Users, Crown, User } from 'lucide-react';
 import { useSession, signOut } from 'next-auth/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -16,6 +16,10 @@ interface ChatSession {
   title: string;
   description?: string;
   status: string;
+  isShared?: boolean;
+  isParticipant?: boolean;
+  isOwner?: boolean;
+  shareSettings?: unknown;
   lastActivity: string;
   createdAt: string;
   updatedAt: string;
@@ -35,6 +39,7 @@ export default function ChatLibrary() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [includeShared, setIncludeShared] = useState(true);
   const [pagination, setPagination] = useState({
     page: 1,
     limit: 12,
@@ -49,6 +54,7 @@ export default function ChatLibrary() {
       const params = new URLSearchParams({
         page: page.toString(),
         limit: pagination.limit.toString(),
+        includeShared: includeShared.toString(),
       });
 
       const response = await fetch(`/api/sessions?${params}`);
@@ -77,7 +83,7 @@ export default function ChatLibrary() {
     } finally {
       setLoading(false);
     }
-  }, [pagination.limit]);
+  }, [pagination.limit, includeShared]);
 
   const handleCreateSession = async () => {
     try {
@@ -223,17 +229,29 @@ export default function ChatLibrary() {
           </Link>
         </div>
 
-        {/* Search Bar */}
+        {/* Search and Filter Bar */}
         {sessions.length > 0 && (
-          <div className="relative mb-component max-w-md">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted" />
-            <input
-              type="text"
-              placeholder="Search sessions by title or description..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-learning focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-200"
-            />
+          <div className="flex flex-col sm:flex-row gap-4 mb-component">
+            <div className="relative flex-1 max-w-md">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted" />
+              <input
+                type="text"
+                placeholder="Search sessions by title or description..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-learning focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-200"
+              />
+            </div>
+
+            <label className="flex items-center space-x-2 whitespace-nowrap">
+              <input
+                type="checkbox"
+                checked={includeShared}
+                onChange={(e) => setIncludeShared(e.target.checked)}
+                className="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+              />
+              <Caption>Include shared sessions</Caption>
+            </label>
           </div>
         )}
 
@@ -286,20 +304,49 @@ export default function ChatLibrary() {
                 <Link href={`/chat/${session.id}`} className="block p-4">
                   <div className="flex items-start justify-between mb-2">
                     <H3 className="flex-1 truncate pr-2">{session.title}</H3>
-                    <MessageCircle className="w-5 h-5 text-primary-500 flex-shrink-0" />
+                    <div className="flex items-center space-x-1 flex-shrink-0">
+                      {session.isShared && (
+                        <Users className="w-4 h-4 text-blue-500" />
+                      )}
+                      <MessageCircle className="w-5 h-5 text-primary-500" />
+                    </div>
                   </div>
                   {session.description && (
                     <BodyText color="secondary" className="mb-3 line-clamp-2">
                       {session.description}
                     </BodyText>
                   )}
+
+                  {/* Sharing status */}
+                  {session.isShared && (
+                    <div className="mb-2 flex items-center space-x-2">
+                      <div className="flex items-center space-x-1">
+                        {session.isOwner ? (
+                          <Crown className="w-3 h-3 text-yellow-600" />
+                        ) : (
+                          <User className="w-3 h-3 text-blue-600" />
+                        )}
+                        <Caption className="text-blue-700">
+                          {session.isOwner ? 'Shared by you' : 'Shared session'}
+                        </Caption>
+                      </div>
+                    </div>
+                  )}
+
                   <div className="flex items-center justify-between text-xs text-gray-500">
                     <span>Last activity: {new Date(session.lastActivity).toLocaleDateString()}</span>
-                    <span className={`px-2 py-1 rounded-full ${
-                      session.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
-                    }`}>
-                      {session.status}
-                    </span>
+                    <div className="flex items-center space-x-2">
+                      {session.isShared && (
+                        <span className="px-2 py-1 rounded-full bg-blue-100 text-blue-800">
+                          Shared
+                        </span>
+                      )}
+                      <span className={`px-2 py-1 rounded-full ${
+                        session.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
+                      }`}>
+                        {session.status}
+                      </span>
+                    </div>
                   </div>
                 </Link>
               </Card>
