@@ -7,6 +7,7 @@ import { ChatParticipant } from '@/models/ChatParticipant';
 import { User } from '@/models/User';
 import { getSessionPermissions } from '@/lib/auth/session-permissions';
 import dbConnect from '@/lib/db/mongoose';
+import { sendInviteEmail } from '@/lib/email/invite-email';
 import { randomBytes } from 'crypto';
 
 function generateInviteToken(): string {
@@ -171,6 +172,22 @@ export async function POST(
     await invite.populate('inviterId', 'name email');
     if (invite.inviteeId) {
       await invite.populate('inviteeId', 'name email');
+    }
+
+    // Send invitation email
+    try {
+      await sendInviteEmail({
+        inviteeEmail: invite.inviteeEmail,
+        inviterName: invite.inviterId.name || invite.inviterId.email,
+        inviterEmail: invite.inviterId.email,
+        sessionTitle: chatSession.title,
+        inviteToken: invite.inviteToken,
+        message: invite.message || undefined,
+      });
+    } catch (emailError) {
+      console.error('Failed to send invitation email:', emailError);
+      // Note: We don't fail the API call if email sending fails
+      // The invite is still created in the database
     }
 
     return NextResponse.json({
