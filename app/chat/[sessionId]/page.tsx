@@ -86,10 +86,10 @@ export default async function SessionPage({
   }
 
   // Fetch chat messages from separate collection
+  // For shared sessions, fetch all messages, not just current user's messages
   const sessionMessages = await ChatMessage.find({
     parentId: resolvedParams.sessionId,
-    parentType: 'session',
-    userId: user._id
+    parentType: 'session'
   }).sort({ order: 1 }).lean() as unknown as Array<{
     _id: { toString(): string };
     role: string;
@@ -99,9 +99,9 @@ export default async function SessionPage({
   }>;
 
   // Fetch all branches for this session
+  // For shared sessions, fetch all branches, not just current user's branches
   const branches = await ChatBranch.find({
     sessionId: resolvedParams.sessionId,
-    userId: user._id,
   })
     .sort({ createdAt: -1 })
     .lean() as unknown as Array<{
@@ -123,8 +123,7 @@ export default async function SessionPage({
     branches.map(async (branch) => {
       const branchMessages = await ChatMessage.find({
         parentId: branch._id.toString(),
-        parentType: 'chatBranch',
-        userId: user._id
+        parentType: 'chatBranch'
       }).sort({ order: 1 }).lean() as unknown as Array<{
         _id: { toString(): string };
         role: string;
@@ -161,7 +160,14 @@ export default async function SessionPage({
     description: chatSession.description || '',
     status: chatSession.status,
     isShared: chatSession.isShared || false,
-    shareSettings: chatSession.shareSettings,
+    shareSettings: chatSession.shareSettings ? {
+      allowInvites: chatSession.shareSettings.allowInvites,
+      maxParticipants: chatSession.shareSettings.maxParticipants,
+      participantPermissions: {
+        canInviteOthers: chatSession.shareSettings.participantPermissions?.canInviteOthers || false,
+        canModifySession: chatSession.shareSettings.participantPermissions?.canModifySession || false,
+      },
+    } : null,
     userPermissions,
     lastActivity: chatSession.lastActivity.toISOString(),
     messageCount: chatSession.messageCount || 0,

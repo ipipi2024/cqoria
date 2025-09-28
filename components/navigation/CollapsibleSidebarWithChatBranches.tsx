@@ -92,7 +92,7 @@ export default function CollapsibleSidebarWithChatBranches({
     } finally {
       setLoadingSessions(false);
     }
-  }, [session?.user?.email, loadingSessions]);
+  }, [session?.user?.email]);
 
 
   useEffect(() => {
