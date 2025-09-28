@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Plus, Search, MessageCircle, RefreshCw, Users, Crown, User } from 'lucide-react';
 import { useSession, signOut } from 'next-auth/react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import TreeLoading from './tree-loading';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -35,16 +35,27 @@ interface ChatSessionsResponse {
 export default function ChatLibrary() {
   const { data: session } = useSession();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [includeShared, setIncludeShared] = useState(true);
+  const [showOnlyShared, setShowOnlyShared] = useState(false);
   const [pagination, setPagination] = useState({
     page: 1,
     limit: 12,
     total: 0,
   });
+
+  // Check URL parameter to determine if showing only shared chats
+  useEffect(() => {
+    const filter = searchParams.get('filter');
+    if (filter === 'shared') {
+      setShowOnlyShared(true);
+      setIncludeShared(true);
+    }
+  }, [searchParams]);
 
   const fetchSessions = useCallback(async (page = 1) => {
     try {
@@ -138,10 +149,16 @@ export default function ChatLibrary() {
     }
   };
 
-  const filteredSessions = sessions.filter(session =>
-    session.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    (session.description && session.description.toLowerCase().includes(searchQuery.toLowerCase()))
-  );
+  const filteredSessions = sessions.filter(session => {
+    const matchesSearch = session.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (session.description && session.description.toLowerCase().includes(searchQuery.toLowerCase()));
+
+    if (showOnlyShared) {
+      return matchesSearch && session.isParticipant;
+    }
+
+    return matchesSearch;
+  });
 
   const totalPages = Math.ceil(pagination.total / pagination.limit);
 
@@ -213,20 +230,42 @@ export default function ChatLibrary() {
         <div className="flex items-center justify-between mb-component">
           <div>
             <H1 className="flex items-center">
-              <MessageCircle className="w-7 h-7 mr-2 text-primary-500" />
-              Chat Sessions
+              {showOnlyShared ? (
+                <>
+                  <Users className="w-7 h-7 mr-2 text-blue-500" />
+                  Shared Chat Sessions
+                </>
+              ) : (
+                <>
+                  <MessageCircle className="w-7 h-7 mr-2 text-primary-500" />
+                  Chat Sessions
+                </>
+              )}
             </H1>
             <Caption color="secondary" className="mt-1">
-              {pagination.total} {pagination.total === 1 ? 'session' : 'sessions'} in your collection
+              {showOnlyShared
+                ? `${filteredSessions.length} shared ${filteredSessions.length === 1 ? 'session' : 'sessions'}`
+                : `${pagination.total} ${pagination.total === 1 ? 'session' : 'sessions'} in your collection`
+              }
             </Caption>
           </div>
 
-          <Link href="/chat">
-            <Button>
-              <Plus className="w-4 h-4 mr-2" />
-              New Chat
-            </Button>
-          </Link>
+          <div className="flex items-center space-x-3">
+            {showOnlyShared && (
+              <Link href="/chat/sessions">
+                <Button variant="outline">
+                  <MessageCircle className="w-4 h-4 mr-2" />
+                  All Sessions
+                </Button>
+              </Link>
+            )}
+            <Link href="/chat">
+              <Button>
+                <Plus className="w-4 h-4 mr-2" />
+                New Chat
+              </Button>
+            </Link>
+          </div>
         </div>
 
         {/* Search and Filter Bar */}
@@ -273,15 +312,33 @@ export default function ChatLibrary() {
         {/* Empty State */}
         {!loading && sessions.length === 0 && !error && (
           <div className="text-center py-section">
-            <MessageCircle className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-            <H3 className="mb-2">No chat sessions yet</H3>
-            <BodyText color="secondary" className="mb-4">Start a conversation with AI to begin exploring ideas and getting answers.</BodyText>
-            <Link href="/chat">
-              <Button>
-                <Plus className="w-4 h-4 mr-2" />
-                Start Your First Chat
-              </Button>
-            </Link>
+            {showOnlyShared ? (
+              <>
+                <Users className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                <H3 className="mb-2">No shared chat sessions</H3>
+                <BodyText color="secondary" className="mb-4">
+                  You haven&apos;t been invited to any shared chat sessions yet.
+                </BodyText>
+                <Link href="/chat/sessions">
+                  <Button variant="outline">
+                    <MessageCircle className="w-4 h-4 mr-2" />
+                    View All Sessions
+                  </Button>
+                </Link>
+              </>
+            ) : (
+              <>
+                <MessageCircle className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                <H3 className="mb-2">No chat sessions yet</H3>
+                <BodyText color="secondary" className="mb-4">Start a conversation with AI to begin exploring ideas and getting answers.</BodyText>
+                <Link href="/chat">
+                  <Button>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Start Your First Chat
+                  </Button>
+                </Link>
+              </>
+            )}
           </div>
         )}
 

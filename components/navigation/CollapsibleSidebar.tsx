@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { ChevronLeft, ChevronRight, Menu, ChevronDown, ChevronUp, MessageCircle, Trash2, Monitor, Sun, Moon } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Menu, ChevronDown, ChevronUp, MessageCircle, Trash2, Monitor, Sun, Moon, Users } from 'lucide-react';
 import { useSession, signOut } from 'next-auth/react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -17,6 +17,9 @@ interface ChatSession {
   id: string;
   title: string;
   lastActivity: string;
+  isShared?: boolean;
+  isParticipant?: boolean;
+  isOwner?: boolean;
 }
 
 interface ApiChatSession {
@@ -28,6 +31,9 @@ interface ApiChatSession {
   status?: string;
   createdAt?: string;
   updatedAt?: string;
+  isShared?: boolean;
+  isParticipant?: boolean;
+  isOwner?: boolean;
 }
 
 export default function CollapsibleSidebar({ children }: CollapsibleSidebarProps) {
@@ -36,8 +42,11 @@ export default function CollapsibleSidebar({ children }: CollapsibleSidebarProps
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [chatHistoryExpanded, setChatHistoryExpanded] = useState(true);
+  const [sharedChatsExpanded, setSharedChatsExpanded] = useState(true);
   const [chatSessions, setChatSessions] = useState<ChatSession[]>([]);
+  const [sharedChatSessions, setSharedChatSessions] = useState<ChatSession[]>([]);
   const [loadingSessions, setLoadingSessions] = useState(false);
+  const [loadingSharedSessions, setLoadingSharedSessions] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -51,10 +60,12 @@ export default function CollapsibleSidebar({ children }: CollapsibleSidebarProps
       if (response.ok) {
         const data = await response.json();
         if (data.success) {
-          setChatSessions(data.data.sessions.map((s: ApiChatSession) => ({
+          setChatSessions(data.data.sessions.filter((s: ApiChatSession) => !s.isParticipant).map((s: ApiChatSession) => ({
             id: s.id,
             title: s.title,
-            lastActivity: s.lastActivity
+            lastActivity: s.lastActivity,
+            isShared: s.isShared,
+            isOwner: s.isOwner
           })));
         }
       }
@@ -63,13 +74,45 @@ export default function CollapsibleSidebar({ children }: CollapsibleSidebarProps
     } finally {
       setLoadingSessions(false);
     }
-  }, [session?.user?.email]);
+  }, [session?.user?.email, loadingSessions]);
+
+  const fetchSharedChatSessions = useCallback(async () => {
+    if (!session?.user?.email || loadingSharedSessions) return;
+
+    setLoadingSharedSessions(true);
+    try {
+      const response = await fetch('/api/sessions?limit=10&includeShared=true');
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success) {
+          setSharedChatSessions(data.data.sessions.filter((s: ApiChatSession) => s.isParticipant).map((s: ApiChatSession) => ({
+            id: s.id,
+            title: s.title,
+            lastActivity: s.lastActivity,
+            isShared: s.isShared,
+            isParticipant: s.isParticipant,
+            isOwner: s.isOwner
+          })));
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching shared chat sessions:', error);
+    } finally {
+      setLoadingSharedSessions(false);
+    }
+  }, [session?.user?.email, loadingSharedSessions]);
 
   useEffect(() => {
     if (chatHistoryExpanded && chatSessions.length === 0) {
       fetchChatSessions();
     }
   }, [chatHistoryExpanded, chatSessions.length, fetchChatSessions]);
+
+  useEffect(() => {
+    if (sharedChatsExpanded && sharedChatSessions.length === 0) {
+      fetchSharedChatSessions();
+    }
+  }, [sharedChatsExpanded, sharedChatSessions.length, fetchSharedChatSessions]);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -209,6 +252,53 @@ export default function CollapsibleSidebar({ children }: CollapsibleSidebarProps
                       </>
                     ) : (
                       <div className="text-xs text-gray-500 dark:text-gray-400 px-3 py-1">No chat sessions yet</div>
+                    )}
+                  </div>
+                )}
+              </div>
+              <div>
+                <button
+                  onClick={() => setSharedChatsExpanded(!sharedChatsExpanded)}
+                  className="w-full text-left text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition-colors py-2 px-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-between"
+                >
+                  <span className="flex items-center">
+                    <Users className="w-3 h-3 mr-2" />
+                    Shared Chats
+                  </span>
+                  {sharedChatsExpanded ? (
+                    <ChevronUp className="w-3 h-3" />
+                  ) : (
+                    <ChevronDown className="w-3 h-3" />
+                  )}
+                </button>
+                {sharedChatsExpanded && (
+                  <div className="ml-3 mt-2 space-y-1 max-h-48 overflow-y-auto">
+                    {loadingSharedSessions ? (
+                      <div className="text-xs text-gray-500 dark:text-gray-400 px-3 py-1">Loading...</div>
+                    ) : sharedChatSessions.length > 0 ? (
+                      <>
+                        {sharedChatSessions.map((sharedSession) => (
+                          <Link
+                            key={sharedSession.id}
+                            href={`/chat/${sharedSession.id}`}
+                            className="block text-xs text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition-colors py-1 px-3 rounded hover:bg-gray-50 dark:hover:bg-gray-800 truncate"
+                            title={sharedSession.title}
+                          >
+                            <div className="flex items-center">
+                              <Users className="w-3 h-3 mr-2 flex-shrink-0 text-blue-500 dark:text-blue-400" />
+                              <span className="truncate">{sharedSession.title}</span>
+                            </div>
+                          </Link>
+                        ))}
+                        <Link
+                          href="/chat/sessions?filter=shared"
+                          className="block text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors py-1 px-3 rounded hover:bg-primary-50 dark:hover:bg-primary-900/30 font-medium"
+                        >
+                          View all shared chats →
+                        </Link>
+                      </>
+                    ) : (
+                      <div className="text-xs text-gray-500 dark:text-gray-400 px-3 py-1">No shared chats yet</div>
                     )}
                   </div>
                 )}
