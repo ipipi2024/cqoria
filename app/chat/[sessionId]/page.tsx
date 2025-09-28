@@ -167,7 +167,7 @@ export default async function SessionPage({
         canInviteOthers: chatSession.shareSettings.participantPermissions?.canInviteOthers || false,
         canModifySession: chatSession.shareSettings.participantPermissions?.canModifySession || false,
       },
-    } : null,
+    } : undefined,
     userPermissions,
     lastActivity: chatSession.lastActivity.toISOString(),
     messageCount: chatSession.messageCount || 0,
