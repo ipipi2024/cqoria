@@ -50,7 +50,7 @@ export default function ChatLibrary() {
 
   // Check URL parameter to determine if showing only shared chats
   useEffect(() => {
-    const filter = searchParams.get('filter');
+    const filter = searchParams?.get('filter');
     if (filter === 'shared') {
       setShowOnlyShared(true);
       setIncludeShared(true);

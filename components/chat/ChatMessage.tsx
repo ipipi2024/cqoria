@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Bot, Check, GitBranch, Copy, Save } from 'lucide-react';
+import { Bot, Check, GitBranch, Copy, Save, User } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { ChatMessage } from '@/types/branch';
 import BranchQuestionModal from './BranchQuestionModal';
@@ -19,6 +19,7 @@ interface ChatMessageProps {
   onSaveMessage?: (messageId: string) => Promise<void>;
   isCreatingBranch?: boolean;
   isStreaming?: boolean;
+  isSharedSession?: boolean;
 }
 
 export default function ChatMessageComponent({
@@ -28,6 +29,7 @@ export default function ChatMessageComponent({
   onSaveMessage,
   isCreatingBranch = false,
   isStreaming = false,
+  isSharedSession = false,
 }: ChatMessageProps) {
   const { data: session } = useSession();
   const [showActions, setShowActions] = useState(false);
@@ -77,6 +79,34 @@ export default function ChatMessageComponent({
   };
 
   const isUser = message.role === 'user';
+  const isCurrentUser = session?.user?.email === message.user?.email;
+
+  const getDisplayName = () => {
+    if (!isUser) return null;
+    if (!isSharedSession) return session?.user?.name;
+    if (isCurrentUser) return 'You';
+    return message.user?.name || message.user?.email?.split('@')[0] || 'Anonymous';
+  };
+
+  const getUserAvatar = () => {
+    if (!isUser || !isSharedSession) return null;
+
+    if (message.user?.image) {
+      return (
+        <img
+          src={message.user.image}
+          alt={message.user.name || message.user.email}
+          className="w-6 h-6 rounded-full object-cover"
+        />
+      );
+    }
+
+    return (
+      <div className="w-6 h-6 rounded-full bg-primary-500 flex items-center justify-center text-white text-xs font-medium">
+        {(message.user?.name?.[0] || message.user?.email?.[0] || '?').toUpperCase()}
+      </div>
+    );
+  };
 
   return (
     <div
@@ -91,13 +121,46 @@ export default function ChatMessageComponent({
           51%, 100% { opacity: 0; }
         }
       `}</style>
-      <div className={`flex items-start ${isUser ? 'flex-row-reverse' : ''}`}>
+      <div className={`flex items-start space-x-2 ${isUser ? 'flex-row-reverse space-x-reverse' : ''}`}>
+        {/* Avatar for shared sessions */}
+        {isSharedSession && isUser && (
+          <div className="flex-shrink-0 mt-1">
+            {getUserAvatar()}
+          </div>
+        )}
+
+        {/* AI Bot Avatar */}
+        {!isUser && (
+          <div className="flex-shrink-0 mt-1">
+            <div className="w-6 h-6 rounded-full bg-blue-500 flex items-center justify-center">
+              <Bot className="w-4 h-4 text-white" />
+            </div>
+          </div>
+        )}
         {/* Responsive Message Content */}
         <div className={`flex-1 max-w-[85%] sm:max-w-lg lg:max-w-3xl ${isUser ? 'flex flex-col items-end' : 'flex flex-col items-start'}`}>
-          {/* User name label */}
-          {isUser && session?.user?.name && (
-            <div className="mb-1 text-xs text-gray-600 dark:text-gray-400 font-medium">
-              {session.user.name}
+          {/* User name label - enhanced for shared sessions */}
+          {isUser && getDisplayName() && (
+            <div className={`mb-1 text-xs font-medium flex items-center space-x-1 ${
+              isUser ? 'flex-row-reverse space-x-reverse' : ''
+            }`}>
+              <span className={`${
+                isCurrentUser
+                  ? 'text-primary-600 dark:text-primary-400'
+                  : 'text-gray-600 dark:text-gray-400'
+              }`}>
+                {getDisplayName()}
+              </span>
+              {isSharedSession && !isCurrentUser && (
+                <User className="w-3 h-3 text-gray-400" />
+              )}
+            </div>
+          )}
+
+          {/* AI assistant label */}
+          {!isUser && (
+            <div className="mb-1 text-xs text-blue-600 dark:text-blue-400 font-medium">
+              AI Assistant
             </div>
           )}
           <div

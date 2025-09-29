@@ -53,8 +53,8 @@ export default function ChatSessionsSidebar({
   const [searchQuery, setSearchQuery] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  const currentSessionId = pathname.includes('/chat/')
-    ? pathname.split('/chat/')[1]?.split('/')[0]
+  const currentSessionId = pathname?.includes('/chat/')
+    ? pathname?.split('/chat/')[1]?.split('/')[0]
     : null;
 
   const fetchSessions = useCallback(async () => {

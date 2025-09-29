@@ -4,6 +4,12 @@ export interface ChatMessage {
   content: string;
   timestamp: Date;
   saved: boolean;
+  user?: {
+    id: string;
+    name?: string;
+    email: string;
+    image?: string;
+  };
 }
 
 export interface QueryBranch {

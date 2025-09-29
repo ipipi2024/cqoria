@@ -1,11 +1,14 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { Send } from 'lucide-react';
 import { ChatMessage } from '@/types/branch';
 import ChatMessageComponent from './ChatMessage';
 import BranchCreationSkeleton from '@/components/ui/BranchCreationSkeleton';
 import SharingToolbar from './SharingToolbar';
+import { useSocket } from '@/lib/hooks/useSocket';
+import { useSession } from 'next-auth/react';
+import QueueStatus from './QueueStatus';
 
 interface SessionChatProps {
   sessionId: string;
@@ -50,13 +53,46 @@ export default function SessionChat({
   onSharedStateChange,
   onLeaveSession,
 }: SessionChatProps) {
+  const { data: session } = useSession();
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
   const [input, setInput] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [isCreatingBranch, setIsCreatingBranch] = useState(false);
   const [streamingMessage, setStreamingMessage] = useState<ChatMessage | null>(null);
+  const [typingTimeout, setTypingTimeout] = useState<NodeJS.Timeout | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  // Real-time socket integration
+  const { isConnected, typingUsers, emitTyping } = useSocket({
+    sessionId,
+    onNewMessage: useCallback((message: ChatMessage) => {
+      // Only add messages from other users to avoid duplicates
+      if (message.user?.email !== session?.user?.email) {
+        setMessages(prev => {
+          // Check if message already exists
+          const exists = prev.some(m => m._id === message._id);
+          if (!exists) {
+            return [...prev, message];
+          }
+          return prev;
+        });
+      }
+    }, [session?.user?.email]),
+    onMessageSaved: useCallback((messageId: string) => {
+      setMessages(prev =>
+        prev.map(msg =>
+          msg._id === messageId ? { ...msg, saved: true } : msg
+        )
+      );
+    }, []),
+    onParticipantJoined: useCallback((userEmail: string) => {
+      console.log(`${userEmail} joined the session`);
+    }, []),
+    onParticipantLeft: useCallback((userEmail: string) => {
+      console.log(`${userEmail} left the session`);
+    }, []),
+  });
 
   useEffect(() => {
     scrollToBottom();
@@ -70,14 +106,49 @@ export default function SessionChat({
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const handleTyping = useCallback((value: string) => {
+    setInput(value);
+
+    if (isShared && emitTyping) {
+      emitTyping(true);
+
+      // Clear existing timeout
+      if (typingTimeout) {
+        clearTimeout(typingTimeout);
+      }
+
+      // Set new timeout to stop typing indicator
+      const timeout = setTimeout(() => {
+        emitTyping(false);
+      }, 2000);
+
+      setTypingTimeout(timeout);
+    }
+  }, [isShared, emitTyping, typingTimeout]);
+
   const handleSend = async () => {
     if (!input.trim() || isSending) return;
+
+    // Stop typing indicator
+    if (isShared && emitTyping) {
+      emitTyping(false);
+      if (typingTimeout) {
+        clearTimeout(typingTimeout);
+        setTypingTimeout(null);
+      }
+    }
 
     const userMessage: ChatMessage = {
       role: 'user',
       content: input.trim(),
       timestamp: new Date(),
       saved: false,
+      user: session?.user ? {
+        id: session.user.email || '',
+        name: session.user.name || undefined,
+        email: session.user.email || '',
+        image: session.user.image || undefined,
+      } : undefined,
     };
 
     setMessages(prev => [...prev, userMessage]);
@@ -186,6 +257,31 @@ export default function SessionChat({
                 />
               )}
 
+              {/* Connection Status for Shared Sessions */}
+              {isShared && (
+                <div className="mb-4 flex items-center justify-center">
+                  <div className={`flex items-center space-x-2 px-3 py-1 rounded-full text-xs ${
+                    isConnected
+                      ? 'bg-green-100 text-green-800 border border-green-200'
+                      : 'bg-red-100 text-red-800 border border-red-200'
+                  }`}>
+                    <div className={`w-2 h-2 rounded-full ${
+                      isConnected ? 'bg-green-500' : 'bg-red-500'
+                    }`} />
+                    <span>
+                      {isConnected ? 'Connected - Real-time updates active' : 'Disconnected - Please refresh'}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {/* Queue Status */}
+              <QueueStatus
+                sessionId={sessionId}
+                isShared={isShared}
+                isVisible={!isSending && !streamingMessage}
+              />
+
               <div className="space-y-4 sm:space-y-6 lg:space-y-8">
                 {messages.map((message, index) => (
                   <ChatMessageComponent
@@ -195,6 +291,7 @@ export default function SessionChat({
                     onCreateSubBranch={handleCreateBranchWithLoading}
                     onSaveMessage={handleSaveMessage}
                     isCreatingBranch={isCreatingBranch}
+                    isSharedSession={isShared}
                   />
                 ))}
 
@@ -208,10 +305,34 @@ export default function SessionChat({
                     onSaveMessage={handleSaveMessage}
                     isCreatingBranch={isCreatingBranch}
                     isStreaming={true}
+                    isSharedSession={isShared}
                   />
                 )}
 
-                {/* Responsive Typing Indicator - only show when not streaming */}
+                {/* Live Typing Indicators for other participants */}
+                {isShared && typingUsers.length > 0 && (
+                  <div className="flex items-start space-x-2 sm:space-x-4">
+                    <div className="flex-1 max-w-xs sm:max-w-lg lg:max-w-3xl">
+                      <div className="bg-blue-50 dark:bg-gray-800 rounded-xl sm:rounded-2xl px-3 sm:px-4 py-2 sm:py-3 transition-colors duration-300">
+                        <div className="flex items-center space-x-2">
+                          <div className="flex space-x-1">
+                            <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-blue-400 dark:bg-blue-500 rounded-full animate-bounce transition-colors duration-300" style={{ animationDelay: '0ms' }} />
+                            <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-blue-400 dark:bg-blue-500 rounded-full animate-bounce transition-colors duration-300" style={{ animationDelay: '150ms' }} />
+                            <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-blue-400 dark:bg-blue-500 rounded-full animate-bounce transition-colors duration-300" style={{ animationDelay: '300ms' }} />
+                          </div>
+                          <span className="text-xs sm:text-sm text-blue-600 dark:text-blue-400">
+                            {typingUsers.length === 1
+                              ? `${typingUsers[0]} is typing...`
+                              : `${typingUsers.length} people are typing...`
+                            }
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* AI Thinking Indicator - only show when not streaming */}
                 {isSending && !streamingMessage && (
                   <div className="flex items-start space-x-2 sm:space-x-4">
                     <div className="flex-1 max-w-xs sm:max-w-lg lg:max-w-3xl">
@@ -222,7 +343,7 @@ export default function SessionChat({
                             <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-gray-400 dark:bg-gray-500 rounded-full animate-bounce transition-colors duration-300" style={{ animationDelay: '150ms' }} />
                             <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-gray-400 dark:bg-gray-500 rounded-full animate-bounce transition-colors duration-300" style={{ animationDelay: '300ms' }} />
                           </div>
-                          <span className="text-xs sm:text-sm text-gray-500">Thinking...</span>
+                          <span className="text-xs sm:text-sm text-gray-500">AI is thinking...</span>
                         </div>
                       </div>
                     </div>
@@ -241,7 +362,7 @@ export default function SessionChat({
                 <textarea
                   ref={inputRef}
                   value={input}
-                  onChange={(e) => setInput(e.target.value)}
+                  onChange={(e) => handleTyping(e.target.value)}
                   onKeyPress={handleKeyPress}
                   placeholder="Continue the conversation..."
                   className="w-full px-3 sm:px-4 py-2.5 sm:py-3 pr-10 sm:pr-12 bg-learning-cream/50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-600 rounded-lg sm:rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 placeholder-gray-400 dark:placeholder-gray-500 text-sm sm:text-base shadow-sm text-gray-900 dark:text-gray-100"

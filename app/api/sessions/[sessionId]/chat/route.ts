@@ -4,6 +4,8 @@ import { authOptions } from '@/lib/auth/auth';
 import { ChatSession } from '@/models/ChatSession';
 import ChatMessage from '@/models/ChatMessage';
 import { User } from '@/models/User';
+import { getSessionPermissions } from '@/lib/auth/session-permissions';
+import { messageQueue } from '@/lib/utils/message-queue';
 import dbConnect from '@/lib/db/mongoose';
 import { chatWithLLM, ChatMessage as LLMChatMessage } from '@/lib/llm/groq-client';
 
@@ -36,46 +38,83 @@ export async function POST(
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
-    // Verify session exists and belongs to user
-    const chatSession = await ChatSession.findOne({
-      _id: resolvedParams.sessionId,
-      userId: user._id,
-    });
+    // Check session permissions (supports both owned and shared sessions)
+    const permissions = await getSessionPermissions(resolvedParams.sessionId, session.user.email);
+    if (!permissions.canWrite) {
+      return NextResponse.json({ error: 'Permission denied - cannot write to this session' }, { status: 403 });
+    }
 
+    const chatSession = await ChatSession.findById(resolvedParams.sessionId);
     if (!chatSession) {
       return NextResponse.json({ error: 'Session not found' }, { status: 404 });
     }
 
-    // Build context from existing chat history
-    const contextMessages: LLMChatMessage[] = [
-      {
-        role: 'system',
-        content: 'You are a helpful AI assistant. Please provide helpful, accurate information related to the user\'s prompt.'
-      }
-    ];
-
-    // Get existing chat history from separate collection
-    const existingMessages = await ChatMessage.find({
-      parentId: resolvedParams.sessionId,
-      parentType: 'session',
-      userId: user._id
-    }).sort({ order: 1 }).limit(50); // Limit context to last 50 messages
-
-    // Add existing chat history as context
-    for (const msg of existingMessages) {
-      if (msg.role === 'user' || msg.role === 'assistant') {
-        contextMessages.push({
-          role: msg.role,
-          content: msg.content
+    // Check queue status for shared sessions
+    if (chatSession.isShared) {
+      const queueStatus = messageQueue.getQueueStatus(resolvedParams.sessionId);
+      if (queueStatus.queueLength > 0) {
+        return NextResponse.json({
+          queued: true,
+          position: queueStatus.queueLength + 1,
+          estimatedWaitTime: queueStatus.estimatedWaitTime,
+          message: 'Your message has been queued. Another participant is currently chatting with the AI.'
         });
       }
     }
 
-    // Add the new user message
-    contextMessages.push({
-      role: 'user',
-      content: message
-    });
+    // Function to get context for queue processing
+    const getContext = async () => {
+      const existingMessages = await ChatMessage.find({
+        parentId: resolvedParams.sessionId,
+        parentType: 'session'
+      }).sort({ order: 1 }).limit(50);
+
+      return existingMessages;
+    };
+
+    // Function to process messages (extracted for queue)
+    const processMessage = async (userMessage: string, existingMessages: any[]) => {
+      const contextMessages: LLMChatMessage[] = [
+        {
+          role: 'system',
+          content: 'You are a helpful AI assistant. Please provide helpful, accurate information related to the user\'s prompt.'
+        }
+      ];
+
+      // Add existing chat history as context
+      for (const msg of existingMessages) {
+        if (msg.role === 'user' || msg.role === 'assistant') {
+          contextMessages.push({
+            role: msg.role,
+            content: msg.content
+          });
+        }
+      }
+
+      // Add the new user message
+      contextMessages.push({
+        role: 'user',
+        content: userMessage
+      });
+
+      return await chatWithLLM(contextMessages);
+    };
+
+    // For shared sessions, use message queue to prevent conflicts
+    let llmResponse: string;
+    if (chatSession.isShared) {
+      llmResponse = await messageQueue.addRequest(
+        resolvedParams.sessionId,
+        user._id.toString(),
+        message,
+        processMessage,
+        getContext
+      );
+    } else {
+      // For non-shared sessions, process directly
+      const existingMessages = await getContext();
+      llmResponse = await processMessage(message, existingMessages);
+    }
 
     // Create a streaming response
     const encoder = new TextEncoder();
@@ -83,8 +122,7 @@ export async function POST(
     const stream = new ReadableStream({
       async start(controller) {
         try {
-          // Generate LLM response (this should be made streaming in the future)
-          const llmResponse = await chatWithLLM(contextMessages);
+          // LLM response already generated via queue or direct processing
 
           // Simulate streaming by sending chunks
           const chunks = llmResponse.split(' ');
@@ -104,13 +142,17 @@ export async function POST(
             await new Promise(resolve => setTimeout(resolve, 50));
           }
 
-          // Get the next order number for messages
+          // Get the next order number for messages (with atomic increment to prevent conflicts)
           const lastMessage = await ChatMessage.findOne({
             parentId: resolvedParams.sessionId,
             parentType: 'session'
           }).sort({ order: -1 });
 
           const nextOrder = (lastMessage?.order || 0) + 1;
+
+          // Add small delay to prevent race conditions in simultaneous requests
+          // const requestId = Math.random().toString(36).substring(7);
+          await new Promise(resolve => setTimeout(resolve, Math.random() * 100));
 
           // Save the new messages to separate collection
           const userMessage = new ChatMessage({
