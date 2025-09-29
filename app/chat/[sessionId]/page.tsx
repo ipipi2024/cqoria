@@ -90,12 +90,18 @@ export default async function SessionPage({
   const sessionMessages = await ChatMessage.find({
     parentId: resolvedParams.sessionId,
     parentType: 'session'
-  }).sort({ order: 1 }).lean() as unknown as Array<{
+  }).populate('userId', 'name email image').sort({ order: 1 }).lean() as unknown as Array<{
     _id: { toString(): string };
     role: string;
     content: string;
     timestamp: Date;
     saved: boolean;
+    userId?: {
+      _id: { toString(): string };
+      name: string;
+      email: string;
+      image: string | null;
+    };
   }>;
 
   // Fetch all branches for this session
@@ -180,6 +186,12 @@ export default async function SessionPage({
       content: msg.content,
       timestamp: msg.timestamp,
       saved: msg.saved || false,
+      user: msg.userId ? {
+        id: msg.userId._id.toString(),
+        name: msg.userId.name,
+        email: msg.userId.email,
+        image: msg.userId.image
+      } : null,
     })),
   };
 
