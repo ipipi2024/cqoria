@@ -190,8 +190,8 @@ export default async function SessionPage({
         id: msg.userId._id.toString(),
         name: msg.userId.name,
         email: msg.userId.email,
-        image: msg.userId.image
-      } : null,
+        image: msg.userId.image || undefined
+      } : undefined,
     })),
   };
 

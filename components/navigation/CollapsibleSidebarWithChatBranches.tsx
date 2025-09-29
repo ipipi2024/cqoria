@@ -70,10 +70,12 @@ export default function CollapsibleSidebarWithChatBranches({
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const hasFetchedSessions = useRef(false);
 
   const fetchChatSessions = useCallback(async () => {
-    if (!session?.user?.email || loadingSessions) return;
+    if (!session?.user?.email || loadingSessions || hasFetchedSessions.current) return;
 
+    hasFetchedSessions.current = true;
     setLoadingSessions(true);
     try {
       const response = await fetch('/api/sessions?limit=10');
@@ -92,7 +94,7 @@ export default function CollapsibleSidebarWithChatBranches({
     } finally {
       setLoadingSessions(false);
     }
-  }, [session?.user?.email]);
+  }, [session?.user?.email, loadingSessions]);
 
 
   useEffect(() => {
