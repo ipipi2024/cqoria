@@ -1,14 +1,14 @@
 'use client';
 
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { Send } from 'lucide-react';
+import { Send, Settings } from 'lucide-react';
 import { ChatMessage } from '@/types/branch';
 import ChatMessageComponent from './ChatMessage';
 import BranchCreationSkeleton from '@/components/ui/BranchCreationSkeleton';
-import SharingToolbar from './SharingToolbar';
 import { useSocket } from '@/lib/hooks/useSocket';
 import { useSession } from 'next-auth/react';
 import QueueStatus from './QueueStatus';
+import { useRouter } from 'next/navigation';
 
 interface SessionChatProps {
   sessionId: string;
@@ -53,6 +53,7 @@ export default function SessionChat({
   onSharedStateChange,
   onLeaveSession,
 }: SessionChatProps) {
+  const router = useRouter();
   const { data: session } = useSession();
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
   const [input, setInput] = useState('');
@@ -244,18 +245,19 @@ export default function SessionChat({
           {/* Responsive Messages Container */}
           <div className="flex-1 overflow-auto">
             <div className="max-w-4xl mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6 lg:py-8">
-              {/* Sharing Toolbar */}
-              {userPermissions && (
-                <SharingToolbar
-                  sessionId={sessionId}
-                  sessionTitle={sessionTitle}
-                  isShared={isShared}
-                  shareSettings={shareSettings}
-                  userPermissions={userPermissions}
-                  onSharedStateChange={onSharedStateChange}
-                  onLeaveSession={onLeaveSession}
-                />
-              )}
+              {/* Session Header with Settings Icon */}
+              <div className="mb-4 flex items-center justify-between">
+                <h1 className="text-xl sm:text-2xl font-semibold text-gray-900 dark:text-gray-100">
+                  {sessionTitle}
+                </h1>
+                <button
+                  onClick={() => router.push(`/chat/${sessionId}/settings`)}
+                  className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-200"
+                  title="Session Settings"
+                >
+                  <Settings className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+                </button>
+              </div>
 
               {/* Connection Status for Shared Sessions */}
               {isShared && (
