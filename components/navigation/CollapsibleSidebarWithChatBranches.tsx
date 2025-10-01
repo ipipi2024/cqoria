@@ -42,6 +42,13 @@ interface ChatBranch {
   title: string;
   prompt: string;
   status: 'active' | 'resolved' | 'archived';
+  isShared?: boolean;
+  createdBy?: {
+    _id: string;
+    name?: string;
+    email: string;
+    image?: string;
+  };
   chatHistory: Array<{
     role: 'user' | 'assistant';
     content: string;
@@ -245,12 +252,17 @@ export default function CollapsibleSidebarWithChatBranches({
                           <button
                             key={branch._id}
                             onClick={() => handleBranchClick(branch._id)}
-                            className="w-full text-left text-xs text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 transition-colors py-1 px-3 rounded hover:bg-gray-50 dark:hover:bg-gray-800 truncate"
-                            title={branch.title}
+                            className="w-full text-left text-xs text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 transition-colors py-1 px-3 rounded hover:bg-gray-50 dark:hover:bg-gray-800"
+                            title={`${branch.title}${branch.createdBy ? ` (by ${branch.createdBy.name || branch.createdBy.email})` : ''}`}
                           >
-                            <div className="flex items-center">
-                              <GitBranch className="w-3 h-3 mr-2 flex-shrink-0" />
-                              <span className="truncate">{branch.title}</span>
+                            <div className="flex items-center space-x-1">
+                              <GitBranch className="w-3 h-3 flex-shrink-0" />
+                              <span className="truncate flex-1">{branch.title}</span>
+                              {branch.isShared && branch.createdBy && (
+                                <span className="text-[10px] text-gray-500 dark:text-gray-500 flex-shrink-0">
+                                  {branch.createdBy.name?.split(' ')[0] || branch.createdBy.email.split('@')[0]}
+                                </span>
+                              )}
                             </div>
                           </button>
                         ))}

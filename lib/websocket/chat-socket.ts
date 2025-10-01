@@ -45,6 +45,38 @@ export interface StreamingUpdateData {
   isComplete: boolean;
 }
 
+export interface BranchCreatedData {
+  sessionId: string;
+  branch: {
+    _id: string;
+    title: string;
+    prompt: string;
+    createdBy: {
+      id: string;
+      name?: string;
+      email: string;
+    };
+    isShared: boolean;
+    createdAt: Date;
+  };
+}
+
+export interface BranchMessageData {
+  branchId: string;
+  message: {
+    _id: string;
+    role: 'user' | 'assistant';
+    content: string;
+    timestamp: Date;
+    user?: {
+      id: string;
+      name?: string;
+      email: string;
+      image?: string;
+    };
+  };
+}
+
 export class ChatSocketManager {
   private io: SocketIOServer;
 
@@ -145,6 +177,16 @@ export class ChatSocketManager {
   // Broadcast that a message was saved
   public broadcastMessageSaved(sessionId: string, messageId: string) {
     this.io.to(`session-${sessionId}`).emit('message-saved', { sessionId, messageId });
+  }
+
+  // Broadcast new branch creation
+  public broadcastBranchCreated(data: BranchCreatedData) {
+    this.io.to(`session-${data.sessionId}`).emit('branch-created', data);
+  }
+
+  // Broadcast new message in a branch
+  public broadcastBranchMessage(sessionId: string, data: BranchMessageData) {
+    this.io.to(`session-${sessionId}`).emit('branch-message', data);
   }
 }
 

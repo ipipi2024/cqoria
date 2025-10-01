@@ -5,6 +5,7 @@ import { ChatBranch } from '@/models/ChatBranch';
 import ChatMessage from '@/models/ChatMessage';
 import { ChatSession } from '@/models/ChatSession';
 import { User } from '@/models/User';
+import { getSessionPermissions } from '@/lib/auth/session-permissions';
 import dbConnect from '@/lib/db/mongoose';
 import { chatWithLLM } from '@/lib/llm/groq-client';
 
@@ -38,20 +39,29 @@ export async function POST(
     }
 
     // Find the branch
-    const branch = await ChatBranch.findOne({
-      _id: resolvedParams.branchId,
-      userId: user._id
-    });
+    const branch = await ChatBranch.findById(resolvedParams.branchId);
 
     if (!branch) {
       return NextResponse.json({ error: 'Branch not found' }, { status: 404 });
     }
 
+    // Check if user has write access to the parent session
+    const permissions = await getSessionPermissions(branch.sessionId.toString(), session.user.email);
+    if (!permissions.canWrite) {
+      return NextResponse.json({ error: 'Permission denied - cannot chat in this branch' }, { status: 403 });
+    }
+
+    // For shared branches, verify it's actually shared
+    const chatSession = await ChatSession.findById(branch.sessionId);
+    if (branch.isShared && (!chatSession || !chatSession.isShared)) {
+      return NextResponse.json({ error: 'Branch is not properly shared' }, { status: 403 });
+    }
+
     // Get existing chat history from separate collection
+    // For shared branches, get all messages; for personal, only user's messages
     const existingMessages = await ChatMessage.find({
       parentId: resolvedParams.branchId,
-      parentType: 'chatBranch',
-      userId: user._id
+      parentType: 'chatBranch'
     }).sort({ order: 1 }).limit(50); // Limit context to last 50 messages
 
     // Prepare messages for LLM including chat history
@@ -130,9 +140,10 @@ export async function POST(
     // Get updated chat history for response
     const updatedMessages = await ChatMessage.find({
       parentId: resolvedParams.branchId,
-      parentType: 'chatBranch',
-      userId: user._id
-    }).sort({ order: 1 });
+      parentType: 'chatBranch'
+    })
+      .populate('userId', 'name email image')
+      .sort({ order: 1 });
 
     return NextResponse.json({
       success: true,

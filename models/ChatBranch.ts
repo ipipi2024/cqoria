@@ -49,6 +49,18 @@ const ChatBranchSchema = new mongoose.Schema({
     enum: ['active', 'resolved', 'archived'],
     default: 'active',
   },
+  // New fields for collaborative branching
+  isShared: {
+    type: Boolean,
+    default: false,
+    index: true,
+  },
+  createdBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    required: true,
+    index: true,
+  },
 }, {
   timestamps: true,
 });
@@ -57,5 +69,7 @@ const ChatBranchSchema = new mongoose.Schema({
 ChatBranchSchema.index({ userId: 1, sessionId: 1, createdAt: -1 });
 ChatBranchSchema.index({ parentBranchId: 1 });
 ChatBranchSchema.index({ userId: 1, status: 1 });
+ChatBranchSchema.index({ sessionId: 1, isShared: 1 });
+ChatBranchSchema.index({ createdBy: 1, sessionId: 1 });
 
 export const ChatBranch = mongoose.models.ChatBranch || mongoose.model('ChatBranch', ChatBranchSchema);

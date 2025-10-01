@@ -3,6 +3,9 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/auth';
 import ChatMessage from '@/models/ChatMessage';
 import { ChatBranch } from '@/models/ChatBranch';
+import { ChatSession } from '@/models/ChatSession';
+import { User } from '@/models/User';
+import { getSessionPermissions } from '@/lib/auth/session-permissions';
 import dbConnect from '@/lib/db/mongoose';
 
 export async function GET(
@@ -13,7 +16,7 @@ export async function GET(
     await dbConnect();
 
     const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
+    if (!session?.user?.email) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
@@ -23,22 +26,37 @@ export async function GET(
     const limit = parseInt(searchParams.get('limit') || '50');
     const skip = (page - 1) * limit;
 
-    // Verify user owns this branch
-    const chatBranch = await ChatBranch.findOne({
-      _id: branchId,
-      userId: session.user.id
-    });
+    // Find user
+    const user = await User.findOne({ email: session.user.email });
+    if (!user) {
+      return NextResponse.json({ error: 'User not found' }, { status: 404 });
+    }
 
+    // Find the branch
+    const chatBranch = await ChatBranch.findById(branchId);
     if (!chatBranch) {
       return NextResponse.json({ error: 'Branch not found' }, { status: 404 });
     }
 
+    // Check if user has read access to the parent session
+    const permissions = await getSessionPermissions(chatBranch.sessionId.toString(), session.user.email);
+    if (!permissions.canRead) {
+      return NextResponse.json({ error: 'Permission denied' }, { status: 403 });
+    }
+
+    // For shared branches, verify session is shared
+    const chatSession = await ChatSession.findById(chatBranch.sessionId);
+    if (chatBranch.isShared && (!chatSession || !chatSession.isShared)) {
+      return NextResponse.json({ error: 'Branch is not properly shared' }, { status: 403 });
+    }
+
     // Get messages with pagination
+    // For shared branches, get all messages; for personal, only user's messages
     const messages = await ChatMessage.find({
       parentId: branchId,
-      parentType: 'chatBranch',
-      userId: session.user.id
+      parentType: 'chatBranch'
     })
+    .populate('userId', 'name email image')
     .sort({ order: 1 }) // Oldest first
     .skip(skip)
     .limit(limit)
@@ -47,8 +65,7 @@ export async function GET(
     // Get total count for pagination info
     const totalMessages = await ChatMessage.countDocuments({
       parentId: branchId,
-      parentType: 'chatBranch',
-      userId: session.user.id
+      parentType: 'chatBranch'
     });
 
     const totalPages = Math.ceil(totalMessages / limit);

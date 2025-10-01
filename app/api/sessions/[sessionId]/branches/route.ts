@@ -5,6 +5,7 @@ import { ChatBranch } from '@/models/ChatBranch';
 import ChatMessage from '@/models/ChatMessage';
 import { ChatSession } from '@/models/ChatSession';
 import { User } from '@/models/User';
+import { getSessionPermissions } from '@/lib/auth/session-permissions';
 import dbConnect from '@/lib/db/mongoose';
 import { chatWithLLM } from '@/lib/llm/groq-client';
 
@@ -34,10 +35,27 @@ export async function GET(
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
-    const branches = await ChatBranch.find({
-      sessionId: resolvedParams.sessionId,
-      userId: user._id
-    }).sort({ createdAt: -1 });
+    // Check if user has access to this session (owner or participant)
+    const permissions = await getSessionPermissions(resolvedParams.sessionId, session.user.email);
+    if (!permissions.canRead) {
+      return NextResponse.json({ error: 'Permission denied' }, { status: 403 });
+    }
+
+    // Fetch the session to check if it's shared
+    const chatSession = await ChatSession.findById(resolvedParams.sessionId);
+    if (!chatSession) {
+      return NextResponse.json({ error: 'Session not found' }, { status: 404 });
+    }
+
+    // If session is shared, get all branches (collaborative)
+    // If not shared, get only user's branches (personal)
+    const query = chatSession.isShared
+      ? { sessionId: resolvedParams.sessionId, isShared: true }
+      : { sessionId: resolvedParams.sessionId, userId: user._id };
+
+    const branches = await ChatBranch.find(query)
+      .populate('createdBy', 'name email image')
+      .sort({ createdAt: -1 });
 
     return NextResponse.json({ branches });
   } catch (error) {
@@ -77,12 +95,14 @@ export async function POST(
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
-    // Verify session exists and belongs to user
-    const chatSession = await ChatSession.findOne({
-      _id: resolvedParams.sessionId,
-      userId: user._id,
-    });
+    // Check if user has write access to this session (owner or participant)
+    const permissions = await getSessionPermissions(resolvedParams.sessionId, session.user.email);
+    if (!permissions.canWrite) {
+      return NextResponse.json({ error: 'Permission denied - cannot create branches in this session' }, { status: 403 });
+    }
 
+    // Fetch the session
+    const chatSession = await ChatSession.findById(resolvedParams.sessionId);
     if (!chatSession) {
       return NextResponse.json({ error: 'Session not found' }, { status: 404 });
     }
@@ -112,6 +132,7 @@ export async function POST(
     const llmResponse = await chatWithLLM(contextMessages);
 
     // Create the chat branch first (without chat history)
+    // If session is shared, branch is also shared; otherwise personal
     const branch = new ChatBranch({
       userId: user._id,
       sessionId: resolvedParams.sessionId,
@@ -121,6 +142,8 @@ export async function POST(
       status: 'active',
       messageCount: 2,
       lastMessageAt: new Date(),
+      isShared: chatSession.isShared,
+      createdBy: user._id,
     });
 
     const savedBranch = await branch.save();

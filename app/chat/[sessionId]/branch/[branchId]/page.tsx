@@ -5,6 +5,7 @@ import { ChatBranch } from '@/models/ChatBranch';
 import ChatMessage from '@/models/ChatMessage';
 import { ChatSession } from '@/models/ChatSession';
 import { User } from '@/models/User';
+import { getSessionPermissions } from '@/lib/auth/session-permissions';
 import dbConnect from '@/lib/db/mongoose';
 import ChatBranchInterface from './ChatBranchInterface';
 
@@ -33,16 +34,20 @@ export default async function ChatBranchPage({
     redirect('/auth/signin');
   }
 
+  // Check if user has access to this session (owner or participant)
+  const permissions = await getSessionPermissions(resolvedParams.sessionId, session.user.email);
+  if (!permissions.canRead) {
+    redirect('/chat');
+  }
+
   // Fetch the chat session
-  const chatSession = await ChatSession.findOne({
-    _id: resolvedParams.sessionId,
-    userId: user._id,
-  }).lean() as unknown as {
+  const chatSession = await ChatSession.findById(resolvedParams.sessionId).lean() as unknown as {
     _id: { toString(): string };
     userId: { toString(): string };
     title: string;
     description?: string;
     status: string;
+    isShared?: boolean;
     lastActivity: Date;
     createdAt: Date;
     updatedAt: Date;
@@ -53,11 +58,15 @@ export default async function ChatBranchPage({
   }
 
   // Fetch the specific branch
-  const branch = await ChatBranch.findOne({
-    _id: resolvedParams.branchId,
-    sessionId: resolvedParams.sessionId,
-    userId: user._id,
-  }).lean() as unknown as {
+  // For shared sessions, allow access to all shared branches
+  // For personal sessions, only allow access to user's own branches
+  const branchQuery = chatSession.isShared
+    ? { _id: resolvedParams.branchId, sessionId: resolvedParams.sessionId, isShared: true }
+    : { _id: resolvedParams.branchId, sessionId: resolvedParams.sessionId, userId: user._id };
+
+  const branch = await ChatBranch.findOne(branchQuery)
+    .populate('createdBy', 'name email image')
+    .lean() as unknown as {
     _id: { toString(): string };
     userId: { toString(): string };
     sessionId: { toString(): string };
@@ -77,11 +86,14 @@ export default async function ChatBranchPage({
   }
 
   // Fetch branch messages from separate collection
+  // For shared branches, get all messages regardless of userId
   const branchMessages = await ChatMessage.find({
     parentId: resolvedParams.branchId,
-    parentType: 'chatBranch',
-    userId: user._id
-  }).sort({ order: 1 }).lean() as unknown as Array<{
+    parentType: 'chatBranch'
+  })
+    .populate('userId', 'name email image')
+    .sort({ order: 1 })
+    .lean() as unknown as Array<{
     _id: { toString(): string };
     role: string;
     content: string;
@@ -90,10 +102,13 @@ export default async function ChatBranchPage({
   }>;
 
   // Fetch all branches for this session (for navigation)
-  const allBranches = await ChatBranch.find({
-    sessionId: resolvedParams.sessionId,
-    userId: user._id,
-  })
+  // For shared sessions, get all shared branches; for personal, only user's branches
+  const allBranchesQuery = chatSession.isShared
+    ? { sessionId: resolvedParams.sessionId, isShared: true }
+    : { sessionId: resolvedParams.sessionId, userId: user._id };
+
+  const allBranches = await ChatBranch.find(allBranchesQuery)
+    .populate('createdBy', 'name email image')
     .sort({ createdAt: -1 })
     .lean() as unknown as Array<{
       _id: { toString(): string };
@@ -114,9 +129,11 @@ export default async function ChatBranchPage({
     allBranches.map(async (b) => {
       const bMessages = await ChatMessage.find({
         parentId: b._id.toString(),
-        parentType: 'chatBranch',
-        userId: user._id
-      }).sort({ order: 1 }).lean() as unknown as Array<{
+        parentType: 'chatBranch'
+      })
+        .populate('userId', 'name email image')
+        .sort({ order: 1 })
+        .lean() as unknown as Array<{
         _id: { toString(): string };
         role: string;
         content: string;
