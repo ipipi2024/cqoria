@@ -245,11 +245,8 @@ export default function SessionChat({
           {/* Responsive Messages Container */}
           <div className="flex-1 overflow-auto">
             <div className="max-w-4xl mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6 lg:py-8">
-              {/* Session Header with Settings Icon */}
-              <div className="mb-4 flex items-center justify-between">
-                <h1 className="text-xl sm:text-2xl font-semibold text-gray-900 dark:text-gray-100">
-                  {sessionTitle}
-                </h1>
+              {/* Settings Icon */}
+              <div className="mb-4 flex items-center justify-end">
                 <button
                   onClick={() => router.push(`/chat/${sessionId}/settings`)}
                   className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-200"
@@ -258,24 +255,6 @@ export default function SessionChat({
                   <Settings className="w-5 h-5 text-gray-600 dark:text-gray-400" />
                 </button>
               </div>
-
-              {/* Connection Status for Shared Sessions */}
-              {isShared && (
-                <div className="mb-4 flex items-center justify-center">
-                  <div className={`flex items-center space-x-2 px-3 py-1 rounded-full text-xs ${
-                    isConnected
-                      ? 'bg-green-100 text-green-800 border border-green-200'
-                      : 'bg-red-100 text-red-800 border border-red-200'
-                  }`}>
-                    <div className={`w-2 h-2 rounded-full ${
-                      isConnected ? 'bg-green-500' : 'bg-red-500'
-                    }`} />
-                    <span>
-                      {isConnected ? 'Connected - Real-time updates active' : 'Disconnected - Please refresh'}
-                    </span>
-                  </div>
-                </div>
-              )}
 
               {/* Queue Status */}
               <QueueStatus
