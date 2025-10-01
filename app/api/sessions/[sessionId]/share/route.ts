@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/auth';
 import { ChatSession } from '@/models/ChatSession';
 import { ChatParticipant } from '@/models/ChatParticipant';
+import { ChatBranch } from '@/models/ChatBranch';
 import { User } from '@/models/User';
 import { getSessionPermissions } from '@/lib/auth/session-permissions';
 import dbConnect from '@/lib/db/mongoose';
@@ -51,6 +52,15 @@ export async function POST(
       };
     }
     await chatSession.save();
+
+    // CASCADE UPDATE: Make all existing branches in this session shared
+    // This ensures branches created before sharing become accessible to all participants
+    const branchUpdateResult = await ChatBranch.updateMany(
+      { sessionId: chatSession._id },
+      { $set: { isShared: true } }
+    );
+
+    console.log(`Cascaded sharing to ${branchUpdateResult.modifiedCount} branches in session ${chatSession._id}`);
 
     // Create participant record for the owner
     const ownerParticipant = new ChatParticipant({

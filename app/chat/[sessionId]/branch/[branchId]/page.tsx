@@ -58,7 +58,8 @@ export default async function ChatBranchPage({
   }
 
   // Fetch the specific branch
-  // For shared sessions, allow access to all shared branches
+  // For shared sessions, allow access to shared branches (isShared: true)
+  // Branches are automatically set to isShared: true when session is shared
   // For personal sessions, only allow access to user's own branches
   const branchQuery = chatSession.isShared
     ? { _id: resolvedParams.branchId, sessionId: resolvedParams.sessionId, isShared: true }
@@ -102,7 +103,8 @@ export default async function ChatBranchPage({
   }>;
 
   // Fetch all branches for this session (for navigation)
-  // For shared sessions, get all shared branches; for personal, only user's branches
+  // For shared sessions, get all shared branches (isShared: true)
+  // For personal sessions, get only user's branches
   const allBranchesQuery = chatSession.isShared
     ? { sessionId: resolvedParams.sessionId, isShared: true }
     : { sessionId: resolvedParams.sessionId, userId: user._id };
