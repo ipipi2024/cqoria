@@ -121,7 +121,7 @@ export default function ShareSessionModal({
           </BodyText>
 
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg mb-4">
+            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-200 p-3 rounded-lg mb-4">
               <BodyText>{error}</BodyText>
             </div>
           )}
@@ -129,10 +129,10 @@ export default function ShareSessionModal({
           {!isShared ? (
             /* Enable Sharing */
             <div className="space-y-4">
-              <div className="bg-blue-50 border border-blue-200 p-4 rounded-lg">
+              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 p-4 rounded-lg">
                 <div className="flex items-center mb-2">
-                  <Users className="w-4 h-4 text-blue-600 mr-2" />
-                  <BodyText className="font-medium text-blue-900">
+                  <Users className="w-4 h-4 text-blue-600 dark:text-blue-400 mr-2" />
+                  <BodyText className="font-medium text-blue-900 dark:text-blue-100">
                     Enable Collaborative Chat
                   </BodyText>
                 </div>
@@ -158,7 +158,7 @@ export default function ShareSessionModal({
                           onChange={(e) =>
                             setSettings({ ...settings, allowInvites: e.target.checked })
                           }
-                          className="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                          className="rounded border-gray-300 dark:border-gray-600 dark:bg-gray-700 text-primary-600 dark:checked:bg-primary-500 dark:checked:border-primary-500 focus:ring-primary-500 dark:focus:ring-offset-gray-800"
                         />
                         <Caption>Allow participants to send invites</Caption>
                       </label>
@@ -170,7 +170,7 @@ export default function ShareSessionModal({
                           onChange={(e) =>
                             setSettings({ ...settings, maxParticipants: Number(e.target.value) })
                           }
-                          className="block w-32 px-3 py-1 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+                          className="block w-32 px-3 py-1 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
                         >
                           {[2, 5, 10, 15, 20, 25, 30, 50].map((num) => (
                             <option key={num} value={num}>
@@ -196,7 +196,7 @@ export default function ShareSessionModal({
                                   },
                                 })
                               }
-                              className="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                              className="rounded border-gray-300 dark:border-gray-600 dark:bg-gray-700 text-primary-600 dark:checked:bg-primary-500 dark:checked:border-primary-500 focus:ring-primary-500 dark:focus:ring-offset-gray-800"
                             />
                             <Caption>Can invite others</Caption>
                           </label>
@@ -213,7 +213,7 @@ export default function ShareSessionModal({
                                   },
                                 })
                               }
-                              className="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                              className="rounded border-gray-300 dark:border-gray-600 dark:bg-gray-700 text-primary-600 dark:checked:bg-primary-500 dark:checked:border-primary-500 focus:ring-primary-500 dark:focus:ring-offset-gray-800"
                             />
                             <Caption>Can modify session settings</Caption>
                           </label>
@@ -234,8 +234,8 @@ export default function ShareSessionModal({
               )}
 
               {!canModify && (
-                <div className="bg-yellow-50 border border-yellow-200 p-3 rounded-lg">
-                  <Caption className="text-yellow-800">
+                <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 p-3 rounded-lg">
+                  <Caption className="text-yellow-800 dark:text-yellow-200">
                     Only the session owner can enable sharing.
                   </Caption>
                 </div>
@@ -244,10 +244,10 @@ export default function ShareSessionModal({
           ) : (
             /* Manage Sharing */
             <div className="space-y-4">
-              <div className="bg-green-50 border border-green-200 p-4 rounded-lg">
+              <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 p-4 rounded-lg">
                 <div className="flex items-center mb-2">
-                  <Users className="w-4 h-4 text-green-600 mr-2" />
-                  <BodyText className="font-medium text-green-900">
+                  <Users className="w-4 h-4 text-green-600 dark:text-green-400 mr-2" />
+                  <BodyText className="font-medium text-green-900 dark:text-green-100">
                     Sharing Enabled
                   </BodyText>
                 </div>
@@ -291,7 +291,7 @@ export default function ShareSessionModal({
                           onChange={(e) =>
                             setSettings({ ...settings, allowInvites: e.target.checked })
                           }
-                          className="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                          className="rounded border-gray-300 dark:border-gray-600 dark:bg-gray-700 text-primary-600 dark:checked:bg-primary-500 dark:checked:border-primary-500 focus:ring-primary-500 dark:focus:ring-offset-gray-800"
                         />
                         <Caption>Allow participants to send invites</Caption>
                       </label>
@@ -303,7 +303,7 @@ export default function ShareSessionModal({
                           onChange={(e) =>
                             setSettings({ ...settings, maxParticipants: Number(e.target.value) })
                           }
-                          className="block w-32 px-3 py-1 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+                          className="block w-32 px-3 py-1 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
                         >
                           {[2, 5, 10, 15, 20, 25, 30, 50].map((num) => (
                             <option key={num} value={num}>

@@ -97,26 +97,26 @@ export default function ParticipantsModal({
   const getRoleIcon = (role: string) => {
     switch (role) {
       case 'owner':
-        return <Crown className="w-4 h-4 text-yellow-600" />;
+        return <Crown className="w-4 h-4 text-yellow-600 dark:text-yellow-400" />;
       case 'admin':
-        return <Shield className="w-4 h-4 text-blue-600" />;
+        return <Shield className="w-4 h-4 text-blue-600 dark:text-blue-400" />;
       case 'member':
-        return <User className="w-4 h-4 text-gray-600" />;
+        return <User className="w-4 h-4 text-gray-600 dark:text-gray-400" />;
       default:
-        return <User className="w-4 h-4 text-gray-600" />;
+        return <User className="w-4 h-4 text-gray-600 dark:text-gray-400" />;
     }
   };
 
   const getRoleColor = (role: string) => {
     switch (role) {
       case 'owner':
-        return 'bg-yellow-100 text-yellow-800';
+        return 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200';
       case 'admin':
-        return 'bg-blue-100 text-blue-800';
+        return 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200';
       case 'member':
-        return 'bg-gray-100 text-gray-800';
+        return 'bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200';
       default:
-        return 'bg-gray-100 text-gray-800';
+        return 'bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200';
     }
   };
 
@@ -140,7 +140,7 @@ export default function ParticipantsModal({
           </BodyText>
 
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg mb-4">
+            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-200 p-3 rounded-lg mb-4">
               <BodyText>{error}</BodyText>
             </div>
           )}
@@ -152,7 +152,7 @@ export default function ParticipantsModal({
             </div>
           ) : participants.length === 0 ? (
             <div className="text-center py-8">
-              <Users className="w-12 h-12 text-gray-300 mx-auto mb-2" />
+              <Users className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-2" />
               <BodyText color="secondary">No participants found</BodyText>
             </div>
           ) : (
@@ -168,7 +168,7 @@ export default function ParticipantsModal({
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-3">
                         {/* Avatar */}
-                        <div className="w-10 h-10 bg-primary-100 rounded-full flex items-center justify-center">
+                        <div className="w-10 h-10 bg-primary-100 dark:bg-primary-900/30 rounded-full flex items-center justify-center">
                           {participant.user.image ? (
                             <img
                               src={participant.user.image}
@@ -211,17 +211,17 @@ export default function ParticipantsModal({
                           {participant.role !== 'owner' && (
                             <div className="mt-2 flex flex-wrap gap-1">
                               {participant.permissions.canInviteOthers && (
-                                <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">
+                                <span className="text-xs bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-200 px-2 py-1 rounded">
                                   Can invite
                                 </span>
                               )}
                               {participant.permissions.canModifySession && (
-                                <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">
+                                <span className="text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-200 px-2 py-1 rounded">
                                   Can modify
                                 </span>
                               )}
                               {participant.permissions.canRemoveParticipants && (
-                                <span className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded">
+                                <span className="text-xs bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-200 px-2 py-1 rounded">
                                   Can remove others
                                 </span>
                               )}
@@ -239,7 +239,7 @@ export default function ParticipantsModal({
                               value={participant.role}
                               onChange={(e) => handleUpdateRole(participant.id, e.target.value as 'admin' | 'member')}
                               disabled={actionLoading === participant.id}
-                              className="text-xs border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-primary-500"
+                              className="text-xs border border-gray-300 dark:border-gray-600 rounded px-2 py-1 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-1 focus:ring-primary-500"
                             >
                               <option value="member">Member</option>
                               <option value="admin">Admin</option>
@@ -282,8 +282,8 @@ export default function ParticipantsModal({
           )}
 
           {/* Footer */}
-          <div className="mt-6 pt-4 border-t border-gray-200 flex justify-between">
-            <div className="text-sm text-gray-500">
+          <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700 flex justify-between">
+            <div className="text-sm text-gray-500 dark:text-gray-400">
               {participants.length} participant{participants.length !== 1 ? 's' : ''}
             </div>
             <Button variant="outline" onClick={onClose}>
