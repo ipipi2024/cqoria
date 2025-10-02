@@ -188,23 +188,10 @@ export default function ChatLibrary() {
         </div>
 
         {/* Chat Library Header */}
-        <div className="flex items-center justify-between mb-component">
-          <div>
-            <H1>
-              {showOnlyShared ? 'Shared Chat Sessions' : 'Chat Sessions'}
-            </H1>
-          </div>
-
-          <div className="flex items-center space-x-3">
-            {showOnlyShared && (
-              <Link href="/chat/sessions">
-                <Button variant="outline">
-                  <MessageCircle className="w-4 h-4 mr-2" />
-                  All Sessions
-                </Button>
-              </Link>
-            )}
-          </div>
+        <div className="mb-component">
+          <H1>
+            {showOnlyShared ? 'Shared Chat Sessions' : 'Chat Sessions'}
+          </H1>
         </div>
 
         {/* Search and Filter Bar */}
