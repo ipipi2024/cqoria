@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { Plus, Search, MessageCircle, RefreshCw, Users, Crown, User } from 'lucide-react';
+import { Plus, Search, MessageCircle, RefreshCw, Users, Crown, User, ArrowLeft } from 'lucide-react';
 import { useSession, signOut } from 'next-auth/react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -176,78 +176,23 @@ export default function ChatLibrary() {
 
   return (
     <div className="min-h-screen bg-learning-cream dark:bg-gray-900 transition-colors duration-300">
-      {/* Header */}
-      <header className="bg-learning-cream/95 dark:bg-gray-800/95 backdrop-blur-sm shadow-learning border-b border-gray-200 dark:border-gray-700 transition-colors duration-300">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16 items-center">
-            <div>
-              <Link href="/" className="text-xl font-bold text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors">
-                CQORIA
-              </Link>
-            </div>
-
-            <nav className="flex items-center space-x-4">
-              <Link
-                href="/books"
-                className="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
-              >
-                Books
-              </Link>
-              <Link
-                href="/chat"
-                className="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
-              >
-                New Chat
-              </Link>
-              <Link
-                href="/chat/sessions"
-                className="text-sm text-primary-600 dark:text-primary-400 font-medium transition-colors"
-              >
-                Chat History
-              </Link>
-              {session && (
-                <div className="flex items-center space-x-4">
-                  <BodyText color="secondary" className="hidden sm:block">
-                    {session.user?.email}
-                  </BodyText>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => signOut({ callbackUrl: '/' })}
-                    className="border-red-300 dark:border-red-600 text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 hover:border-red-400 dark:hover:border-red-500"
-                  >
-                    Sign Out
-                  </Button>
-                </div>
-              )}
-            </nav>
-          </div>
-        </div>
-      </header>
-
       <div className="max-w-7xl mx-auto px-4 py-component">
+        {/* Back Button */}
+        <div className="mb-4">
+          <Link href="/chat">
+            <Button variant="ghost" size="sm" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100">
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back to Chat
+            </Button>
+          </Link>
+        </div>
+
         {/* Chat Library Header */}
         <div className="flex items-center justify-between mb-component">
           <div>
-            <H1 className="flex items-center">
-              {showOnlyShared ? (
-                <>
-                  <Users className="w-7 h-7 mr-2 text-blue-500 dark:text-blue-400" />
-                  Shared Chat Sessions
-                </>
-              ) : (
-                <>
-                  <MessageCircle className="w-7 h-7 mr-2 text-primary-500 dark:text-primary-400" />
-                  Chat Sessions
-                </>
-              )}
+            <H1>
+              {showOnlyShared ? 'Shared Chat Sessions' : 'Chat Sessions'}
             </H1>
-            <Caption color="secondary" className="mt-1">
-              {showOnlyShared
-                ? `${filteredSessions.length} shared ${filteredSessions.length === 1 ? 'session' : 'sessions'}`
-                : `${pagination.total} ${pagination.total === 1 ? 'session' : 'sessions'} in your collection`
-              }
-            </Caption>
           </div>
 
           <div className="flex items-center space-x-3">
@@ -259,12 +204,6 @@ export default function ChatLibrary() {
                 </Button>
               </Link>
             )}
-            <Link href="/chat">
-              <Button>
-                <Plus className="w-4 h-4 mr-2" />
-                New Chat
-              </Button>
-            </Link>
           </div>
         </div>
 
