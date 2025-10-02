@@ -9,7 +9,7 @@ const cardVariants = cva(
     variants: {
       variant: {
         default: "border-gray-100 dark:border-gray-700 shadow-learning hover:shadow-branch",
-        learning: "border-gray-100 dark:border-gray-700 shadow-learning hover:shadow-branch bg-white dark:bg-gray-800",
+        learning: "border-gray-100 dark:border-gray-700 shadow-learning hover:shadow-branch bg-learning-cream/30 dark:bg-gray-800",
         branch: "border-primary-200 dark:border-primary-700 shadow-branch bg-learning-sage-light/50 dark:bg-gray-700/50",
         highlight: "border-highlight-amber dark:border-yellow-600 bg-highlight-amber-light dark:bg-yellow-900/20",
         reading: "border-gray-100 dark:border-gray-700 shadow-learning bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm",
