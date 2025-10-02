@@ -175,13 +175,13 @@ export default function ChatLibrary() {
   }
 
   return (
-    <div className="min-h-screen bg-learning-cream">
+    <div className="min-h-screen bg-learning-cream dark:bg-gray-900 transition-colors duration-300">
       {/* Header */}
-      <header className="bg-learning-cream/95 backdrop-blur-sm shadow-learning border-b border-gray-200">
+      <header className="bg-learning-cream/95 dark:bg-gray-800/95 backdrop-blur-sm shadow-learning border-b border-gray-200 dark:border-gray-700 transition-colors duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16 items-center">
             <div>
-              <Link href="/" className="text-xl font-bold text-primary-600 hover:text-primary-700 transition-colors">
+              <Link href="/" className="text-xl font-bold text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors">
                 CQORIA
               </Link>
             </div>
@@ -189,19 +189,19 @@ export default function ChatLibrary() {
             <nav className="flex items-center space-x-4">
               <Link
                 href="/books"
-                className="text-sm text-gray-600 hover:text-gray-900 transition-colors"
+                className="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
               >
                 Books
               </Link>
               <Link
                 href="/chat"
-                className="text-sm text-gray-600 hover:text-gray-900 transition-colors"
+                className="text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
               >
                 New Chat
               </Link>
               <Link
                 href="/chat/sessions"
-                className="text-sm text-primary-600 font-medium transition-colors"
+                className="text-sm text-primary-600 dark:text-primary-400 font-medium transition-colors"
               >
                 Chat History
               </Link>
@@ -214,7 +214,7 @@ export default function ChatLibrary() {
                     variant="outline"
                     size="sm"
                     onClick={() => signOut({ callbackUrl: '/' })}
-                    className="border-red-300 text-red-700 hover:bg-red-50 hover:border-red-400"
+                    className="border-red-300 dark:border-red-600 text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 hover:border-red-400 dark:hover:border-red-500"
                   >
                     Sign Out
                   </Button>
@@ -232,12 +232,12 @@ export default function ChatLibrary() {
             <H1 className="flex items-center">
               {showOnlyShared ? (
                 <>
-                  <Users className="w-7 h-7 mr-2 text-blue-500" />
+                  <Users className="w-7 h-7 mr-2 text-blue-500 dark:text-blue-400" />
                   Shared Chat Sessions
                 </>
               ) : (
                 <>
-                  <MessageCircle className="w-7 h-7 mr-2 text-primary-500" />
+                  <MessageCircle className="w-7 h-7 mr-2 text-primary-500 dark:text-primary-400" />
                   Chat Sessions
                 </>
               )}
@@ -272,13 +272,13 @@ export default function ChatLibrary() {
         {sessions.length > 0 && (
           <div className="flex flex-col sm:flex-row gap-4 mb-component">
             <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted" />
+              <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted dark:text-gray-400" />
               <input
                 type="text"
                 placeholder="Search sessions by title or description..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-learning focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all duration-200"
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-learning focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 focus:border-primary-500 dark:focus:border-primary-400 transition-all duration-200 placeholder:text-gray-500 dark:placeholder:text-gray-400"
               />
             </div>
 
@@ -287,7 +287,7 @@ export default function ChatLibrary() {
                 type="checkbox"
                 checked={includeShared}
                 onChange={(e) => setIncludeShared(e.target.checked)}
-                className="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                className="rounded border-gray-300 dark:border-gray-600 text-primary-600 dark:text-primary-400 focus:ring-primary-500 dark:focus:ring-primary-400 dark:bg-gray-700"
               />
               <Caption>Include shared sessions</Caption>
             </label>
@@ -296,13 +296,13 @@ export default function ChatLibrary() {
 
         {/* Error Message */}
         {error && (
-          <Card variant="learning" className="bg-red-50 border-red-200 text-red-700 mb-component">
-            <BodyText>{error}</BodyText>
+          <Card variant="learning" className="bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 mb-component">
+            <BodyText className="text-red-700 dark:text-red-300">{error}</BodyText>
             <Button
               variant="ghost"
               size="sm"
               onClick={() => fetchSessions()}
-              className="mt-2 text-red-600 hover:text-red-700"
+              className="mt-2 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300"
             >
               Try again
             </Button>
@@ -314,7 +314,7 @@ export default function ChatLibrary() {
           <div className="text-center py-section">
             {showOnlyShared ? (
               <>
-                <Users className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                <Users className="w-16 h-16 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
                 <H3 className="mb-2">No shared chat sessions</H3>
                 <BodyText color="secondary" className="mb-4">
                   You haven&apos;t been invited to any shared chat sessions yet.
@@ -328,7 +328,7 @@ export default function ChatLibrary() {
               </>
             ) : (
               <>
-                <MessageCircle className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                <MessageCircle className="w-16 h-16 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
                 <H3 className="mb-2">No chat sessions yet</H3>
                 <BodyText color="secondary" className="mb-4">Start a conversation with AI to begin exploring ideas and getting answers.</BodyText>
                 <Link href="/chat">
@@ -345,7 +345,7 @@ export default function ChatLibrary() {
         {/* No Search Results */}
         {!loading && sessions.length > 0 && filteredSessions.length === 0 && searchQuery && (
           <div className="text-center py-component">
-            <Search className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+            <Search className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-3" />
             <H3 className="mb-2">No sessions found</H3>
             <BodyText color="secondary">
               No sessions match &quot;{searchQuery}&quot;. Try a different search term.
@@ -363,9 +363,9 @@ export default function ChatLibrary() {
                     <H3 className="flex-1 truncate pr-2">{session.title}</H3>
                     <div className="flex items-center space-x-1 flex-shrink-0">
                       {session.isShared && (
-                        <Users className="w-4 h-4 text-blue-500" />
+                        <Users className="w-4 h-4 text-blue-500 dark:text-blue-400" />
                       )}
-                      <MessageCircle className="w-5 h-5 text-primary-500" />
+                      <MessageCircle className="w-5 h-5 text-primary-500 dark:text-primary-400" />
                     </div>
                   </div>
                   {session.description && (
@@ -379,27 +379,27 @@ export default function ChatLibrary() {
                     <div className="mb-2 flex items-center space-x-2">
                       <div className="flex items-center space-x-1">
                         {session.isOwner ? (
-                          <Crown className="w-3 h-3 text-yellow-600" />
+                          <Crown className="w-3 h-3 text-yellow-600 dark:text-yellow-500" />
                         ) : (
-                          <User className="w-3 h-3 text-blue-600" />
+                          <User className="w-3 h-3 text-blue-600 dark:text-blue-400" />
                         )}
-                        <Caption className="text-blue-700">
+                        <Caption className="text-blue-700 dark:text-blue-400">
                           {session.isOwner ? 'Shared by you' : 'Shared session'}
                         </Caption>
                       </div>
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between text-xs text-gray-500">
+                  <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
                     <span>Last activity: {new Date(session.lastActivity).toLocaleDateString()}</span>
                     <div className="flex items-center space-x-2">
                       {session.isShared && (
-                        <span className="px-2 py-1 rounded-full bg-blue-100 text-blue-800">
+                        <span className="px-2 py-1 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300">
                           Shared
                         </span>
                       )}
                       <span className={`px-2 py-1 rounded-full ${
-                        session.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
+                        session.status === 'active' ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300' : 'bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-300'
                       }`}>
                         {session.status}
                       </span>
