@@ -246,7 +246,7 @@ export default function SessionChat({
           <div className="flex-1 overflow-auto">
             <div className="max-w-4xl mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6 lg:py-8">
               {/* Action Icons */}
-              <div className="mb-4 flex items-center justify-end gap-2">
+              <div className="mb-8 flex items-center justify-end gap-2">
                 <button
                   onClick={() => router.push('/chat')}
                   className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-200"
