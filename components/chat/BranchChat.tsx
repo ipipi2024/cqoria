@@ -34,6 +34,8 @@ export default function BranchChat({
   const [streamingMessage, setStreamingMessage] = useState<ChatMessage | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const lastUserMessageRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     scrollToBottom();
@@ -44,7 +46,30 @@ export default function BranchChat({
   }, [initialMessages]);
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (!messagesContainerRef.current || !lastUserMessageRef.current) {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+
+    const container = messagesContainerRef.current;
+    const userMessage = lastUserMessageRef.current;
+    const containerRect = container.getBoundingClientRect();
+    const userMessageRect = userMessage.getBoundingClientRect();
+
+    // Get the top boundary of the visible area (accounting for any fixed headers)
+    const viewportTop = containerRect.top;
+
+    // Check if the user message would be pushed above the viewport top if we scroll to bottom
+    const userMessageTop = userMessageRect.top;
+
+    // If user message is already above viewport or would be pushed above, scroll to keep it visible
+    if (userMessageTop <= viewportTop) {
+      // Scroll to position where user message is at the top
+      userMessage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      // Normal scroll to bottom
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
   const handleSend = async () => {
@@ -149,19 +174,29 @@ export default function BranchChat({
       <div className="flex flex-col h-full bg-learning-cream dark:bg-gray-900 transition-colors duration-300">
 
         {/* Responsive Messages Container */}
-        <div className="flex-1 overflow-auto">
+        <div className="flex-1 overflow-auto" ref={messagesContainerRef}>
           <div className="max-w-4xl mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6 lg:py-8">
             <div className="space-y-4 sm:space-y-6 lg:space-y-8">
-              {messages.map((message, index) => (
-                <ChatMessageComponent
-                  key={index}
-                  message={message}
-                  index={index}
-                  onCreateSubBranch={handleCreateSubBranchWithLoading}
-                  onSaveMessage={handleSaveMessage}
-                  isCreatingBranch={isCreatingBranch}
-                />
-              ))}
+              {messages.map((message, index) => {
+                const isLastUserMessage = message.role === 'user' &&
+                  index === messages.length - 1 ||
+                  (index === messages.length - 2 && messages[messages.length - 1]?.role === 'assistant');
+
+                return (
+                  <div
+                    key={index}
+                    ref={isLastUserMessage ? lastUserMessageRef : null}
+                  >
+                    <ChatMessageComponent
+                      message={message}
+                      index={index}
+                      onCreateSubBranch={handleCreateSubBranchWithLoading}
+                      onSaveMessage={handleSaveMessage}
+                      isCreatingBranch={isCreatingBranch}
+                    />
+                  </div>
+                );
+              })}
 
               {/* Streaming Message */}
               {streamingMessage && (
