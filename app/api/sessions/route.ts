@@ -6,7 +6,7 @@ import { ChatParticipant } from '@/models/ChatParticipant';
 import ChatMessage from '@/models/ChatMessage';
 import { User } from '@/models/User';
 import dbConnect from '@/lib/db/mongoose';
-import { chatWithLLM } from '@/lib/llm/groq-client';
+import { chatWithLLM, chatWithLLMStream } from '@/lib/llm/groq-client';
 
 export async function GET(req: NextRequest) {
   try {
@@ -135,7 +135,7 @@ export async function POST(req: NextRequest) {
 
     const { title, description, initialPrompt } = body;
 
-    // If initialPrompt is provided, create session with initial chat history
+    // If initialPrompt is provided, create session with streaming response
     if (initialPrompt) {
       // Create context for the LLM
       const systemContent = `You are a helpful AI assistant. Please provide helpful, accurate information related to the user's prompt.`;
@@ -151,10 +151,7 @@ export async function POST(req: NextRequest) {
         }
       ];
 
-      // Generate initial LLM response
-      const llmResponse = await chatWithLLM(contextMessages);
-
-      // Create new chat session first (without chat history)
+      // Create new chat session first
       const newSession = new ChatSession({
         userId: user._id,
         title: title || initialPrompt.slice(0, 50) + (initialPrompt.length > 50 ? '...' : ''),
@@ -167,7 +164,7 @@ export async function POST(req: NextRequest) {
 
       const savedSession = await newSession.save();
 
-      // Create initial messages in separate collection
+      // Create user message first
       const userMessage = new ChatMessage({
         parentId: savedSession._id,
         parentType: 'session',
@@ -179,54 +176,77 @@ export async function POST(req: NextRequest) {
         userId: user._id
       });
 
-      const assistantMessage = new ChatMessage({
-        parentId: savedSession._id,
-        parentType: 'session',
-        role: 'assistant',
-        content: llmResponse,
-        timestamp: new Date(),
-        saved: false,
-        order: 2,
-        userId: user._id
-      });
+      await userMessage.save();
 
-      // Save both messages
-      await Promise.all([
-        userMessage.save(),
-        assistantMessage.save()
-      ]);
+      // Create a streaming response
+      const encoder = new TextEncoder();
 
-      // Get the created messages for response
-      const createdMessages = await ChatMessage.find({
-        parentId: savedSession._id,
-        parentType: 'session',
-        userId: user._id
-      }).sort({ order: 1 });
+      const stream = new ReadableStream({
+        async start(controller) {
+          try {
+            let fullResponse = '';
 
-      return NextResponse.json({
-        success: true,
-        data: {
-          sessionId: savedSession._id.toString(),
-          session: {
-            id: savedSession._id.toString(),
-            userId: savedSession.userId.toString(),
-            title: savedSession.title,
-            description: savedSession.description,
-            status: savedSession.status,
-            lastActivity: savedSession.lastActivity.toISOString(),
-            messageCount: savedSession.messageCount,
-            lastMessageAt: savedSession.lastMessageAt?.toISOString(),
-            createdAt: savedSession.createdAt.toISOString(),
-            updatedAt: savedSession.updatedAt.toISOString(),
-            chatHistory: createdMessages.map(msg => ({
-              _id: msg._id.toString(),
-              role: msg.role,
-              content: msg.content,
-              timestamp: msg.timestamp,
-              saved: msg.saved
-            })),
+            // Send session ID first
+            const sessionData = JSON.stringify({
+              sessionId: savedSession._id.toString(),
+              content: '',
+              done: false
+            });
+            controller.enqueue(encoder.encode(`data: ${sessionData}\n\n`));
+
+            // Stream the LLM response
+            for await (const chunk of chatWithLLMStream(contextMessages)) {
+              fullResponse += chunk;
+
+              const data = JSON.stringify({
+                sessionId: savedSession._id.toString(),
+                content: chunk,
+                done: false
+              });
+              controller.enqueue(encoder.encode(`data: ${data}\n\n`));
+            }
+
+            // Save the assistant message with full response
+            const assistantMessage = new ChatMessage({
+              parentId: savedSession._id,
+              parentType: 'session',
+              role: 'assistant',
+              content: fullResponse,
+              timestamp: new Date(),
+              saved: false,
+              order: 2,
+              userId: user._id
+            });
+
+            await assistantMessage.save();
+
+            // Send completion signal
+            const doneData = JSON.stringify({
+              sessionId: savedSession._id.toString(),
+              content: '',
+              done: true
+            });
+            controller.enqueue(encoder.encode(`data: ${doneData}\n\n`));
+
+          } catch (error) {
+            console.error('Error in chat stream:', error);
+            const errorData = JSON.stringify({
+              error: 'Failed to generate response',
+              done: true
+            });
+            controller.enqueue(encoder.encode(`data: ${errorData}\n\n`));
+          } finally {
+            controller.close();
           }
         }
+      });
+
+      return new Response(stream, {
+        headers: {
+          'Content-Type': 'text/event-stream',
+          'Cache-Control': 'no-cache',
+          'Connection': 'keep-alive',
+        },
       });
     } else {
       // Create empty session only (no initial messages)

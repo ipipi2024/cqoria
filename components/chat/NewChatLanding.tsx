@@ -52,11 +52,51 @@ export default function NewChatLanding({ user }: NewChatLandingProps) {
         throw new Error(errorData.error || 'Failed to create chat session');
       }
 
-      const data = await response.json();
+      // Check if response is streaming (Server-Sent Events)
+      const contentType = response.headers.get('content-type');
+      if (contentType?.includes('text/event-stream')) {
+        // Handle streaming response
+        const reader = response.body?.getReader();
+        const decoder = new TextDecoder();
+        let sessionId = '';
 
-      if (data.success) {
-        // Navigate to the new session's main chat
-        router.push(`/chat/${data.data.sessionId}`);
+        if (reader) {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            const chunk = decoder.decode(value);
+            const lines = chunk.split('\n');
+
+            for (const line of lines) {
+              if (line.startsWith('data: ')) {
+                try {
+                  const data = JSON.parse(line.slice(6));
+
+                  if (data.sessionId && !sessionId) {
+                    sessionId = data.sessionId;
+                  }
+
+                  if (data.done) {
+                    // Stream complete, navigate to the session
+                    if (sessionId) {
+                      router.push(`/chat/${sessionId}`);
+                    }
+                    return;
+                  }
+                } catch (e) {
+                  console.error('Error parsing stream data:', e);
+                }
+              }
+            }
+          }
+        }
+      } else {
+        // Handle regular JSON response (fallback for empty sessions)
+        const data = await response.json();
+        if (data.success) {
+          router.push(`/chat/${data.data.sessionId}`);
+        }
       }
     } catch (error) {
       console.error('Error creating chat session:', error);
