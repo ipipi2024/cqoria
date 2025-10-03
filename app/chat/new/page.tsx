@@ -1,12 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { ChatMessage } from '@/types/branch';
 import ChatMessageComponent from '@/components/chat/ChatMessage';
 
-export default function NewChatPage() {
+function NewChatContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { data: session } = useSession();
@@ -15,6 +15,8 @@ export default function NewChatPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!searchParams) return;
+
     const prompt = searchParams.get('prompt');
 
     if (!prompt) {
@@ -175,5 +177,17 @@ export default function NewChatPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function NewChatPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-learning-cream dark:bg-gray-900 flex items-center justify-center">
+        <div className="text-gray-600 dark:text-gray-400">Loading...</div>
+      </div>
+    }>
+      <NewChatContent />
+    </Suspense>
   );
 }
