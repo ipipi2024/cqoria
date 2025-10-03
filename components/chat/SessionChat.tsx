@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { Send, Settings } from 'lucide-react';
+import { Send, Settings, SquarePen } from 'lucide-react';
 import { ChatMessage } from '@/types/branch';
 import ChatMessageComponent from './ChatMessage';
 import BranchCreationSkeleton from '@/components/ui/BranchCreationSkeleton';
@@ -245,8 +245,15 @@ export default function SessionChat({
           {/* Responsive Messages Container */}
           <div className="flex-1 overflow-auto">
             <div className="max-w-4xl mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6 lg:py-8">
-              {/* Settings Icon */}
-              <div className="mb-4 flex items-center justify-end">
+              {/* Action Icons */}
+              <div className="mb-4 flex items-center justify-end gap-2">
+                <button
+                  onClick={() => router.push('/chat')}
+                  className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-200"
+                  title="New Chat"
+                >
+                  <SquarePen className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+                </button>
                 <button
                   onClick={() => router.push(`/chat/${sessionId}/settings`)}
                   className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-200"
