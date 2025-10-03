@@ -89,71 +89,104 @@ export async function POST(
     // Get LLM response
     const llmResponse = await chatWithLLM(messages);
 
-    // Get the next order number for messages
-    const lastMessage = await ChatMessage.findOne({
-      parentId: resolvedParams.branchId,
-      parentType: 'chatBranch'
-    }).sort({ order: -1 });
+    // Create a streaming response
+    const encoder = new TextEncoder();
 
-    const nextOrder = (lastMessage?.order || 0) + 1;
+    const stream = new ReadableStream({
+      async start(controller) {
+        try {
+          // Simulate streaming by sending chunks
+          const chunks = llmResponse.split(' ');
+          let currentResponse = '';
 
-    // Create and save new messages to separate collection
-    const newUserMessage = new ChatMessage({
-      parentId: resolvedParams.branchId,
-      parentType: 'chatBranch',
-      role: 'user',
-      content: prompt,
-      timestamp: new Date(),
-      saved: false,
-      order: nextOrder,
-      userId: user._id
+          for (let i = 0; i < chunks.length; i++) {
+            currentResponse += (i > 0 ? ' ' : '') + chunks[i];
+
+            const data = JSON.stringify({
+              content: chunks[i] + (i < chunks.length - 1 ? ' ' : ''),
+              done: false
+            });
+
+            controller.enqueue(encoder.encode(`data: ${data}\n\n`));
+
+            // Small delay to simulate streaming
+            await new Promise(resolve => setTimeout(resolve, 50));
+          }
+
+          // Get the next order number for messages
+          const lastMessage = await ChatMessage.findOne({
+            parentId: resolvedParams.branchId,
+            parentType: 'chatBranch'
+          }).sort({ order: -1 });
+
+          const nextOrder = (lastMessage?.order || 0) + 1;
+
+          // Create and save new messages to separate collection
+          const newUserMessage = new ChatMessage({
+            parentId: resolvedParams.branchId,
+            parentType: 'chatBranch',
+            role: 'user',
+            content: prompt,
+            timestamp: new Date(),
+            saved: false,
+            order: nextOrder,
+            userId: user._id
+          });
+
+          const newAssistantMessage = new ChatMessage({
+            parentId: resolvedParams.branchId,
+            parentType: 'chatBranch',
+            role: 'assistant',
+            content: llmResponse,
+            timestamp: new Date(),
+            saved: false,
+            order: nextOrder + 1,
+            userId: user._id
+          });
+
+          // Save both messages
+          await Promise.all([
+            newUserMessage.save(),
+            newAssistantMessage.save()
+          ]);
+
+          // Update branch metadata
+          await ChatBranch.findByIdAndUpdate(resolvedParams.branchId, {
+            messageCount: (branch.messageCount || 0) + 2,
+            lastMessageAt: new Date()
+          });
+
+          // Update session's last activity
+          await ChatSession.findByIdAndUpdate(branch.sessionId, {
+            lastActivity: new Date()
+          });
+
+          // Send completion signal
+          const doneData = JSON.stringify({
+            content: '',
+            done: true
+          });
+          controller.enqueue(encoder.encode(`data: ${doneData}\n\n`));
+
+        } catch (error) {
+          console.error('Error in chat stream:', error);
+          const errorData = JSON.stringify({
+            error: 'Failed to generate response',
+            done: true
+          });
+          controller.enqueue(encoder.encode(`data: ${errorData}\n\n`));
+        } finally {
+          controller.close();
+        }
+      }
     });
 
-    const newAssistantMessage = new ChatMessage({
-      parentId: resolvedParams.branchId,
-      parentType: 'chatBranch',
-      role: 'assistant',
-      content: llmResponse,
-      timestamp: new Date(),
-      saved: false,
-      order: nextOrder + 1,
-      userId: user._id
-    });
-
-    // Save both messages
-    await Promise.all([
-      newUserMessage.save(),
-      newAssistantMessage.save()
-    ]);
-
-    // Update branch metadata
-    await ChatBranch.findByIdAndUpdate(resolvedParams.branchId, {
-      messageCount: (branch.messageCount || 0) + 2,
-      lastMessageAt: new Date()
-    });
-
-    // Update session's last activity
-    await ChatSession.findByIdAndUpdate(branch.sessionId, {
-      lastActivity: new Date()
-    });
-
-    // Get updated chat history for response
-    const updatedMessages = await ChatMessage.find({
-      parentId: resolvedParams.branchId,
-      parentType: 'chatBranch'
-    })
-      .populate('userId', 'name email image')
-      .sort({ order: 1 });
-
-    return NextResponse.json({
-      success: true,
-      response: llmResponse,
-      chatHistory: updatedMessages.map(msg => ({
-        role: msg.role,
-        content: msg.content,
-        timestamp: msg.timestamp,
-        saved: msg.saved
-      }))
+    return new Response(stream, {
+      headers: {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+        'Connection': 'keep-alive',
+      },
     });
 
   } catch (error) {
