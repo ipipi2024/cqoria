@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { signIn } from 'next-auth/react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -66,7 +67,21 @@ export default function SignUpPage() {
         return;
       }
 
-      router.push('/auth/signin?message=Account created successfully. Please sign in.');
+      // Automatically sign in the user after successful signup
+      const signInResult = await signIn('credentials', {
+        email: formData.email,
+        password: formData.password,
+        callbackUrl: '/chat',
+        redirect: false,
+      });
+
+      if (signInResult?.error) {
+        // If auto sign-in fails, redirect to signin page
+        router.push('/auth/signin?message=Account created successfully. Please sign in.');
+      } else if (signInResult?.ok) {
+        // Redirect to chat page on success
+        window.location.href = '/chat';
+      }
     } catch (error) {
       console.error('Signup error:', error);
       setError('An unexpected error occurred');

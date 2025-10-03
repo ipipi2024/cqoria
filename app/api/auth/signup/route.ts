@@ -43,7 +43,10 @@ export async function POST(request: NextRequest) {
     await user.save();
 
     return NextResponse.json(
-      { message: 'User created successfully' },
+      {
+        message: 'User created successfully',
+        email: email.toLowerCase()
+      },
       { status: 201 }
     );
   } catch (error) {
