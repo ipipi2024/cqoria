@@ -46,16 +46,22 @@ export default function InvitePage({ params }: InvitePageProps) {
         <Card variant="learning" className="w-full max-w-md">
           <div className="p-8 text-center">
             <Mail className="w-16 h-16 text-primary-500 dark:text-primary-400 mx-auto mb-4" />
-            <H3 className="mb-4">Sign In Required</H3>
+            <H3 className="mb-4">Create Account to Continue</H3>
             <BodyText color="secondary" className="mb-6">
-              You need to sign in to accept this chat invitation.
+              You need to create an account to accept this chat invitation.
             </BodyText>
-            <Link href={`/auth/signin?callbackUrl=${encodeURIComponent(`/invite/${token}`)}`}>
-              <Button className="w-full">
-                Sign In to Continue
+            <Link href={`/auth/signup?callbackUrl=${encodeURIComponent(`/invite/${token}`)}`}>
+              <Button className="w-full mb-4">
+                Sign Up to Continue
                 <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
             </Link>
+            <BodyText color="secondary" className="text-sm">
+              Already have an account?{' '}
+              <Link href={`/auth/signin?callbackUrl=${encodeURIComponent(`/invite/${token}`)}`} className="text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 font-medium">
+                Sign in
+              </Link>
+            </BodyText>
           </div>
         </Card>
       </div>
