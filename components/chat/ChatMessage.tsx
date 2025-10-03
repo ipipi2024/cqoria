@@ -138,7 +138,7 @@ export default function ChatMessageComponent({
           </div>
         )}
         {/* Responsive Message Content */}
-        <div className={`flex-1 max-w-[85%] sm:max-w-lg lg:max-w-3xl ${isUser ? 'flex flex-col items-end' : 'flex flex-col items-start'}`}>
+        <div className={`flex-1 max-w-[85%] sm:max-w-3xl ${isUser ? 'flex flex-col items-end' : 'flex flex-col items-start'}`}>
           {/* User name label - enhanced for shared sessions */}
           {isUser && getDisplayName() && (
             <div className={`mb-1 text-xs font-medium flex items-center space-x-1 ${

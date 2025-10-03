@@ -244,8 +244,8 @@ export default function SessionChat({
         <div className="flex flex-col h-screen bg-learning-cream dark:bg-gray-900 transition-colors duration-300">
           {/* Responsive Messages Container */}
           <div className="flex-1 overflow-auto">
-            <div className="max-w-4xl mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6 lg:py-8">
-              {/* Action Icons */}
+            {/* Action Icons - Full Width Container on Desktop */}
+            <div className="px-3 sm:px-4 lg:px-6 py-4 sm:py-6 lg:py-8 lg:pb-0">
               <div className="mb-8 flex items-center justify-end gap-2">
                 <button
                   onClick={() => router.push('/chat')}
@@ -262,7 +262,10 @@ export default function SessionChat({
                   <Settings className="w-5 h-5 text-gray-600 dark:text-gray-400" />
                 </button>
               </div>
+            </div>
 
+            {/* Messages Container - Centered on Desktop */}
+            <div className="max-w-4xl mx-auto px-3 sm:px-4 lg:px-6 lg:py-8">
               {/* Queue Status */}
               <QueueStatus
                 sessionId={sessionId}
