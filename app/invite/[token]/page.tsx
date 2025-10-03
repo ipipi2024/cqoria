@@ -34,7 +34,7 @@ export default function InvitePage({ params }: InvitePageProps) {
 
   if (status === 'loading') {
     return (
-      <div className="min-h-screen bg-learning-cream flex items-center justify-center">
+      <div className="min-h-screen bg-learning-cream dark:bg-gray-900 flex items-center justify-center">
         <BodyText>Loading...</BodyText>
       </div>
     );
@@ -42,10 +42,10 @@ export default function InvitePage({ params }: InvitePageProps) {
 
   if (!session) {
     return (
-      <div className="min-h-screen bg-learning-cream flex items-center justify-center p-4">
+      <div className="min-h-screen bg-learning-cream dark:bg-gray-900 flex items-center justify-center p-4">
         <Card variant="learning" className="w-full max-w-md">
           <div className="p-8 text-center">
-            <Mail className="w-16 h-16 text-primary-500 mx-auto mb-4" />
+            <Mail className="w-16 h-16 text-primary-500 dark:text-primary-400 mx-auto mb-4" />
             <H3 className="mb-4">Sign In Required</H3>
             <BodyText color="secondary" className="mb-6">
               You need to sign in to accept this chat invitation.
@@ -98,13 +98,13 @@ export default function InvitePage({ params }: InvitePageProps) {
 
   if (accepted && sessionData) {
     return (
-      <div className="min-h-screen bg-learning-cream flex items-center justify-center p-4">
+      <div className="min-h-screen bg-learning-cream dark:bg-gray-900 flex items-center justify-center p-4">
         <Card variant="learning" className="w-full max-w-md">
           <div className="p-8 text-center">
-            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Check className="w-8 h-8 text-green-600" />
+            <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Check className="w-8 h-8 text-green-600 dark:text-green-400" />
             </div>
-            <H3 className="mb-4 text-green-900">Invitation Accepted!</H3>
+            <H3 className="mb-4 text-green-900 dark:text-green-400">Invitation Accepted!</H3>
             <BodyText color="secondary" className="mb-6">
               Welcome to &quot;{(sessionData as {session?: {title?: string}})?.session?.title}&quot;. You&apos;ll be redirected to the chat session shortly.
             </BodyText>
@@ -122,11 +122,11 @@ export default function InvitePage({ params }: InvitePageProps) {
 
   if (declined) {
     return (
-      <div className="min-h-screen bg-learning-cream flex items-center justify-center p-4">
+      <div className="min-h-screen bg-learning-cream dark:bg-gray-900 flex items-center justify-center p-4">
         <Card variant="learning" className="w-full max-w-md">
           <div className="p-8 text-center">
-            <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <X className="w-8 h-8 text-gray-600" />
+            <div className="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
+              <X className="w-8 h-8 text-gray-600 dark:text-gray-400" />
             </div>
             <H3 className="mb-4">Invitation Declined</H3>
             <BodyText color="secondary" className="mb-6">
@@ -144,12 +144,12 @@ export default function InvitePage({ params }: InvitePageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-learning-cream">
+    <div className="min-h-screen bg-learning-cream dark:bg-gray-900">
       {/* Header */}
-      <header className="bg-learning-cream/95 backdrop-blur-sm shadow-learning border-b border-gray-200">
+      <header className="bg-learning-cream/95 dark:bg-gray-900/95 backdrop-blur-sm shadow-learning border-b border-gray-200 dark:border-gray-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16 items-center">
-            <Link href="/" className="text-xl font-bold text-primary-600 hover:text-primary-700">
+            <Link href="/" className="text-xl font-bold text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300">
               CQORIA
             </Link>
             <div className="flex items-center space-x-4">
@@ -167,8 +167,8 @@ export default function InvitePage({ params }: InvitePageProps) {
           <div className="p-8">
             {/* Header */}
             <div className="text-center mb-6">
-              <div className="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Mail className="w-8 h-8 text-primary-600" />
+              <div className="w-16 h-16 bg-primary-100 dark:bg-primary-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Mail className="w-8 h-8 text-primary-600 dark:text-primary-400" />
               </div>
               <H1 className="mb-2">Chat Invitation</H1>
               <BodyText color="secondary">
@@ -177,20 +177,20 @@ export default function InvitePage({ params }: InvitePageProps) {
             </div>
 
             {error && (
-              <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg mb-6">
+              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 p-4 rounded-lg mb-6">
                 <BodyText>{error}</BodyText>
               </div>
             )}
 
             {/* Invitation Details */}
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mb-6">
               <div className="flex items-center mb-3">
-                <User className="w-4 h-4 text-blue-600 mr-2" />
-                <BodyText className="font-medium text-blue-900">Invitation Details</BodyText>
+                <User className="w-4 h-4 text-blue-600 dark:text-blue-400 mr-2" />
+                <BodyText className="font-medium text-blue-900 dark:text-blue-400">Invitation Details</BodyText>
               </div>
 
               <div className="space-y-2 text-sm">
-                <div className="flex items-center text-gray-600">
+                <div className="flex items-center text-gray-600 dark:text-gray-400">
                   <Calendar className="w-3 h-3 mr-2" />
                   <span>Valid invitation token</span>
                 </div>
@@ -221,7 +221,7 @@ export default function InvitePage({ params }: InvitePageProps) {
                 variant="outline"
                 onClick={handleDeclineInvite}
                 disabled={loading}
-                className="w-full text-red-600 border-red-300 hover:bg-red-50"
+                className="w-full text-red-600 dark:text-red-400 border-red-300 dark:border-red-800 hover:bg-red-50 dark:hover:bg-red-900/20"
               >
                 <X className="w-4 h-4 mr-2" />
                 Decline Invitation
@@ -229,7 +229,7 @@ export default function InvitePage({ params }: InvitePageProps) {
             </div>
 
             {/* Footer */}
-            <div className="mt-6 pt-4 border-t border-gray-200 text-center">
+            <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700 text-center">
               <Caption color="secondary">
                 By accepting, you agree to participate in this shared chat session.
               </Caption>
