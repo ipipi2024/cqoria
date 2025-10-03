@@ -7,7 +7,7 @@ import { ChatSession } from '@/models/ChatSession';
 import { User } from '@/models/User';
 import { getSessionPermissions } from '@/lib/auth/session-permissions';
 import dbConnect from '@/lib/db/mongoose';
-import { chatWithLLM } from '@/lib/llm/groq-client';
+import { chatWithLLM, chatWithLLMStream } from '@/lib/llm/groq-client';
 
 interface BranchCreationData {
   prompt: string;
@@ -128,10 +128,7 @@ export async function POST(
       }
     ];
 
-    // Generate initial LLM response
-    const llmResponse = await chatWithLLM(contextMessages);
-
-    // Create the chat branch first (without chat history)
+    // Create the chat branch first
     // If session is shared, branch is also shared; otherwise personal
     const branch = new ChatBranch({
       userId: user._id,
@@ -148,7 +145,7 @@ export async function POST(
 
     const savedBranch = await branch.save();
 
-    // Create initial messages in separate collection
+    // Create user message first
     const userMessage = new ChatMessage({
       parentId: savedBranch._id,
       parentType: 'chatBranch',
@@ -160,57 +157,83 @@ export async function POST(
       userId: user._id
     });
 
-    const assistantMessage = new ChatMessage({
-      parentId: savedBranch._id,
-      parentType: 'chatBranch',
-      role: 'assistant',
-      content: llmResponse,
-      timestamp: new Date(),
-      saved: false,
-      order: 2,
-      userId: user._id
+    await userMessage.save();
+
+    // Create a streaming response
+    const encoder = new TextEncoder();
+
+    const stream = new ReadableStream({
+      async start(controller) {
+        try {
+          let fullResponse = '';
+
+          // Send branch ID first
+          const branchData = JSON.stringify({
+            branchId: savedBranch._id.toString(),
+            content: '',
+            done: false
+          });
+          controller.enqueue(encoder.encode(`data: ${branchData}\n\n`));
+
+          // Stream the LLM response
+          for await (const chunk of chatWithLLMStream(contextMessages)) {
+            fullResponse += chunk;
+
+            const data = JSON.stringify({
+              branchId: savedBranch._id.toString(),
+              content: chunk,
+              done: false
+            });
+            controller.enqueue(encoder.encode(`data: ${data}\n\n`));
+          }
+
+          // Save the assistant message with full response
+          const assistantMessage = new ChatMessage({
+            parentId: savedBranch._id,
+            parentType: 'chatBranch',
+            role: 'assistant',
+            content: fullResponse,
+            timestamp: new Date(),
+            saved: false,
+            order: 2,
+            userId: user._id
+          });
+
+          await assistantMessage.save();
+
+          // Update session's last activity
+          await ChatSession.findByIdAndUpdate(resolvedParams.sessionId, {
+            lastActivity: new Date()
+          });
+
+          // Send completion signal
+          const doneData = JSON.stringify({
+            branchId: savedBranch._id.toString(),
+            content: '',
+            done: true
+          });
+          controller.enqueue(encoder.encode(`data: ${doneData}\n\n`));
+
+        } catch (error) {
+          console.error('Error in branch stream:', error);
+          const errorData = JSON.stringify({
+            error: 'Failed to generate response',
+            done: true
+          });
+          controller.enqueue(encoder.encode(`data: ${errorData}\n\n`));
+        } finally {
+          controller.close();
+        }
+      }
     });
 
-    // Save both messages
-    await Promise.all([
-      userMessage.save(),
-      assistantMessage.save()
-    ]);
-
-    // Update session's last activity
-    await ChatSession.findByIdAndUpdate(resolvedParams.sessionId, {
-      lastActivity: new Date()
+    return new Response(stream, {
+      headers: {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+        'Connection': 'keep-alive',
+      },
     });
-
-    // Get the created messages for response
-    const createdMessages = await ChatMessage.find({
-      parentId: savedBranch._id,
-      parentType: 'chatBranch',
-      userId: user._id
-    }).sort({ order: 1 });
-
-    const branchWithMessages = {
-      _id: savedBranch._id.toString(),
-      userId: savedBranch.userId.toString(),
-      sessionId: savedBranch.sessionId.toString(),
-      parentBranchId: savedBranch.parentBranchId?.toString() || null,
-      title: savedBranch.title,
-      prompt: savedBranch.prompt,
-      status: savedBranch.status,
-      messageCount: savedBranch.messageCount,
-      lastMessageAt: savedBranch.lastMessageAt?.toISOString(),
-      createdAt: savedBranch.createdAt.toISOString(),
-      updatedAt: savedBranch.updatedAt.toISOString(),
-      chatHistory: createdMessages.map(msg => ({
-        _id: msg._id.toString(),
-        role: msg.role,
-        content: msg.content,
-        timestamp: msg.timestamp,
-        saved: msg.saved
-      }))
-    };
-
-    return NextResponse.json({ branch: branchWithMessages }, { status: 201 });
   } catch (error) {
     console.error('Error creating branch:', error);
     return NextResponse.json(

@@ -173,32 +173,17 @@ export default function SessionChatInterface({
   }, [session.id]);
 
   const handleCreateBranch = useCallback(async (question: string, contextResponse?: string): Promise<void> => {
-    try {
-      const response = await fetch(`/api/sessions/${session.id}/branches`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          prompt: question,
-          contextResponse,
-        }),
-      });
+    // Navigate immediately to new branch page with the prompt
+    const params = new URLSearchParams({
+      prompt: question,
+      sessionId: session.id,
+    });
 
-      if (!response.ok) {
-        throw new Error('Failed to create branch');
-      }
-
-      const data = await response.json();
-
-      if (data.branch) {
-        // Navigate to the new branch
-        router.push(`/chat/${session.id}/branch/${data.branch._id}`);
-      }
-    } catch (error) {
-      console.error('Error creating branch:', error);
-      throw error;
+    if (contextResponse) {
+      params.append('context', contextResponse);
     }
+
+    router.push(`/chat/${session.id}/branch/new?${params.toString()}`);
   }, [session.id, router]);
 
   const handleSharedStateChange = (isShared: boolean, shareSettings?: unknown) => {
