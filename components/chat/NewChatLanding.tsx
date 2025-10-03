@@ -33,76 +33,10 @@ export default function NewChatLanding({ user }: NewChatLandingProps) {
       return;
     }
 
-    setIsCreating(true);
-    setError(null);
+    const userPrompt = input.trim();
 
-    try {
-      const response = await fetch('/api/sessions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          initialPrompt: input.trim(),
-        }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to create chat session');
-      }
-
-      // Check if response is streaming (Server-Sent Events)
-      const contentType = response.headers.get('content-type');
-      if (contentType?.includes('text/event-stream')) {
-        // Handle streaming response
-        const reader = response.body?.getReader();
-        const decoder = new TextDecoder();
-        let sessionId = '';
-
-        if (reader) {
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-
-            const chunk = decoder.decode(value);
-            const lines = chunk.split('\n');
-
-            for (const line of lines) {
-              if (line.startsWith('data: ')) {
-                try {
-                  const data = JSON.parse(line.slice(6));
-
-                  if (data.sessionId && !sessionId) {
-                    sessionId = data.sessionId;
-                  }
-
-                  if (data.done) {
-                    // Stream complete, navigate to the session
-                    if (sessionId) {
-                      router.push(`/chat/${sessionId}`);
-                    }
-                    return;
-                  }
-                } catch (e) {
-                  console.error('Error parsing stream data:', e);
-                }
-              }
-            }
-          }
-        }
-      } else {
-        // Handle regular JSON response (fallback for empty sessions)
-        const data = await response.json();
-        if (data.success) {
-          router.push(`/chat/${data.data.sessionId}`);
-        }
-      }
-    } catch (error) {
-      console.error('Error creating chat session:', error);
-      setError(error instanceof Error ? error.message : 'Failed to start chat');
-      setIsCreating(false);
-    }
+    // Navigate immediately with the prompt as a query parameter
+    router.push(`/chat/new?prompt=${encodeURIComponent(userPrompt)}`);
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
