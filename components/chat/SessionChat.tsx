@@ -391,8 +391,8 @@ export default function SessionChat({
               {/* Focus Mode: Pinned Prompt and Active Response */}
               {focusMode && currentPrompt && (
                 <div className="space-y-4 sm:space-y-6 lg:space-y-8 animate-in fade-in duration-300">
-                  {/* Pinned User Prompt */}
-                  <div className="sticky top-0 bg-learning-cream/95 dark:bg-gray-900/95 backdrop-blur-sm py-4 z-10">
+                  {/* User Prompt */}
+                  <div>
                     <ChatMessageComponent
                       message={currentPrompt}
                       index={messages.length - 1}
