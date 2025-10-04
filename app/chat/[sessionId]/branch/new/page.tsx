@@ -9,7 +9,7 @@ import ChatMessageComponent from '@/components/chat/ChatMessage';
 function NewBranchContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [streamingMessage, setStreamingMessage] = useState<ChatMessage | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -23,6 +23,11 @@ function NewBranchContent() {
 
     if (!prompt || !sessionId) {
       router.push('/chat');
+      return;
+    }
+
+    // Wait for session to load before checking authentication
+    if (status === 'loading') {
       return;
     }
 
@@ -57,7 +62,7 @@ function NewBranchContent() {
 
     // Start the branch creation and streaming
     createBranchWithStream(sessionId, prompt, context || undefined);
-  }, [searchParams, session, router]);
+  }, [searchParams, session, status, router]);
 
   const createBranchWithStream = async (sessionId: string, prompt: string, context?: string) => {
     try {
