@@ -61,6 +61,7 @@ export default function SessionChat({
   const [isCreatingBranch, setIsCreatingBranch] = useState(false);
   const [streamingMessage, setStreamingMessage] = useState<ChatMessage | null>(null);
   const [typingTimeout, setTypingTimeout] = useState<NodeJS.Timeout | null>(null);
+  const [focusMode, setFocusMode] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const lastUserMessageRef = useRef<HTMLDivElement>(null);
@@ -98,8 +99,10 @@ export default function SessionChat({
   });
 
   useEffect(() => {
-    scrollToBottom();
-  }, [messages, streamingMessage]);
+    if (!focusMode) {
+      scrollToBottom();
+    }
+  }, [messages, streamingMessage, focusMode]);
 
   useEffect(() => {
     setMessages(initialMessages);
@@ -180,6 +183,7 @@ export default function SessionChat({
     setMessages(prev => [...prev, userMessage]);
     setInput('');
     setIsSending(true);
+    setFocusMode(true); // Enter focus mode
 
     // Initialize streaming message
     const initialStreamingMessage: ChatMessage = {
@@ -203,11 +207,13 @@ export default function SessionChat({
       );
 
       // Final assistant message will be updated by the parent component
-      // Clear streaming state
+      // Clear streaming state and exit focus mode
       setStreamingMessage(null);
+      setFocusMode(false);
     } catch (error) {
       console.error('Error sending message:', error);
       setStreamingMessage(null);
+      setFocusMode(false); // Exit focus mode on error
 
       const errorMessage: ChatMessage = {
         role: 'assistant',
@@ -257,6 +263,10 @@ export default function SessionChat({
     }
   };
 
+  // Split messages into history and current prompt for focus mode
+  const historyMessages = focusMode ? messages.slice(0, -1) : messages;
+  const currentPrompt = focusMode && messages.length > 0 ? messages[messages.length - 1] : null;
+
   return (
     <>
       {/* Global branch creation loading state */}
@@ -270,37 +280,46 @@ export default function SessionChat({
           {/* Responsive Messages Container */}
           <div className="flex-1 overflow-auto" ref={messagesContainerRef}>
             {/* Action Icons - Full Width Container on Desktop */}
-            <div className="px-3 sm:px-4 lg:px-6 py-4 sm:py-6 lg:py-8 lg:pb-0">
-              <div className="mb-8 flex items-center justify-end gap-2">
-                <button
-                  onClick={() => router.push('/chat')}
-                  className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-200"
-                  title="New Chat"
-                >
-                  <SquarePen className="w-5 h-5 text-gray-600 dark:text-gray-400" />
-                </button>
-                <button
-                  onClick={() => router.push(`/chat/${sessionId}/settings`)}
-                  className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-200"
-                  title="Session Settings"
-                >
-                  <Settings className="w-5 h-5 text-gray-600 dark:text-gray-400" />
-                </button>
+            {!focusMode && (
+              <div className="px-3 sm:px-4 lg:px-6 py-4 sm:py-6 lg:py-8 lg:pb-0">
+                <div className="mb-8 flex items-center justify-end gap-2">
+                  <button
+                    onClick={() => router.push('/chat')}
+                    className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-200"
+                    title="New Chat"
+                  >
+                    <SquarePen className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+                  </button>
+                  <button
+                    onClick={() => router.push(`/chat/${sessionId}/settings`)}
+                    className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-200"
+                    title="Session Settings"
+                  >
+                    <Settings className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Messages Container - Centered on Desktop */}
             <div className="max-w-4xl mx-auto px-3 sm:px-4 lg:px-6 lg:py-8">
               {/* Queue Status */}
-              <QueueStatus
-                sessionId={sessionId}
-                isShared={isShared}
-                isVisible={!isSending && !streamingMessage}
-              />
+              {!focusMode && (
+                <QueueStatus
+                  sessionId={sessionId}
+                  isShared={isShared}
+                  isVisible={!isSending && !streamingMessage}
+                />
+              )}
 
-              <div className="space-y-4 sm:space-y-6 lg:space-y-8">
-                {messages.map((message, index) => {
-                  const isLastUserMessage = message.role === 'user' &&
+              {/* History Messages - Hidden in focus mode */}
+              <div
+                className={`space-y-4 sm:space-y-6 lg:space-y-8 transition-all duration-300 ${
+                  focusMode ? 'opacity-0 h-0 overflow-hidden' : 'opacity-100'
+                }`}
+              >
+                {historyMessages.map((message, index) => {
+                  const isLastUserMessage = !focusMode && message.role === 'user' &&
                     index === messages.length - 1 ||
                     (index === messages.length - 2 && messages[messages.length - 1]?.role === 'assistant');
 
@@ -321,63 +340,102 @@ export default function SessionChat({
                   );
                 })}
 
-                {/* Streaming Message */}
-                {streamingMessage && (
-                  <ChatMessageComponent
-                    key="streaming"
-                    message={streamingMessage}
-                    index={messages.length}
-                    onCreateSubBranch={handleCreateBranchWithLoading}
-                    onSaveMessage={handleSaveMessage}
-                    isCreatingBranch={isCreatingBranch}
-                    isStreaming={true}
-                    isSharedSession={isShared}
-                  />
-                )}
-
-                {/* Live Typing Indicators for other participants */}
-                {isShared && typingUsers.length > 0 && (
-                  <div className="flex items-start space-x-2 sm:space-x-4">
-                    <div className="flex-1 max-w-xs sm:max-w-lg lg:max-w-3xl">
-                      <div className="bg-blue-50 dark:bg-gray-800 rounded-xl sm:rounded-2xl px-3 sm:px-4 py-2 sm:py-3 transition-colors duration-300">
-                        <div className="flex items-center space-x-2">
-                          <div className="flex space-x-1">
-                            <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-blue-400 dark:bg-blue-500 rounded-full animate-bounce transition-colors duration-300" style={{ animationDelay: '0ms' }} />
-                            <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-blue-400 dark:bg-blue-500 rounded-full animate-bounce transition-colors duration-300" style={{ animationDelay: '150ms' }} />
-                            <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-blue-400 dark:bg-blue-500 rounded-full animate-bounce transition-colors duration-300" style={{ animationDelay: '300ms' }} />
+                {!focusMode && (
+                  <>
+                    {/* Live Typing Indicators for other participants */}
+                    {isShared && typingUsers.length > 0 && (
+                      <div className="flex items-start space-x-2 sm:space-x-4">
+                        <div className="flex-1 max-w-xs sm:max-w-lg lg:max-w-3xl">
+                          <div className="bg-blue-50 dark:bg-gray-800 rounded-xl sm:rounded-2xl px-3 sm:px-4 py-2 sm:py-3 transition-colors duration-300">
+                            <div className="flex items-center space-x-2">
+                              <div className="flex space-x-1">
+                                <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-blue-400 dark:bg-blue-500 rounded-full animate-bounce transition-colors duration-300" style={{ animationDelay: '0ms' }} />
+                                <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-blue-400 dark:bg-blue-500 rounded-full animate-bounce transition-colors duration-300" style={{ animationDelay: '150ms' }} />
+                                <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-blue-400 dark:bg-blue-500 rounded-full animate-bounce transition-colors duration-300" style={{ animationDelay: '300ms' }} />
+                              </div>
+                              <span className="text-xs sm:text-sm text-blue-600 dark:text-blue-400">
+                                {typingUsers.length === 1
+                                  ? `${typingUsers[0]} is typing...`
+                                  : `${typingUsers.length} people are typing...`
+                                }
+                              </span>
+                            </div>
                           </div>
-                          <span className="text-xs sm:text-sm text-blue-600 dark:text-blue-400">
-                            {typingUsers.length === 1
-                              ? `${typingUsers[0]} is typing...`
-                              : `${typingUsers.length} people are typing...`
-                            }
-                          </span>
                         </div>
                       </div>
-                    </div>
-                  </div>
-                )}
+                    )}
 
-                {/* AI Thinking Indicator - only show when not streaming */}
-                {isSending && !streamingMessage && (
-                  <div className="flex items-start space-x-2 sm:space-x-4">
-                    <div className="flex-1 max-w-xs sm:max-w-lg lg:max-w-3xl">
-                      <div className="bg-learning-cream dark:bg-gray-800 rounded-xl sm:rounded-2xl px-3 sm:px-4 py-2 sm:py-3 transition-colors duration-300">
-                        <div className="flex items-center space-x-2">
-                          <div className="flex space-x-1">
-                            <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-gray-400 dark:bg-gray-500 rounded-full animate-bounce transition-colors duration-300" style={{ animationDelay: '0ms' }} />
-                            <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-gray-400 dark:bg-gray-500 rounded-full animate-bounce transition-colors duration-300" style={{ animationDelay: '150ms' }} />
-                            <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-gray-400 dark:bg-gray-500 rounded-full animate-bounce transition-colors duration-300" style={{ animationDelay: '300ms' }} />
+                    {/* AI Thinking Indicator - only show when not streaming */}
+                    {isSending && !streamingMessage && (
+                      <div className="flex items-start space-x-2 sm:space-x-4">
+                        <div className="flex-1 max-w-xs sm:max-w-lg lg:max-w-3xl">
+                          <div className="bg-learning-cream dark:bg-gray-800 rounded-xl sm:rounded-2xl px-3 sm:px-4 py-2 sm:py-3 transition-colors duration-300">
+                            <div className="flex items-center space-x-2">
+                              <div className="flex space-x-1">
+                                <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-gray-400 dark:bg-gray-500 rounded-full animate-bounce transition-colors duration-300" style={{ animationDelay: '0ms' }} />
+                                <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-gray-400 dark:bg-gray-500 rounded-full animate-bounce transition-colors duration-300" style={{ animationDelay: '150ms' }} />
+                                <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-gray-400 dark:bg-gray-500 rounded-full animate-bounce transition-colors duration-300" style={{ animationDelay: '300ms' }} />
+                              </div>
+                              <span className="text-xs sm:text-sm text-gray-500">AI is thinking...</span>
+                            </div>
                           </div>
-                          <span className="text-xs sm:text-sm text-gray-500">AI is thinking...</span>
                         </div>
                       </div>
-                    </div>
-                  </div>
+                    )}
+                  </>
                 )}
 
                 <div ref={messagesEndRef} />
               </div>
+
+              {/* Focus Mode: Pinned Prompt and Active Response */}
+              {focusMode && currentPrompt && (
+                <div className="space-y-4 sm:space-y-6 lg:space-y-8 animate-in fade-in duration-300">
+                  {/* Pinned User Prompt */}
+                  <div className="sticky top-0 bg-learning-cream/95 dark:bg-gray-900/95 backdrop-blur-sm py-4 z-10">
+                    <ChatMessageComponent
+                      message={currentPrompt}
+                      index={messages.length - 1}
+                      onCreateSubBranch={handleCreateBranchWithLoading}
+                      onSaveMessage={handleSaveMessage}
+                      isCreatingBranch={isCreatingBranch}
+                      isSharedSession={isShared}
+                    />
+                  </div>
+
+                  {/* Active Streaming Response */}
+                  {streamingMessage && (
+                    <ChatMessageComponent
+                      key="streaming"
+                      message={streamingMessage}
+                      index={messages.length}
+                      onCreateSubBranch={handleCreateBranchWithLoading}
+                      onSaveMessage={handleSaveMessage}
+                      isCreatingBranch={isCreatingBranch}
+                      isStreaming={true}
+                      isSharedSession={isShared}
+                    />
+                  )}
+
+                  {/* AI Thinking Indicator in focus mode */}
+                  {isSending && !streamingMessage && (
+                    <div className="flex items-start space-x-2 sm:space-x-4">
+                      <div className="flex-1 max-w-xs sm:max-w-lg lg:max-w-3xl">
+                        <div className="bg-learning-cream dark:bg-gray-800 rounded-xl sm:rounded-2xl px-3 sm:px-4 py-2 sm:py-3 transition-colors duration-300">
+                          <div className="flex items-center space-x-2">
+                            <div className="flex space-x-1">
+                              <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-gray-400 dark:bg-gray-500 rounded-full animate-bounce transition-colors duration-300" style={{ animationDelay: '0ms' }} />
+                              <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-gray-400 dark:bg-gray-500 rounded-full animate-bounce transition-colors duration-300" style={{ animationDelay: '150ms' }} />
+                              <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-gray-400 dark:bg-gray-500 rounded-full animate-bounce transition-colors duration-300" style={{ animationDelay: '300ms' }} />
+                            </div>
+                            <span className="text-xs sm:text-sm text-gray-500">AI is thinking...</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 

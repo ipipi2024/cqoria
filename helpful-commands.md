@@ -33,3 +33,6 @@ i can we move on
 
 # ACCESS KEY
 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
+
+
+I want a “focus mode” like ChatGPT: when you submit, your new prompt pins to the very top of the viewport, the previous history scrolls out of sight (but remains in order and scrollable), and the assistant’s streaming reply fills the visible space underneath.
