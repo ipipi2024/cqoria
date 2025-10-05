@@ -66,6 +66,7 @@ export default function SessionChat({
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const lastUserMessageRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
+  const isInitialLoad = useRef(true);
 
   // Real-time socket integration
   const { isConnected, typingUsers, emitTyping } = useSocket({
@@ -98,11 +99,38 @@ export default function SessionChat({
     }, []),
   });
 
+  // Save scroll position before unload
   useEffect(() => {
-    if (!focusMode) {
-      scrollToBottom();
+    const saveScrollPosition = () => {
+      if (messagesContainerRef.current) {
+        sessionStorage.setItem(
+          `scroll-${sessionId}`,
+          messagesContainerRef.current.scrollTop.toString()
+        );
+      }
+    };
+
+    window.addEventListener('beforeunload', saveScrollPosition);
+    return () => window.removeEventListener('beforeunload', saveScrollPosition);
+  }, [sessionId]);
+
+  // Restore scroll position on initial load, then auto-scroll for new messages
+  useEffect(() => {
+    if (isInitialLoad.current) {
+      // On initial load, restore saved scroll position
+      const savedScroll = sessionStorage.getItem(`scroll-${sessionId}`);
+      if (savedScroll && messagesContainerRef.current) {
+        messagesContainerRef.current.scrollTop = parseInt(savedScroll, 10);
+        sessionStorage.removeItem(`scroll-${sessionId}`);
+      }
+      isInitialLoad.current = false;
+    } else {
+      // For subsequent updates (new messages), auto-scroll
+      if (!focusMode) {
+        scrollToBottom();
+      }
     }
-  }, [messages, streamingMessage, focusMode]);
+  }, [messages, streamingMessage, focusMode, sessionId]);
 
   useEffect(() => {
     setMessages(initialMessages);
