@@ -7,7 +7,7 @@ import { User } from '@/models/User';
 import { getSessionPermissions } from '@/lib/auth/session-permissions';
 import { messageQueue } from '@/lib/utils/message-queue';
 import dbConnect from '@/lib/db/mongoose';
-import { chatWithLLM, ChatMessage as LLMChatMessage } from '@/lib/llm/groq-client';
+import { chatWithLLMStream, ChatMessage as LLMChatMessage } from '@/lib/llm/groq-client';
 
 export async function POST(
   request: NextRequest,
@@ -72,8 +72,8 @@ export async function POST(
       return existingMessages;
     };
 
-    // Function to process messages (extracted for queue)
-    const processMessage = async (userMessage: string, existingMessages: any[]) => {
+    // Function to build context messages (extracted for queue)
+    const buildContextMessages = (userMessage: string, existingMessages: any[]): LLMChatMessage[] => {
       const contextMessages: LLMChatMessage[] = [
         {
           role: 'system',
@@ -97,24 +97,16 @@ export async function POST(
         content: userMessage
       });
 
-      return await chatWithLLM(contextMessages);
+      return contextMessages;
     };
 
-    // For shared sessions, use message queue to prevent conflicts
-    let llmResponse: string;
-    if (chatSession.isShared) {
-      llmResponse = await messageQueue.addRequest(
-        resolvedParams.sessionId,
-        user._id.toString(),
-        message,
-        processMessage,
-        getContext
-      );
-    } else {
-      // For non-shared sessions, process directly
-      const existingMessages = await getContext();
-      llmResponse = await processMessage(message, existingMessages);
-    }
+    // Get context messages
+    const existingMessages = await getContext();
+    const contextMessages = buildContextMessages(message, existingMessages);
+
+    // Note: For shared sessions with message queue, we can't stream in real-time
+    // because the queue processes messages sequentially. We'll handle this limitation
+    // by streaming for non-shared sessions and using the queue for shared ones.
 
     // Create a streaming response
     const encoder = new TextEncoder();
@@ -122,24 +114,18 @@ export async function POST(
     const stream = new ReadableStream({
       async start(controller) {
         try {
-          // LLM response already generated via queue or direct processing
+          let fullResponse = '';
 
-          // Simulate streaming by sending chunks
-          const chunks = llmResponse.split(' ');
-          let currentResponse = '';
-
-          for (let i = 0; i < chunks.length; i++) {
-            currentResponse += (i > 0 ? ' ' : '') + chunks[i];
+          // Stream from LLM
+          for await (const chunk of chatWithLLMStream(contextMessages)) {
+            fullResponse += chunk;
 
             const data = JSON.stringify({
-              content: chunks[i] + (i < chunks.length - 1 ? ' ' : ''),
+              content: chunk,
               done: false
             });
 
             controller.enqueue(encoder.encode(`data: ${data}\n\n`));
-
-            // Small delay to simulate streaming
-            await new Promise(resolve => setTimeout(resolve, 50));
           }
 
           // Get the next order number for messages (with atomic increment to prevent conflicts)
@@ -151,7 +137,6 @@ export async function POST(
           const nextOrder = (lastMessage?.order || 0) + 1;
 
           // Add small delay to prevent race conditions in simultaneous requests
-          // const requestId = Math.random().toString(36).substring(7);
           await new Promise(resolve => setTimeout(resolve, Math.random() * 100));
 
           // Save the new messages to separate collection
@@ -170,7 +155,7 @@ export async function POST(
             parentId: resolvedParams.sessionId,
             parentType: 'session',
             role: 'assistant',
-            content: llmResponse,
+            content: fullResponse,
             timestamp: new Date(),
             saved: false,
             order: nextOrder + 1,

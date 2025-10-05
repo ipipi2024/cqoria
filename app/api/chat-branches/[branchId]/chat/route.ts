@@ -7,7 +7,7 @@ import { ChatSession } from '@/models/ChatSession';
 import { User } from '@/models/User';
 import { getSessionPermissions } from '@/lib/auth/session-permissions';
 import dbConnect from '@/lib/db/mongoose';
-import { chatWithLLM } from '@/lib/llm/groq-client';
+import { chatWithLLMStream } from '@/lib/llm/groq-client';
 
 export async function POST(
   request: NextRequest,
@@ -86,31 +86,24 @@ export async function POST(
       content: prompt
     });
 
-    // Get LLM response
-    const llmResponse = await chatWithLLM(messages);
-
     // Create a streaming response
     const encoder = new TextEncoder();
 
     const stream = new ReadableStream({
       async start(controller) {
         try {
-          // Simulate streaming by sending chunks
-          const chunks = llmResponse.split(' ');
-          let currentResponse = '';
+          let fullResponse = '';
 
-          for (let i = 0; i < chunks.length; i++) {
-            currentResponse += (i > 0 ? ' ' : '') + chunks[i];
+          // Stream from LLM
+          for await (const chunk of chatWithLLMStream(messages)) {
+            fullResponse += chunk;
 
             const data = JSON.stringify({
-              content: chunks[i] + (i < chunks.length - 1 ? ' ' : ''),
+              content: chunk,
               done: false
             });
 
             controller.enqueue(encoder.encode(`data: ${data}\n\n`));
-
-            // Small delay to simulate streaming
-            await new Promise(resolve => setTimeout(resolve, 50));
           }
 
           // Get the next order number for messages
@@ -137,7 +130,7 @@ export async function POST(
             parentId: resolvedParams.branchId,
             parentType: 'chatBranch',
             role: 'assistant',
-            content: llmResponse,
+            content: fullResponse,
             timestamp: new Date(),
             saved: false,
             order: nextOrder + 1,
