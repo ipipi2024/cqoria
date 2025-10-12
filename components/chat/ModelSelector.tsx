@@ -79,7 +79,7 @@ export default function ModelSelector({ selectedModel, onModelChange, disabled, 
             />
 
             {/* Dropdown */}
-            <div className="absolute bottom-full mb-2 right-0 w-64 sm:w-72 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-20 overflow-hidden max-w-[calc(100vw-2rem)]">
+            <div className="absolute bottom-full mb-2 left-0 w-64 sm:w-72 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-20 overflow-hidden max-w-[calc(100vw-2rem)]">
               {modelOptions.map((model) => (
                 <button
                   key={model.id}
