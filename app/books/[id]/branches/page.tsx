@@ -2,6 +2,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/auth';
 import { redirect } from 'next/navigation';
 import { QueryBranch } from '@/models/QueryBranch';
+import ChatMessage from '@/models/ChatMessage';
 import { Book } from '@/models/Book';
 import { User } from '@/models/User';
 import dbConnect from '@/lib/db/mongoose';
@@ -41,27 +42,11 @@ export default async function BranchOverviewPage({
     userId: { toString(): string };
     title: string;
     author?: string;
-    filename: string;
     fileUrl?: string;
     totalPages?: number;
     currentPage?: number;
-    uploadedAt?: Date;
     createdAt: Date;
     updatedAt: Date;
-    highlights: Array<{
-      _id?: { toString(): string };
-      page: number;
-      text: string;
-      position: {
-        x: number;
-        y: number;
-        width: number;
-        height: number;
-      };
-      color?: string;
-      note?: string;
-      createdAt: Date;
-    }>;
   };
 
   if (!book) {
@@ -83,13 +68,33 @@ export default async function BranchOverviewPage({
       title: string;
       prompt: string;
       status: string;
-      chatHistory: Array<{ role: string; content: string; timestamp: Date; saved: boolean }>;
       createdAt: Date;
       updatedAt: Date;
     }>;
 
+  // For each branch, fetch its messages from separate collection
+  const branchesWithMessages = await Promise.all(
+    branches.map(async (branch) => {
+      const branchMessages = await ChatMessage.find({
+        parentId: branch._id,
+        parentType: 'queryBranch',
+        userId: user._id
+      }).sort({ order: 1 });
+
+      return {
+        branch,
+        chatHistory: branchMessages.map(msg => ({
+          role: msg.role as 'user' | 'assistant',
+          content: msg.content,
+          timestamp: msg.timestamp,
+          saved: msg.saved || false,
+        }))
+      };
+    })
+  );
+
   // Serialize the data
-  const serializedBranches = branches.map((branch) => ({
+  const serializedBranches = branchesWithMessages.map(({ branch, chatHistory }) => ({
     _id: branch._id.toString(),
     userId: branch.userId.toString(),
     bookId: branch.bookId.toString(),
@@ -98,12 +103,7 @@ export default async function BranchOverviewPage({
     title: branch.title,
     prompt: branch.prompt,
     status: branch.status as 'active' | 'resolved' | 'archived',
-    chatHistory: branch.chatHistory.map((msg) => ({
-      role: msg.role as 'user' | 'assistant',
-      content: msg.content,
-      timestamp: msg.timestamp,
-      saved: msg.saved || false,
-    })),
+    chatHistory,
     createdAt: branch.createdAt,
     updatedAt: branch.updatedAt,
   }));
@@ -121,15 +121,7 @@ export default async function BranchOverviewPage({
       page: book.currentPage || 1,
       timestamp: new Date()
     },
-    highlights: book.highlights.map((highlight) => ({
-      id: highlight._id?.toString() || '',
-      page: highlight.page,
-      text: highlight.text,
-      position: highlight.position,
-      color: highlight.color,
-      note: highlight.note,
-      createdAt: highlight.createdAt
-    })),
+    highlights: [], // Highlights field doesn't exist in Book schema
     createdAt: book.createdAt.toISOString(),
     updatedAt: book.updatedAt.toISOString(),
   };
