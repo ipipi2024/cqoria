@@ -18,7 +18,7 @@ export async function POST(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { message } = await request.json();
+    const { message, model } = await request.json();
 
     if (!message || typeof message !== 'string') {
       return NextResponse.json(
@@ -104,7 +104,7 @@ export async function POST(
           controller.enqueue(encoder.encode(userMessageData));
 
           // Stream LLM response
-          for await (const chunk of chatWithLLMStream(contextMessages)) {
+          for await (const chunk of chatWithLLMStream(contextMessages, model)) {
             fullResponse += chunk;
             const data = `data: ${JSON.stringify({
               type: 'chunk',

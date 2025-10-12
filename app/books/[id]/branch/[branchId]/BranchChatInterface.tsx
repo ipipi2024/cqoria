@@ -85,7 +85,8 @@ export default function BranchChatInterface({
 
   const handleSendMessage = async (
     message: string,
-    onStreamingUpdate?: (partialContent: string) => void
+    onStreamingUpdate?: (partialContent: string) => void,
+    model?: string
   ): Promise<string> => {
     try {
       const response = await fetch(`/api/branches/${branch._id}/chat`, {
@@ -93,7 +94,7 @@ export default function BranchChatInterface({
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ message }),
+        body: JSON.stringify({ message, model }),
       });
 
       if (!response.ok) {

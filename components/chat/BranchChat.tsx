@@ -5,12 +5,13 @@ import { Send } from 'lucide-react';
 import { ChatMessage } from '@/types/branch';
 import ChatMessageComponent from './ChatMessage';
 import BranchCreationSkeleton from '@/components/ui/BranchCreationSkeleton';
+import ModelSelector, { ModelType } from './ModelSelector';
 
 interface BranchChatProps {
   branchId: string;
   branchTitle: string;
   initialMessages: ChatMessage[];
-  onSendMessage: (message: string, onStreamingUpdate?: (partialContent: string) => void) => Promise<string>;
+  onSendMessage: (message: string, onStreamingUpdate?: (partialContent: string) => void, model?: string) => Promise<string>;
   onSaveMessages: (messageIds: string[]) => Promise<void>;
   onCreateSubBranch?: (question: string, contextResponse?: string) => Promise<void>;
   onBack?: () => void;
@@ -37,6 +38,7 @@ export default function BranchChat({
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const lastUserMessageRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
+  const [selectedModel, setSelectedModel] = useState<ModelType>('llama-3.1-8b-instant');
 
   useEffect(() => {
     if (!focusMode) {
@@ -108,7 +110,8 @@ export default function BranchChat({
             ...prev,
             content: partialContent
           } : null);
-        }
+        },
+        selectedModel
       );
 
       // Final assistant message will be updated by the parent component
@@ -297,7 +300,7 @@ export default function BranchChat({
                 onChange={(e) => setInput(e.target.value)}
                 onKeyPress={handleKeyPress}
                 placeholder="Ask a follow-up question..."
-                className="w-full px-3 sm:px-4 py-2.5 sm:py-3 pr-10 sm:pr-12 bg-learning-cream/50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-600 rounded-lg sm:rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 placeholder-gray-400 dark:placeholder-gray-500 text-sm sm:text-base shadow-sm text-gray-900 dark:text-gray-100"
+                className="w-full px-3 sm:px-4 py-2.5 sm:py-3 pr-24 sm:pr-28 bg-learning-cream/50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-600 rounded-lg sm:rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 placeholder-gray-400 dark:placeholder-gray-500 text-sm sm:text-base shadow-sm text-gray-900 dark:text-gray-100"
                 rows={1}
                 style={{ minHeight: '44px', maxHeight: '120px' }}
                 disabled={isSending}
@@ -307,6 +310,16 @@ export default function BranchChat({
                   target.style.height = Math.min(target.scrollHeight, 120) + 'px';
                 }}
               />
+              {/* Model Selector - Right Side, Before Send Button */}
+              <div className="absolute right-12 sm:right-14 top-1/2 transform -translate-y-1/2">
+                <ModelSelector
+                  selectedModel={selectedModel}
+                  onModelChange={setSelectedModel}
+                  disabled={isSending}
+                  variant="inline"
+                />
+              </div>
+              {/* Send Button - Right Side */}
               <button
                 onClick={handleSend}
                 disabled={!input.trim() || isSending}

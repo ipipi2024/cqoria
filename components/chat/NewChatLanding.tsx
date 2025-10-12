@@ -5,6 +5,7 @@ import { Send, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { BodyText, H1, H2 } from '@/components/ui/typography';
 import CollapsibleSidebar from '@/components/navigation/CollapsibleSidebar';
+import ModelSelector, { ModelType } from './ModelSelector';
 
 interface User {
   id?: string;
@@ -23,6 +24,7 @@ export default function NewChatLanding({ user }: NewChatLandingProps) {
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const [selectedModel, setSelectedModel] = useState<ModelType>('llama-3.1-8b-instant');
 
   const handleStartChat = async () => {
     if (!input.trim() || isCreating) return;
@@ -35,8 +37,8 @@ export default function NewChatLanding({ user }: NewChatLandingProps) {
 
     const userPrompt = input.trim();
 
-    // Navigate immediately with the prompt as a query parameter
-    router.push(`/chat/new?prompt=${encodeURIComponent(userPrompt)}`);
+    // Navigate immediately with the prompt and model as query parameters
+    router.push(`/chat/new?prompt=${encodeURIComponent(userPrompt)}&model=${encodeURIComponent(selectedModel)}`);
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -91,7 +93,7 @@ export default function NewChatLanding({ user }: NewChatLandingProps) {
                       onChange={(e) => setInput(e.target.value)}
                       onKeyPress={handleKeyPress}
                       placeholder="What would you like to explore today?"
-                      className="w-full px-4 sm:px-6 py-4 sm:py-5 pr-14 sm:pr-16 bg-transparent resize-none focus:outline-none text-sm sm:text-base placeholder-text-muted dark:placeholder-gray-400 text-gray-900 dark:text-gray-100 leading-relaxed transition-colors duration-300"
+                      className="w-full px-4 sm:px-6 py-4 sm:py-5 pr-24 sm:pr-28 bg-transparent resize-none focus:outline-none text-sm sm:text-base placeholder-text-muted dark:placeholder-gray-400 text-gray-900 dark:text-gray-100 leading-relaxed transition-colors duration-300"
                       rows={1}
                       style={{ minHeight: '64px', maxHeight: '200px' }}
                       disabled={isCreating}
@@ -101,6 +103,16 @@ export default function NewChatLanding({ user }: NewChatLandingProps) {
                         target.style.height = Math.min(target.scrollHeight, 200) + 'px';
                       }}
                     />
+                    {/* Model Selector - Right Side, Before Send Button */}
+                    <div className="absolute right-16 sm:right-20 top-1/2 transform -translate-y-1/2">
+                      <ModelSelector
+                        selectedModel={selectedModel}
+                        onModelChange={setSelectedModel}
+                        disabled={isCreating}
+                        variant="inline"
+                      />
+                    </div>
+                    {/* Send Button */}
                     <button
                       onClick={handleStartChat}
                       disabled={!input.trim() || isCreating}

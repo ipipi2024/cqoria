@@ -69,7 +69,8 @@ export default function SessionChatInterface({
 
   const handleSendMessage = useCallback(async (
     message: string,
-    onStreamingUpdate?: (partialContent: string) => void
+    onStreamingUpdate?: (partialContent: string) => void,
+    model?: string
   ): Promise<string> => {
     try {
       const response = await fetch(`/api/sessions/${session.id}/chat`, {
@@ -77,7 +78,7 @@ export default function SessionChatInterface({
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ message }),
+        body: JSON.stringify({ message, model }),
       });
 
       if (!response.ok) {

@@ -9,12 +9,13 @@ import { useSocket } from '@/lib/hooks/useSocket';
 import { useSession } from 'next-auth/react';
 import QueueStatus from './QueueStatus';
 import { useRouter } from 'next/navigation';
+import ModelSelector, { ModelType } from './ModelSelector';
 
 interface SessionChatProps {
   sessionId: string;
   sessionTitle: string;
   initialMessages: ChatMessage[];
-  onSendMessage: (message: string, onStreamingUpdate?: (partialContent: string) => void) => Promise<string>;
+  onSendMessage: (message: string, onStreamingUpdate?: (partialContent: string) => void, model?: string) => Promise<string>;
   onSaveMessages: (messageIds: string[]) => Promise<void>;
   onCreateBranch?: (question: string, contextResponse?: string) => Promise<void>;
   isLoading?: boolean;
@@ -67,6 +68,7 @@ export default function SessionChat({
   const lastUserMessageRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const isInitialLoad = useRef(true);
+  const [selectedModel, setSelectedModel] = useState<ModelType>('llama-3.1-8b-instant');
 
   // Real-time socket integration
   const { isConnected, typingUsers, emitTyping } = useSocket({
@@ -231,7 +233,8 @@ export default function SessionChat({
             ...prev,
             content: partialContent
           } : null);
-        }
+        },
+        selectedModel
       );
 
       // Final assistant message will be updated by the parent component
@@ -477,7 +480,7 @@ export default function SessionChat({
                   onChange={(e) => handleTyping(e.target.value)}
                   onKeyPress={handleKeyPress}
                   placeholder="Continue the conversation..."
-                  className="w-full px-3 sm:px-4 py-2.5 sm:py-3 pr-10 sm:pr-12 bg-learning-cream/50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-600 rounded-lg sm:rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 placeholder-gray-400 dark:placeholder-gray-500 text-sm sm:text-base shadow-sm text-gray-900 dark:text-gray-100"
+                  className="w-full px-3 sm:px-4 py-2.5 sm:py-3 pr-24 sm:pr-28 bg-learning-cream/50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-600 rounded-lg sm:rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 placeholder-gray-400 dark:placeholder-gray-500 text-sm sm:text-base shadow-sm text-gray-900 dark:text-gray-100"
                   rows={1}
                   style={{ minHeight: '44px', maxHeight: '120px' }}
                   disabled={isSending}
@@ -487,6 +490,16 @@ export default function SessionChat({
                     target.style.height = Math.min(target.scrollHeight, 120) + 'px';
                   }}
                 />
+                {/* Model Selector - Right Side, Before Send Button */}
+                <div className="absolute right-12 sm:right-14 top-1/2 transform -translate-y-1/2">
+                  <ModelSelector
+                    selectedModel={selectedModel}
+                    onModelChange={setSelectedModel}
+                    disabled={isSending}
+                    variant="inline"
+                  />
+                </div>
+                {/* Send Button - Right Side */}
                 <button
                   onClick={handleSend}
                   disabled={!input.trim() || isSending}

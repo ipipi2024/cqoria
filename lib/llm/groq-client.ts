@@ -9,15 +9,16 @@ export interface ChatMessage {
   content: string;
 }
 
+export type GroqModel = 'llama-3.1-8b-instant' | 'groq/compound' | 'groq/compound-mini';
 
-export async function chatWithLLM(messages: ChatMessage[]): Promise<string> {
+export async function chatWithLLM(messages: ChatMessage[], model: GroqModel = 'llama-3.1-8b-instant'): Promise<string> {
   try {
     const completion = await groq.chat.completions.create({
       messages: messages.map(msg => ({
         role: msg.role,
         content: msg.content,
       })),
-      model: 'llama-3.1-8b-instant',
+      model,
       temperature: 0.7,
       max_tokens: 1000,
     });
@@ -29,14 +30,14 @@ export async function chatWithLLM(messages: ChatMessage[]): Promise<string> {
   }
 }
 
-export async function* chatWithLLMStream(messages: ChatMessage[]): AsyncGenerator<string, void, unknown> {
+export async function* chatWithLLMStream(messages: ChatMessage[], model: GroqModel = 'llama-3.1-8b-instant'): AsyncGenerator<string, void, unknown> {
   try {
     const stream = await groq.chat.completions.create({
       messages: messages.map(msg => ({
         role: msg.role,
         content: msg.content,
       })),
-      model: 'llama-3.1-8b-instant',
+      model,
       temperature: 0.7,
       max_tokens: 1000,
       stream: true,

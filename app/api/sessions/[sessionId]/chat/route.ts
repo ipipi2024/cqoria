@@ -20,7 +20,7 @@ export async function POST(
     }
 
     const body = await request.json();
-    const { message } = body;
+    const { message, model } = body;
 
     if (!message) {
       return NextResponse.json(
@@ -117,7 +117,7 @@ export async function POST(
           let fullResponse = '';
 
           // Stream from LLM
-          for await (const chunk of chatWithLLMStream(contextMessages)) {
+          for await (const chunk of chatWithLLMStream(contextMessages, model)) {
             fullResponse += chunk;
 
             const data = JSON.stringify({

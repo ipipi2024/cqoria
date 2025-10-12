@@ -18,6 +18,7 @@ function NewChatContent() {
     if (!searchParams) return;
 
     const prompt = searchParams.get('prompt');
+    const model = searchParams.get('model');
 
     if (!prompt) {
       router.push('/chat');
@@ -54,10 +55,10 @@ function NewChatContent() {
     });
 
     // Start the session creation and streaming
-    createSessionWithStream(prompt);
+    createSessionWithStream(prompt, model || undefined);
   }, [searchParams, session, router]);
 
-  const createSessionWithStream = async (prompt: string) => {
+  const createSessionWithStream = async (prompt: string, model?: string) => {
     try {
       const response = await fetch('/api/sessions', {
         method: 'POST',
@@ -66,6 +67,7 @@ function NewChatContent() {
         },
         body: JSON.stringify({
           initialPrompt: prompt,
+          model,
         }),
       });
 

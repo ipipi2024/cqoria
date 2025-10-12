@@ -11,7 +11,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { messages } = await request.json();
+    const { messages, model } = await request.json();
 
     if (!Array.isArray(messages)) {
       return NextResponse.json(
@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
     const stream = new ReadableStream({
       async start(controller) {
         try {
-          for await (const chunk of chatWithLLMStream(validMessages)) {
+          for await (const chunk of chatWithLLMStream(validMessages, model)) {
             const data = `data: ${JSON.stringify({ chunk })}\n\n`;
             controller.enqueue(encoder.encode(data));
           }

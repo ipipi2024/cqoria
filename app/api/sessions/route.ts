@@ -133,7 +133,7 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json();
 
-    const { title, description, initialPrompt } = body;
+    const { title, description, initialPrompt, model } = body;
 
     // If initialPrompt is provided, create session with streaming response
     if (initialPrompt) {
@@ -195,7 +195,7 @@ export async function POST(req: NextRequest) {
             controller.enqueue(encoder.encode(`data: ${sessionData}\n\n`));
 
             // Stream the LLM response
-            for await (const chunk of chatWithLLMStream(contextMessages)) {
+            for await (const chunk of chatWithLLMStream(contextMessages, model)) {
               fullResponse += chunk;
 
               const data = JSON.stringify({
