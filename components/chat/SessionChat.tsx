@@ -480,7 +480,7 @@ export default function SessionChat({
                   onChange={(e) => handleTyping(e.target.value)}
                   onKeyPress={handleKeyPress}
                   placeholder="Continue the conversation..."
-                  className="w-full px-3 sm:px-4 py-2.5 sm:py-3 pr-24 sm:pr-28 bg-learning-cream/50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-600 rounded-lg sm:rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 placeholder-gray-400 dark:placeholder-gray-500 text-sm sm:text-base shadow-sm text-gray-900 dark:text-gray-100"
+                  className="w-full px-3 sm:px-4 pt-2.5 sm:pt-3 pb-11 sm:pb-12 bg-learning-cream/50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-600 rounded-lg sm:rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 placeholder-gray-400 dark:placeholder-gray-500 text-sm sm:text-base shadow-sm text-gray-900 dark:text-gray-100"
                   rows={1}
                   style={{ minHeight: '44px', maxHeight: '120px' }}
                   disabled={isSending}
@@ -490,24 +490,25 @@ export default function SessionChat({
                     target.style.height = Math.min(target.scrollHeight, 120) + 'px';
                   }}
                 />
-                {/* Model Selector - Right Side, Before Send Button */}
-                <div className="absolute right-12 sm:right-14 top-1/2 transform -translate-y-1/2">
+                {/* Bottom Bar with Model Selector and Send Button */}
+                <div className="absolute bottom-1.5 sm:bottom-2 left-2 sm:left-3 right-2 sm:right-3 flex items-center justify-between gap-2">
+                  {/* Model Selector - Left Side */}
                   <ModelSelector
                     selectedModel={selectedModel}
                     onModelChange={setSelectedModel}
                     disabled={isSending}
                     variant="inline"
                   />
+                  {/* Send Button - Right Side */}
+                  <button
+                    onClick={handleSend}
+                    disabled={!input.trim() || isSending}
+                    className="p-1.5 sm:p-2 bg-primary-500 text-white rounded-md sm:rounded-lg hover:bg-primary-600 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 disabled:hover:bg-primary-500 flex-shrink-0"
+                    title="Send message (Enter)"
+                  >
+                    <Send className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  </button>
                 </div>
-                {/* Send Button - Right Side */}
-                <button
-                  onClick={handleSend}
-                  disabled={!input.trim() || isSending}
-                  className="absolute right-1.5 sm:right-2 top-1/2 transform -translate-y-1/2 p-1.5 sm:p-2 bg-primary-500 text-white rounded-md sm:rounded-lg hover:bg-primary-600 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 disabled:hover:bg-primary-500"
-                  title="Send message (Enter)"
-                >
-                  <Send className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                </button>
               </div>
             </div>
           </div>

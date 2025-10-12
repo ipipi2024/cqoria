@@ -79,7 +79,7 @@ export default function ModelSelector({ selectedModel, onModelChange, disabled, 
             />
 
             {/* Dropdown */}
-            <div className="absolute bottom-full mb-2 left-0 w-72 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-20 overflow-hidden">
+            <div className="absolute bottom-full mb-2 right-0 w-64 sm:w-72 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-20 overflow-hidden max-w-[calc(100vw-2rem)]">
               {modelOptions.map((model) => (
                 <button
                   key={model.id}
@@ -87,20 +87,20 @@ export default function ModelSelector({ selectedModel, onModelChange, disabled, 
                     onModelChange(model.id);
                     setIsOpen(false);
                   }}
-                  className={`w-full flex items-start gap-3 px-3 py-2.5 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200 ${
+                  className={`w-full flex items-start gap-2 sm:gap-3 px-2.5 sm:px-3 py-2.5 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200 ${
                     selectedModel === model.id ? 'bg-primary-50 dark:bg-primary-900/20' : ''
                   }`}
                 >
-                  <div className={`mt-0.5 ${
+                  <div className={`mt-0.5 flex-shrink-0 ${
                     selectedModel === model.id
                       ? 'text-primary-600 dark:text-primary-400'
                       : 'text-gray-500 dark:text-gray-400'
                   }`}>
                     {model.icon}
                   </div>
-                  <div className="flex-1 text-left">
-                    <div className="flex items-center gap-2">
-                      <span className={`text-sm font-medium ${
+                  <div className="flex-1 text-left min-w-0">
+                    <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                      <span className={`text-xs sm:text-sm font-medium ${
                         selectedModel === model.id
                           ? 'text-primary-700 dark:text-primary-300'
                           : 'text-gray-900 dark:text-gray-100'
@@ -108,17 +108,17 @@ export default function ModelSelector({ selectedModel, onModelChange, disabled, 
                         {model.name}
                       </span>
                       {model.badge && (
-                        <span className="text-xs px-1.5 py-0.5 bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300 rounded">
+                        <span className="text-xs px-1.5 py-0.5 bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300 rounded whitespace-nowrap">
                           {model.badge}
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 line-clamp-2">
                       {model.description}
                     </p>
                   </div>
                   {selectedModel === model.id && (
-                    <div className="mt-1">
+                    <div className="mt-1 flex-shrink-0">
                       <Check className="w-4 h-4 text-primary-600 dark:text-primary-400" />
                     </div>
                   )}
@@ -162,7 +162,7 @@ export default function ModelSelector({ selectedModel, onModelChange, disabled, 
           />
 
           {/* Dropdown */}
-          <div className="absolute top-full mt-2 left-0 w-80 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-20 overflow-hidden">
+          <div className="absolute top-full mt-2 left-0 right-0 sm:right-auto sm:w-80 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-20 overflow-hidden max-w-[calc(100vw-2rem)]">
             {modelOptions.map((model) => (
               <button
                 key={model.id}
@@ -170,20 +170,20 @@ export default function ModelSelector({ selectedModel, onModelChange, disabled, 
                   onModelChange(model.id);
                   setIsOpen(false);
                 }}
-                className={`w-full flex items-start gap-3 px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200 ${
+                className={`w-full flex items-start gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200 ${
                   selectedModel === model.id ? 'bg-primary-50 dark:bg-primary-900/20' : ''
                 }`}
               >
-                <div className={`mt-0.5 ${
+                <div className={`mt-0.5 flex-shrink-0 ${
                   selectedModel === model.id
                     ? 'text-primary-600 dark:text-primary-400'
                     : 'text-gray-500 dark:text-gray-400'
                 }`}>
                   {model.icon}
                 </div>
-                <div className="flex-1 text-left">
-                  <div className="flex items-center gap-2">
-                    <span className={`text-sm font-medium ${
+                <div className="flex-1 text-left min-w-0">
+                  <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                    <span className={`text-xs sm:text-sm font-medium ${
                       selectedModel === model.id
                         ? 'text-primary-700 dark:text-primary-300'
                         : 'text-gray-900 dark:text-gray-100'
@@ -191,17 +191,17 @@ export default function ModelSelector({ selectedModel, onModelChange, disabled, 
                       {model.name}
                     </span>
                     {model.badge && (
-                      <span className="text-xs px-2 py-0.5 bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300 rounded-full">
+                      <span className="text-xs px-2 py-0.5 bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300 rounded-full whitespace-nowrap">
                         {model.badge}
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 line-clamp-2">
                     {model.description}
                   </p>
                 </div>
                 {selectedModel === model.id && (
-                  <div className="mt-1">
+                  <div className="mt-1 flex-shrink-0">
                     <Check className="w-4 h-4 text-primary-600 dark:text-primary-400" />
                   </div>
                 )}

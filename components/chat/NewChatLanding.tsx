@@ -93,7 +93,7 @@ export default function NewChatLanding({ user }: NewChatLandingProps) {
                       onChange={(e) => setInput(e.target.value)}
                       onKeyPress={handleKeyPress}
                       placeholder="What would you like to explore today?"
-                      className="w-full px-4 sm:px-6 py-4 sm:py-5 pr-24 sm:pr-28 bg-transparent resize-none focus:outline-none text-sm sm:text-base placeholder-text-muted dark:placeholder-gray-400 text-gray-900 dark:text-gray-100 leading-relaxed transition-colors duration-300"
+                      className="w-full px-4 sm:px-6 pt-4 sm:pt-5 pb-12 sm:pb-14 bg-transparent resize-none focus:outline-none text-sm sm:text-base placeholder-text-muted dark:placeholder-gray-400 text-gray-900 dark:text-gray-100 leading-relaxed transition-colors duration-300"
                       rows={1}
                       style={{ minHeight: '64px', maxHeight: '200px' }}
                       disabled={isCreating}
@@ -103,28 +103,29 @@ export default function NewChatLanding({ user }: NewChatLandingProps) {
                         target.style.height = Math.min(target.scrollHeight, 200) + 'px';
                       }}
                     />
-                    {/* Model Selector - Right Side, Before Send Button */}
-                    <div className="absolute right-16 sm:right-20 top-1/2 transform -translate-y-1/2">
+                    {/* Bottom Bar with Model Selector and Send Button */}
+                    <div className="absolute bottom-2 sm:bottom-3 left-3 sm:left-4 right-3 sm:right-4 flex items-center justify-between gap-2">
+                      {/* Model Selector - Left Side */}
                       <ModelSelector
                         selectedModel={selectedModel}
                         onModelChange={setSelectedModel}
                         disabled={isCreating}
                         variant="inline"
                       />
+                      {/* Send Button - Right Side */}
+                      <button
+                        onClick={handleStartChat}
+                        disabled={!input.trim() || isCreating}
+                        className="p-2.5 sm:p-3 bg-gradient-to-r from-primary-500 to-primary-600 text-white rounded-xl hover:from-primary-600 hover:to-primary-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 shadow-sm hover:shadow-md disabled:hover:from-primary-500 disabled:hover:to-primary-600 flex-shrink-0"
+                        title="Start chat (Enter)"
+                      >
+                        {isCreating ? (
+                          <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
+                        ) : (
+                          <Send className="w-4 h-4 sm:w-5 sm:h-5" />
+                        )}
+                      </button>
                     </div>
-                    {/* Send Button */}
-                    <button
-                      onClick={handleStartChat}
-                      disabled={!input.trim() || isCreating}
-                      className="absolute right-3 sm:right-4 top-1/2 transform -translate-y-1/2 p-2.5 sm:p-3 bg-gradient-to-r from-primary-500 to-primary-600 text-white rounded-xl hover:from-primary-600 hover:to-primary-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 shadow-sm hover:shadow-md disabled:hover:from-primary-500 disabled:hover:to-primary-600"
-                      title="Start chat (Enter)"
-                    >
-                      {isCreating ? (
-                        <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
-                      ) : (
-                        <Send className="w-4 h-4 sm:w-5 sm:h-5" />
-                      )}
-                    </button>
                   </div>
                 </div>
 
