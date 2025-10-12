@@ -270,10 +270,10 @@ export default function BookUpload({ onUploadSuccess }: BookUploadProps) {
         <div
           className={`relative border-2 border-dashed rounded-2xl p-8 transition-all duration-200 cursor-pointer ${
             isDragOver
-              ? 'border-primary-500 bg-primary-25'
+              ? 'border-primary-500 bg-primary-25 dark:bg-primary-900/20'
               : selectedFile
-              ? 'border-green-400 bg-green-50'
-              : 'border-gray-300 hover:border-primary-400 hover:bg-primary-25/50'
+              ? 'border-green-400 bg-green-50 dark:border-green-500 dark:bg-green-900/20'
+              : 'border-gray-300 dark:border-gray-600 hover:border-primary-400 dark:hover:border-primary-500 hover:bg-primary-25/50 dark:hover:bg-primary-900/10'
           }`}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
@@ -291,10 +291,10 @@ export default function BookUpload({ onUploadSuccess }: BookUploadProps) {
 
           {selectedFile ? (
             <div className="text-center">
-              <FileText className="w-12 h-12 text-green-500 mx-auto mb-4" />
+              <FileText className="w-12 h-12 text-green-500 dark:text-green-400 mx-auto mb-4" />
               <div className="mb-4">
-                <p className="font-medium text-green-700">{selectedFile.name}</p>
-                <p className="text-sm text-gray-500">
+                <p className="font-medium text-green-700 dark:text-green-300">{selectedFile.name}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">
                   {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB
                 </p>
               </div>
@@ -304,7 +304,7 @@ export default function BookUpload({ onUploadSuccess }: BookUploadProps) {
                   e.stopPropagation();
                   removeFile();
                 }}
-                className="text-gray-400 hover:text-red-500 transition-colors"
+                className="text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400 transition-colors"
                 disabled={uploading}
               >
                 <X className="w-5 h-5" />
@@ -312,12 +312,12 @@ export default function BookUpload({ onUploadSuccess }: BookUploadProps) {
             </div>
           ) : (
             <div className="text-center">
-              <Upload className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-              <p className="mb-2">
+              <Upload className="w-12 h-12 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
+              <p className="mb-2 text-gray-700 dark:text-gray-300">
                 Drop your PDF here or{' '}
-                <span className="text-primary-600 hover:text-primary-700 font-medium">browse files</span>
+                <span className="text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 font-medium">browse files</span>
               </p>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-gray-500 dark:text-gray-400">
                 PDF files up to 100MB
               </p>
             </div>
@@ -328,7 +328,7 @@ export default function BookUpload({ onUploadSuccess }: BookUploadProps) {
         {selectedFile && (
           <div className="space-y-4">
             <div>
-              <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="title" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Title *
               </label>
               <input
@@ -336,7 +336,7 @@ export default function BookUpload({ onUploadSuccess }: BookUploadProps) {
                 id="title"
                 value={formData.title}
                 onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200"
+                className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 focus:border-transparent transition-all duration-200"
                 placeholder="Enter book title"
                 disabled={uploading}
                 required
@@ -344,7 +344,7 @@ export default function BookUpload({ onUploadSuccess }: BookUploadProps) {
             </div>
 
             <div>
-              <label htmlFor="author" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="author" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Author *
               </label>
               <input
@@ -352,7 +352,7 @@ export default function BookUpload({ onUploadSuccess }: BookUploadProps) {
                 id="author"
                 value={formData.author}
                 onChange={(e) => setFormData(prev => ({ ...prev, author: e.target.value }))}
-                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200"
+                className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 focus:border-transparent transition-all duration-200"
                 placeholder="Enter author name"
                 disabled={uploading}
                 required
@@ -363,15 +363,15 @@ export default function BookUpload({ onUploadSuccess }: BookUploadProps) {
 
         {/* Progress Bar */}
         {uploading && (
-          <div className="w-full p-4 bg-learning-cream/50 border border-gray-200 rounded-xl">
-            <div className="flex justify-between text-sm text-gray-600 mb-2">
+          <div className="w-full p-4 bg-learning-cream/50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-xl">
+            <div className="flex justify-between text-sm text-gray-600 dark:text-gray-400 mb-2">
               <span>
                 {uploadState === 'uploading' ? 'Uploading...' :
                  uploadState === 'paused' ? 'Upload Paused' : 'Processing...'}
               </span>
               <span>{uploadProgress}%</span>
             </div>
-            <div className="w-full bg-gray-200 rounded-full h-3">
+            <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
               <div
                 className={`h-3 rounded-full transition-all duration-300 ${
                   uploadState === 'paused' ? 'bg-yellow-500' : 'bg-primary-500'
@@ -380,7 +380,7 @@ export default function BookUpload({ onUploadSuccess }: BookUploadProps) {
               />
             </div>
             {totalBytes > 0 && (
-              <div className="flex justify-between text-xs text-gray-500 mt-2">
+              <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400 mt-2">
                 <span>{(bytesTransferred / (1024 * 1024)).toFixed(1)} MB</span>
                 <span>{(totalBytes / (1024 * 1024)).toFixed(1)} MB</span>
               </div>
@@ -414,14 +414,14 @@ export default function BookUpload({ onUploadSuccess }: BookUploadProps) {
 
         {/* Error Message */}
         {error && (
-          <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+          <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-700 dark:text-red-300 text-sm">
             {error}
           </div>
         )}
 
         {/* Success Message */}
         {success && (
-          <div className="p-3 bg-green-50 border border-green-200 rounded-lg text-green-700 text-sm">
+          <div className="p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg text-green-700 dark:text-green-300 text-sm">
             Book uploaded successfully!
           </div>
         )}
@@ -441,7 +441,7 @@ export default function BookUpload({ onUploadSuccess }: BookUploadProps) {
         )}
 
         {!session?.user?.email && (
-          <p className="text-sm text-red-600 text-center">Please sign in to upload files</p>
+          <p className="text-sm text-red-600 dark:text-red-400 text-center">Please sign in to upload files</p>
         )}
       </form>
     </div>
