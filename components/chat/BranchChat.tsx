@@ -300,9 +300,9 @@ export default function BranchChat({
                 onChange={(e) => setInput(e.target.value)}
                 onKeyPress={handleKeyPress}
                 placeholder="Ask a follow-up question..."
-                className="w-full px-3 sm:px-4 pt-2.5 sm:pt-3 pb-11 sm:pb-12 bg-learning-cream/50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-600 rounded-lg sm:rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 placeholder-gray-400 dark:placeholder-gray-500 text-sm sm:text-base shadow-sm text-gray-900 dark:text-gray-100"
+                className="w-full px-4 sm:px-6 pt-3 sm:pt-4 pb-12 sm:pb-14 bg-learning-cream/50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-600 rounded-lg sm:rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 placeholder-gray-400 dark:placeholder-gray-500 text-sm sm:text-base shadow-sm text-gray-900 dark:text-gray-100"
                 rows={1}
-                style={{ minHeight: '44px', maxHeight: '120px' }}
+                style={{ minHeight: '56px', maxHeight: '120px' }}
                 disabled={isSending}
                 onInput={(e) => {
                   const target = e.target as HTMLTextAreaElement;
@@ -311,7 +311,7 @@ export default function BranchChat({
                 }}
               />
               {/* Bottom Bar with Model Selector and Send Button */}
-              <div className="absolute bottom-1.5 sm:bottom-2 left-2 sm:left-3 right-2 sm:right-3 flex items-center justify-between gap-2">
+              <div className="absolute bottom-2 sm:bottom-3 left-3 sm:left-4 right-3 sm:right-4 flex items-center justify-between gap-2">
                 {/* Model Selector - Left Side */}
                 <ModelSelector
                   selectedModel={selectedModel}
@@ -323,10 +323,10 @@ export default function BranchChat({
                 <button
                   onClick={handleSend}
                   disabled={!input.trim() || isSending}
-                  className="p-1.5 sm:p-2 bg-primary-500 text-white rounded-md sm:rounded-lg hover:bg-primary-600 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 disabled:hover:bg-primary-500 flex-shrink-0"
+                  className="p-2 sm:p-2.5 bg-primary-500 text-white rounded-lg sm:rounded-xl hover:bg-primary-600 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 disabled:hover:bg-primary-500 flex-shrink-0"
                   title="Send message (Enter)"
                 >
-                  <Send className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  <Send className="w-4 h-4 sm:w-5 sm:h-5" />
                 </button>
               </div>
             </div>
