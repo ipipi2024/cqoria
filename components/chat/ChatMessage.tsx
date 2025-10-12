@@ -164,7 +164,7 @@ export default function ChatMessageComponent({
             </div>
           )}
           <div
-            className={`group/message inline-block max-w-full ${
+            className={`group/message inline-block max-w-full overflow-hidden ${
               isUser
                 ? 'bg-amber-50 dark:bg-gray-900 text-gray-900 dark:text-white rounded-xl sm:rounded-2xl rounded-tr-sm sm:rounded-tr-md'
                 : 'bg-learning-cream dark:bg-gray-900 text-gray-900 dark:text-gray-100 rounded-xl sm:rounded-2xl rounded-tl-sm sm:rounded-tl-md transition-colors duration-300'
@@ -211,8 +211,8 @@ export default function ChatMessageComponent({
                       </blockquote>
                     ),
                     table: ({ children }) => (
-                      <div className="overflow-x-auto my-3 -mx-3 sm:mx-0 max-w-full">
-                        <table className="min-w-full border border-gray-200 dark:border-gray-700 rounded-lg">
+                      <div className="overflow-x-auto my-3 w-full" style={{ maxWidth: '100%' }}>
+                        <table className="border border-gray-200 dark:border-gray-700 rounded-lg" style={{ minWidth: 'max-content' }}>
                           {children}
                         </table>
                       </div>
@@ -221,12 +221,12 @@ export default function ChatMessageComponent({
                       <thead className="bg-gray-50 dark:bg-gray-800 transition-colors duration-300">{children}</thead>
                     ),
                     th: ({ children }) => (
-                      <th className="px-2 sm:px-3 py-2 text-left text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-600 transition-colors duration-300 whitespace-nowrap">
+                      <th className="px-3 sm:px-4 py-2 text-left text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-600 transition-colors duration-300 whitespace-nowrap">
                         {children}
                       </th>
                     ),
                     td: ({ children }) => (
-                      <td className="px-2 sm:px-3 py-2 text-xs sm:text-sm text-gray-900 dark:text-gray-100 border-b border-gray-100 dark:border-gray-700 transition-colors duration-300">
+                      <td className="px-3 sm:px-4 py-2 text-xs sm:text-sm text-gray-900 dark:text-gray-100 border-b border-gray-100 dark:border-gray-700 transition-colors duration-300 whitespace-nowrap">
                         {children}
                       </td>
                     ),
