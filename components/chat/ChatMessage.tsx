@@ -138,7 +138,7 @@ export default function ChatMessageComponent({
           </div>
         )}
         {/* Responsive Message Content */}
-        <div className={`flex-1 max-w-[85%] sm:max-w-3xl ${isUser ? 'flex flex-col items-end' : 'flex flex-col items-start'}`}>
+        <div className={`flex-1 min-w-0 max-w-[85%] sm:max-w-3xl ${isUser ? 'flex flex-col items-end' : 'flex flex-col items-start'}`}>
           {/* User name label - enhanced for shared sessions */}
           {isUser && getDisplayName() && (
             <div className={`mb-1 text-xs font-medium flex items-center space-x-1 ${
@@ -164,13 +164,13 @@ export default function ChatMessageComponent({
             </div>
           )}
           <div
-            className={`group/message inline-block ${
+            className={`group/message inline-block max-w-full ${
               isUser
                 ? 'bg-amber-50 dark:bg-gray-900 text-gray-900 dark:text-white rounded-xl sm:rounded-2xl rounded-tr-sm sm:rounded-tr-md'
                 : 'bg-learning-cream dark:bg-gray-900 text-gray-900 dark:text-gray-100 rounded-xl sm:rounded-2xl rounded-tl-sm sm:rounded-tl-md transition-colors duration-300'
             } px-3 sm:px-4 py-2.5 sm:py-3`}
           >
-            <div className={`text-base sm:text-base leading-relaxed break-words ${
+            <div className={`text-sm sm:text-base leading-relaxed break-words overflow-hidden ${
               isUser ? 'text-gray-900 dark:text-white' : 'text-gray-900 dark:text-gray-100'
             }`}>
               {isUser ? (
@@ -190,7 +190,7 @@ export default function ChatMessageComponent({
                         </CodeBlock>
                       ) : (
                         <code
-                          className="bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 px-1.5 py-0.5 rounded text-sm font-mono transition-colors duration-300"
+                          className="bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 px-1.5 py-0.5 rounded text-xs sm:text-sm font-mono transition-colors duration-300 break-all"
                           {...props}
                         >
                           {children}
@@ -198,21 +198,21 @@ export default function ChatMessageComponent({
                       );
                     },
                     pre: ({ children }) => <div>{children}</div>,
-                    p: ({ children }) => <p className="mb-3 last:mb-0">{children}</p>,
-                    h1: ({ children }) => <h1 className="text-xl font-bold mb-3 mt-4 first:mt-0">{children}</h1>,
-                    h2: ({ children }) => <h2 className="text-lg font-bold mb-2 mt-3 first:mt-0">{children}</h2>,
-                    h3: ({ children }) => <h3 className="text-base font-bold mb-2 mt-3 first:mt-0">{children}</h3>,
-                    ul: ({ children }) => <ul className="list-disc pl-5 mb-3 space-y-1">{children}</ul>,
-                    ol: ({ children }) => <ol className="list-decimal pl-5 mb-3 space-y-1">{children}</ol>,
-                    li: ({ children }) => <li className="leading-relaxed">{children}</li>,
+                    p: ({ children }) => <p className="mb-3 last:mb-0 break-words">{children}</p>,
+                    h1: ({ children }) => <h1 className="text-lg sm:text-xl font-bold mb-3 mt-4 first:mt-0 break-words">{children}</h1>,
+                    h2: ({ children }) => <h2 className="text-base sm:text-lg font-bold mb-2 mt-3 first:mt-0 break-words">{children}</h2>,
+                    h3: ({ children }) => <h3 className="text-sm sm:text-base font-bold mb-2 mt-3 first:mt-0 break-words">{children}</h3>,
+                    ul: ({ children }) => <ul className="list-disc pl-4 sm:pl-5 mb-3 space-y-1">{children}</ul>,
+                    ol: ({ children }) => <ol className="list-decimal pl-4 sm:pl-5 mb-3 space-y-1">{children}</ol>,
+                    li: ({ children }) => <li className="leading-relaxed break-words">{children}</li>,
                     blockquote: ({ children }) => (
-                      <blockquote className="border-l-4 border-gray-300 dark:border-gray-600 pl-4 my-3 italic text-gray-700 dark:text-gray-300 transition-colors duration-300">
+                      <blockquote className="border-l-4 border-gray-300 dark:border-gray-600 pl-3 sm:pl-4 my-3 italic text-gray-700 dark:text-gray-300 transition-colors duration-300 break-words">
                         {children}
                       </blockquote>
                     ),
                     table: ({ children }) => (
-                      <div className="overflow-x-auto my-3">
-                        <table className="min-w-full border border-gray-200 rounded-lg">
+                      <div className="overflow-x-auto my-3 -mx-3 sm:mx-0 max-w-full">
+                        <table className="min-w-full border border-gray-200 dark:border-gray-700 rounded-lg">
                           {children}
                         </table>
                       </div>
@@ -221,12 +221,12 @@ export default function ChatMessageComponent({
                       <thead className="bg-gray-50 dark:bg-gray-800 transition-colors duration-300">{children}</thead>
                     ),
                     th: ({ children }) => (
-                      <th className="px-3 py-2 text-left text-sm font-medium text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-600 transition-colors duration-300">
+                      <th className="px-2 sm:px-3 py-2 text-left text-xs sm:text-sm font-medium text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-600 transition-colors duration-300 whitespace-nowrap">
                         {children}
                       </th>
                     ),
                     td: ({ children }) => (
-                      <td className="px-3 py-2 text-sm text-gray-900 dark:text-gray-100 border-b border-gray-100 dark:border-gray-700 transition-colors duration-300">
+                      <td className="px-2 sm:px-3 py-2 text-xs sm:text-sm text-gray-900 dark:text-gray-100 border-b border-gray-100 dark:border-gray-700 transition-colors duration-300">
                         {children}
                       </td>
                     ),
@@ -235,7 +235,7 @@ export default function ChatMessageComponent({
                     a: ({ children, href }) => (
                       <a
                         href={href}
-                        className="text-blue-600 hover:text-blue-800 underline"
+                        className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline break-all"
                         target="_blank"
                         rel="noopener noreferrer"
                       >
