@@ -49,23 +49,29 @@ export default function BookUpload({ onUploadSuccess }: BookUploadProps) {
     try {
       const metadata = await FirebaseChunkedUploader.extractPDFMetadata(file);
 
-      // Auto-fill title if empty and we have metadata or filename
+      // Auto-fill title: use metadata, fallback to filename
       if (!formData.title) {
         const titleToUse = metadata.title !== 'Unknown Author' ? metadata.title : file.name.replace(/\.pdf$/i, '');
         setFormData(prev => ({ ...prev, title: titleToUse }));
       }
 
-      // Auto-fill author if empty and we have metadata author (not the default "Unknown Author")
-      if (!formData.author && metadata.author && metadata.author !== 'Unknown Author') {
-        setFormData(prev => ({ ...prev, author: metadata.author }));
+      // Auto-fill author: use metadata, fallback to generic "Unknown Author"
+      if (!formData.author) {
+        const authorToUse = metadata.author && metadata.author !== 'Unknown Author'
+          ? metadata.author
+          : 'Unknown Author';
+        setFormData(prev => ({ ...prev, author: authorToUse }));
       }
     } catch (error) {
-      console.warn('Could not extract PDF metadata, using filename for title:', error);
+      console.warn('Could not extract PDF metadata, using defaults:', error);
 
-      // Fallback: auto-fill title from filename if empty
+      // Fallback: auto-fill with defaults
       if (!formData.title) {
         const fileName = file.name.replace(/\.pdf$/i, '');
         setFormData(prev => ({ ...prev, title: fileName }));
+      }
+      if (!formData.author) {
+        setFormData(prev => ({ ...prev, author: 'Unknown Author' }));
       }
     }
   }, [formData.title, formData.author]);
