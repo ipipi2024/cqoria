@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/auth';
 import { QueryBranch } from '@/models/QueryBranch';
 import ChatMessage from '@/models/ChatMessage';
+import { User } from '@/models/User';
 import dbConnect from '@/lib/db/mongoose';
 import { chatWithLLMStream } from '@/lib/llm/groq-client';
 import { ChatMessage as ChatMessageType } from '@/types/branch';
@@ -29,9 +30,15 @@ export async function POST(
 
     await dbConnect();
 
+    // Find user by email
+    const user = await User.findOne({ email: session.user.email });
+    if (!user) {
+      return NextResponse.json({ error: 'User not found' }, { status: 404 });
+    }
+
     const branch = await QueryBranch.findOne({
       _id: resolvedParams.branchId,
-      userId: session.user.id
+      userId: user._id
     });
 
     if (!branch) {
@@ -55,7 +62,7 @@ export async function POST(
       timestamp: new Date(),
       saved: false,
       order: nextOrder,
-      userId: session.user.id
+      userId: user._id
     });
 
     await userMessage.save();
@@ -64,7 +71,7 @@ export async function POST(
     const existingMessages = await ChatMessage.find({
       parentId: resolvedParams.branchId,
       parentType: 'queryBranch',
-      userId: session.user.id,
+      userId: user._id,
       order: { $lt: nextOrder } // Exclude the just-added user message
     }).sort({ order: 1 }).limit(50); // Limit context to last 50 messages
 
@@ -122,7 +129,7 @@ export async function POST(
             timestamp: new Date(),
             saved: false,
             order: nextOrder + 1,
-            userId: session.user.id
+            userId: user._id
           });
 
           await assistantMessage.save();
@@ -137,7 +144,7 @@ export async function POST(
           const updatedMessages = await ChatMessage.find({
             parentId: resolvedParams.branchId,
             parentType: 'queryBranch',
-            userId: session.user.id
+            userId: user._id
           }).sort({ order: 1 });
 
           // Send completion signal with final message

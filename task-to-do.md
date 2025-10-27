@@ -32,3 +32,8 @@ What I want
 3.	Llms streams response
 5.	User can be able to scroll up to view chat history when streaming
 I want you implement this. Change I want. Important note: The users prompt must always appear on the top of the screen and chat history must be hidden. We just want users to be able to view chat history if they want to by scrolling up when llm is still streaming.
+
+
+
+#Important
+1. ✅ FIXED: In querybranch session, follow up conversation is now working.
